@@ -1731,6 +1731,13 @@ static int ovpn_autofill_args(ovpn_ctx_t *ovpn)
  * iterations, but bounded: see ovpn_tun_reap() for why it has to be.
  */
 #define OVPN_TUN_REAP_SECS	(10)
+/*
+ * bound on the peer commands the racer of ovpn_tunnel_dellink_race() sends,
+ * and how many consecutive refusals after the delete it takes as the
+ * interface being gone
+ */
+#define OVPN_TUN_RACE_CMDS	(64)
+#define OVPN_TUN_RACE_GONE	(4)
 
 /* tokens exchanged over the parent <-> child sync pipes */
 #define OVPN_TUN_READY		'R'	/* child unshared its netns */
@@ -1912,6 +1919,11 @@ static void ovpn_tun_phantom_vpn_ip(ovpn_tun_addr_t *vpn, const bool is_v6)
  *
  * OPS counts injection bursts, and is folded into the bogo-op counter by
  * the instance rather than by the children, see ovpn_tunnel_cycle().
+ *
+ * RACES and RACE_LATE count the interface deletes ovpn_tunnel_dellink_race()
+ * made and the peer commands the module accepted while the delete was in
+ * flight, which shows the two overlapped. RACE_DEL is the flag telling the
+ * racer of each endpoint that the delete is on its way.
  */
 #define OVPN_CTR_BYTES(rx, tcp, v6)		\
 	((((rx) ? 1 : 0) << 2) | (((tcp) ? 1 : 0) << 1) | ((v6) ? 1 : 0))
@@ -1920,6 +1932,10 @@ static void ovpn_tun_phantom_vpn_ip(ovpn_tun_addr_t *vpn, const bool is_v6)
 enum {
 	OVPN_CTR_OPS = OVPN_CTR_BYTES_MAX,
 	OVPN_CTR_FAIL,
+	OVPN_CTR_RACES,
+	OVPN_CTR_RACE_LATE,
+	OVPN_CTR_RACE_DEL_CLI,
+	OVPN_CTR_RACE_DEL_SRV,
 	OVPN_CTR_MAX
 };
 
@@ -2957,6 +2973,131 @@ static int ovpn_tunnel_endpoint(
 }
 
 /*
+ *  ovpn_tunnel_dellink_race()
+ *	delete the interface while a second process keeps adding peers to it
+ *	and updating their keepalive.
+ *
+ *	The churn reaches the interface delete only when one of its two
+ *	processes happens to draw it while the other is mid-command, which is
+ *	rare. Here the racer is started first and the delete is sent only
+ *	once it is issuing peer commands.
+ *
+ *	The window is the one fixed by 982422b11e6f ("ovpn: fix race between
+ *	deleting interface and adding new peer"): ovpn_dellink() cancelled the
+ *	keepalive worker and freed the peers, and a PEER_NEW or PEER_SET that
+ *	got in afterwards added a peer and armed the worker again on an
+ *	interface about to be freed. A module without that fix can then hang
+ *	the delete on the reference the new peer holds, or panic in
+ *	delayed_work_timer_fn() when the worker fires.
+ */
+static void ovpn_tunnel_dellink_race(
+	stress_args_t *args,
+	ovpn_ctx_t *o,
+	const bool is_server,
+	const bool is_tcp,
+	const bool is_v6)
+{
+	uint64_t *const deleting = &ovpn_bytes[is_server ?
+		OVPN_CTR_RACE_DEL_SRV : OVPN_CTR_RACE_DEL_CLI];
+	int fds[2];
+	int ret;
+	pid_t racer;
+	char c;
+
+	/* the churn may have deleted it and failed to put it back */
+	if (if_nametoindex(o->ifname) == 0)
+		return;
+	if (pipe(fds) < 0)
+		return;
+	__atomic_store_n(deleting, 0, __ATOMIC_RELAXED);
+
+	racer = fork();
+	if (racer < 0) {
+		(void)close(fds[0]);
+		(void)close(fds[1]);
+		return;
+	}
+	if (racer == 0) {
+		ovpn_ctx_t r = *o;
+		uint64_t late = 0;
+		int i;
+		int gone = 0;
+
+		(void)close(fds[0]);
+		/* as for the churner: SIGALRM must not end the run */
+		if (stress_signal_handler(args->name, SIGALRM, SIG_DFL, NULL) < 0)
+			_exit(EXIT_FAILURE);
+		stress_parent_died_alarm();
+		stress_mwc_reseed();
+		r.expect_failure = true;
+
+		for (i = 0; (i < OVPN_TUN_RACE_CMDS) && (gone < OVPN_TUN_RACE_GONE); i++) {
+			const bool del = __atomic_load_n(deleting, __ATOMIC_RELAXED) != 0;
+
+			/*
+			 * a new peer needs a transport of its own: UDP only, as a
+			 * TCP peer is 1:1 with a connected socket. The P2P client
+			 * re-adds peer 1, which replaces the one in place.
+			 */
+			if (!is_tcp && stress_mwc1()) {
+				ovpn_tun_addr_t rem;
+				ovpn_tun_addr_t vpn;
+
+				ovpn_tun_phantom_keepalive(&r);
+				if (is_server) {
+					ovpn_tun_phantom_rem_ip(&rem, is_v6);
+					ovpn_tun_phantom_vpn_ip(&vpn, is_v6);
+					ret = ovpn_tunnel_add_peer(&r, 2 + (stress_mwc8() % 62),
+						&rem, (uint16_t)(1024 + (stress_mwc16() % 60000)),
+						&vpn, true, false);
+				} else {
+					ret = ovpn_tunnel_add_peer(&r, 1, OVPN_TUN_UL_SRV(is_v6),
+						OVPN_TUN_PORT, NULL, false, false);
+				}
+			} else {
+				r.peer_id = 1;
+				r.keepalive_interval = 1 + (stress_mwc8() % 4);
+				r.keepalive_timeout = r.keepalive_interval + 1 + (stress_mwc8() % 4);
+				ret = ovpn_set_peer(&r);
+			}
+			if (del) {
+				if (ret == 0) {
+					late++;
+					gone = 0;
+				} else {
+					gone++;
+				}
+			}
+			if (fds[1] >= 0) {
+				c = OVPN_TUN_READY;
+				VOID_RET(ssize_t, write(fds[1], &c, 1));
+				(void)close(fds[1]);
+				fds[1] = -1;
+			}
+		}
+		(void)__atomic_add_fetch(&ovpn_bytes[OVPN_CTR_RACE_LATE], late,
+			__ATOMIC_RELAXED);
+		_exit(EXIT_SUCCESS);
+	}
+
+	(void)close(fds[1]);
+	if (read(fds[0], &c, 1) == 1) {
+		__atomic_store_n(deleting, 1, __ATOMIC_RELAXED);
+		ret = ovpn_tun_link_del(o, o->ifname);
+		if (ret < 0)
+			pr_dbg("%s: tunnel: delete of %s raced with peer commands "
+				"failed, ret=%d (%s)\n", args->name, o->ifname,
+				ret, ovpn_tun_nlerror(ret));
+		else
+			(void)__atomic_add_fetch(&ovpn_bytes[OVPN_CTR_RACES], 1,
+				__ATOMIC_RELAXED);
+	}
+	(void)close(fds[0]);
+	while ((waitpid(racer, NULL, 0) < 0) && (errno == EINTR))
+		;
+}
+
+/*
  *  ovpn_tunnel_child()
  *	runs in a fresh network namespace and configures one endpoint.
  *	Exits EXIT_SUCCESS only if the endpoint came up and was stressed,
@@ -3179,6 +3320,9 @@ static void NORETURN ovpn_tunnel_child(
 				"kernel, traffic metrics will read zero\n",
 				args->name, role);
 		}
+		/* after the counters, which the delete would take with it */
+		if (destructive && ((stress_mwc8() % 4) == 0))
+			ovpn_tunnel_dellink_race(args, &ovpn, is_server, is_tcp, is_v6);
 		rc = EXIT_SUCCESS;
 	}
 
@@ -3595,6 +3739,10 @@ static int stress_ovpn_tunnel(stress_args_t *args)
 		stress_metrics_set(args, ovpn_ctr_desc[i], mbs[i],
 			STRESS_METRIC_TOTAL);
 	}
+	stress_metrics_set(args, "interface deletes raced with peer commands",
+		(double)ovpn_bytes[OVPN_CTR_RACES], STRESS_METRIC_TOTAL);
+	stress_metrics_set(args, "peer commands accepted while the delete was in flight",
+		(double)ovpn_bytes[OVPN_CTR_RACE_LATE], STRESS_METRIC_TOTAL);
 	pr_dbg("%s: tunnel MB/s enc udp4/udp6/tcp4/tcp6=%.2f/%.2f/%.2f/%.2f "
 		"dec udp4/udp6/tcp4/tcp6=%.2f/%.2f/%.2f/%.2f\n", args->name,
 		mbs[OVPN_CTR_BYTES(false, false, false)],
@@ -3704,6 +3852,7 @@ static const stress_exercises_t exercises[] = {
 const stressor_info_t stress_ovpn_info = {
 	.stressor = stress_ovpn,
 	.supported = stress_ovpn_supported,
+	.max_metrics_items = OVPN_CTR_BYTES_MAX + 2,
 	.classifier = CLASS_NETWORK | CLASS_OS,
 	.verify = VERIFY_NONE,
 	.opts = opts,
