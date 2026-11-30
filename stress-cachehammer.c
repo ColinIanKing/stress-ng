@@ -43,6 +43,9 @@
 #define CACHEHAMMER_METHOD_PERMUTE	(0)
 #define CACHEHAMMER_METHOD_RANDOM	(1)
 
+/* Minimum difference between two addresses being exercised */
+#define MIN_ADDR_DIFF			(32)
+
 typedef void (*hammer_func_t)(stress_args_t *args, void *addr1, void *addr2,
 		       const bool is_bad_addr, const bool verify);
 
@@ -1560,7 +1563,7 @@ static void OPTIMIZE3 hammer_write_fill(
 	vptr = (volatile uint64_t *)addr1;
 	pattern = rnd;
 	*(vptr++) = pattern;
-	*(vptr++) = pattern^ flip;
+	*(vptr++) = pattern ^ flip;
 
 	pattern = shim_ror64n(pattern, 11);
 	*(vptr++) = pattern;
@@ -1813,7 +1816,11 @@ static void OPTIMIZE3 stress_cachehammer_exercise(stress_args_t *args)
 	const uint8_t which = (rnd16 == 0x0008) ? 4 : rnd16 & 3;
 	const size_t loops = 8 + ((rnd16 >> 1) & 0x3f);
 	const double t_start = stress_time_now();
-	const uint32_t cl_size = stress_cpu_cache_line_size_get();
+	uint32_t cl_size = stress_cpu_cache_line_size_get();
+
+	/* Must have at least MIN_ADDR_DIFF between addr1 and addr2 */
+	if (cl_size < MIN_ADDR_DIFF)
+		cl_size = MIN_ADDR_DIFF;
 
 	switch (which) {
 	case 0:
