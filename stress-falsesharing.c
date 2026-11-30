@@ -62,20 +62,25 @@ static bool falsesharing_affinity;
 static uint32_t *falsesharing_cpus;
 static uint32_t falsesharing_n_cpus;
 #endif
+static pthread_barrier_t barrier;
 
 typedef struct stress_pthread_info {
 	stress_args_t *args;
-	uint8_t *atomic;
-	pthread_t pthread;	/* The pthread */
-	double duration;
-	double count;
+	uint8_t *atomic;	/* byte address to access */
+	pthread_t pthread;	/* the pthread */
+	double duration;	/* total run duration */
+	double count;		/* total atomic access count */
 	int ret;		/* pthread create return */
-	uint8_t	val_got;
-	uint8_t val_expected;
+	uint8_t	val_got;	/* atomic value read at end of run */
+	uint8_t val_expected;	/* atomic value expected at end of run */
 } stress_pthread_info_t;
 
-static pthread_barrier_t barrier;
-
+/*
+ *  stress_falsesharing_pthread()
+ *  	wait for all pthreads to start on barrier and then
+ *  	run for at least falsesharing_ms milliseconds accessing
+ *  	atomic data using an atomic fetch + add operation.
+ */
 static void OPTIMIZE3 *stress_falsesharing_pthread(void *arg)
 {
 	stress_pthread_info_t *info = (stress_pthread_info_t *)arg;
@@ -128,6 +133,10 @@ STRESS_SHUFFLE(stress_falsesharing_cpus_shuffle, uint32_t)
 /* shuffle atomic address order */
 STRESS_SHUFFLE(stress_falsesharing_shuffle, uint8_t *)
 
+/*
+ *  stress_falsesharing_exercise()
+ *	create n_pthreads that run stress_falsesharing_pthread
+ */
 static int stress_falsesharing_exercise(
 	stress_args_t *args,
 	stress_pthread_info_t *pthreads,
@@ -176,7 +185,6 @@ static int stress_falsesharing_exercise(
 		}
 #endif
 	}
-
 
 reap:
 	for (i = 0; i < n; i++) {
@@ -277,6 +285,9 @@ static int stress_falsesharing(stress_args_t *args)
 		for (i = 0; i < max_cpus; i++)
 			pthreads[i].atomic = atomic_addrs[i];
 
+		/*
+		 *  exercise 1 to max_cpus of pthreads
+		 */
 		for (n_pthreads = 1; n_pthreads <= max_cpus; n_pthreads++) {
 			if (!stress_continue(args))
 				break;
