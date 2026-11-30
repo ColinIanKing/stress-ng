@@ -22,6 +22,7 @@
 #include "core-cpu-cache.h"
 #include "core-mmap.h"
 #include "core-pthread.h"
+#include "core-sort.h"
 
 #define MAX_THREADS	(1024)
 #define MAX_LOOPS	(10000)
@@ -133,7 +134,6 @@ static int stress_falsesharing_exercise(
 		pthreads[i].ret = -1;
 
 	for (n = 0; n < n_pthreads; n++) {
-		pthreads[n].args = args;
 		pthreads[n].ret = pthread_create(&pthreads[n].pthread, NULL,
 				stress_falsesharing_pthread, &pthreads[n]);
 		if (UNLIKELY(pthreads[n].ret)) {
@@ -167,6 +167,8 @@ reap:
 	return rc;
 }
 
+STRESS_SHUFFLE(stress_falsesharing_shuffle, uint8_t *)
+
 /*
  *  stress_falsesharing
  *	stress cache with atomic false sharing operations
@@ -181,8 +183,8 @@ static int stress_falsesharing(stress_args_t *args)
 	size_t atomics_size;
 	int rc = EXIT_SUCCESS;
 	bool got_results = false;
-
 	uint8_t *atomics;
+	uint8_t *atomic_addrs[MAX_THREADS];
 
 	falsesharing_ms = DEFAULT_MS;
 	falsesharing_stride = DEFAULT_STRIDE;
@@ -212,10 +214,13 @@ static int stress_falsesharing(stress_args_t *args)
 
 	(void)shim_memset(&pthreads, 0, sizeof(pthreads));
 
+	for (i = 0; i < max_cpus; i++)
+		atomic_addrs[i] = atomics + (i * falsesharing_stride);
+
 	for (i = 0; i < max_cpus; i++) {
+		pthreads[i].args = args;
 		pthreads[i].count = 0.0;
 		pthreads[i].duration = 0.0;
-		pthreads[i].atomic = atomics + (i * falsesharing_stride);
 		pthreads[i].val_got = 0;
 		pthreads[i].val_expected = 0;
 	}
@@ -225,6 +230,15 @@ static int stress_falsesharing(stress_args_t *args)
 	stress_proc_state_set(args->name, STRESS_STATE_RUN);
 
 	do {
+		/*
+		 *  shuffle atomic addresses to mix the order of
+		 *  the cache line offsets to access per pthread
+		 *  memory stressor instance
+		 */
+		stress_falsesharing_shuffle(atomic_addrs, max_cpus);
+		for (i = 0; i < max_cpus; i++)
+			pthreads[i].atomic = atomic_addrs[i];
+
 		for (n_pthreads = 1; n_pthreads <= max_cpus; n_pthreads++) {
 			if (!stress_continue(args))
 				break;
@@ -233,6 +247,7 @@ static int stress_falsesharing(stress_args_t *args)
 				break;
 			stress_bogo_inc(args);
 		}
+		/* shuffle aatomic addr */
 	} while (stress_continue(args));
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 
