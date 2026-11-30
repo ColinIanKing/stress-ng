@@ -53,6 +53,7 @@ static const stress_opt_t opts[] = {
 };
 
 #if defined(HAVE_LIB_PTHREAD) &&	\
+    defined(HAVE_PTHREAD_BARRIER) &&	\
     defined(HAVE_ATOMIC_FETCH_ADD)
 
 static size_t falsesharing_stride;
@@ -358,6 +359,6 @@ const stressor_info_t stress_pthread_info = {
 	.verify = VERIFY_ALWAYS,
 	.help = help,
 	.opts = opts,
-	.unimplemented_reason = "built without pthread support or atomic fetch add support"
+	.unimplemented_reason = "built without pthread/pthread barrier support or atomic fetch add support"
 };
 #endif
