@@ -20,6 +20,7 @@
 #include "stress-ng.h"
 #include "core-attribute.h"
 #include "core-builtin.h"
+#include "core-filesystem.h"
 #include "core-pragma.h"
 #include "core-target-clones.h"
 
@@ -424,7 +425,7 @@ static ssize_t stress_hdd_read(
  *  stress_hdd_invalid_read()
  *	exercise invalid reads
  */
-static void stress_hdd_invalid_read(const int fd, uint8_t *buf)
+static void stress_hdd_invalid_read(const int fd, const int bad_fd, uint8_t *buf)
 {
 #if defined(HAVE_SYS_UIO_H) &&	\
     defined(HAVE_IOVEC) &&	\
@@ -453,7 +454,7 @@ static void stress_hdd_invalid_read(const int fd, uint8_t *buf)
     defined(HAVE_IOVEC) &&	\
     defined(HAVE_PREADV2)
 	/* invalid preadv2 fd */
-	VOID_RET(ssize_t, preadv2(-1, iov, HDD_IO_VEC_MAX, 0, 0));
+	VOID_RET(ssize_t, preadv2(bad_fd, iov, HDD_IO_VEC_MAX, 0, 0));
 
 	/* invalid preadv2 offset, don't use -1 */
 	VOID_RET(ssize_t, preadv2(fd, iov, HDD_IO_VEC_MAX, -2, 0));
@@ -468,7 +469,7 @@ static void stress_hdd_invalid_read(const int fd, uint8_t *buf)
     defined(HAVE_IOVEC) &&	\
     defined(HAVE_PREADV)
 	/* invalid preadv fd */
-	VOID_RET(ssize_t, preadv(-1, iov, HDD_IO_VEC_MAX, 0));
+	VOID_RET(ssize_t, preadv(bad_fd, iov, HDD_IO_VEC_MAX, 0));
 
 	/* invalid preadv offset */
 	VOID_RET(ssize_t, preadv(fd, iov, HDD_IO_VEC_MAX, -1));
@@ -480,18 +481,18 @@ static void stress_hdd_invalid_read(const int fd, uint8_t *buf)
     defined(HAVE_IOVEC) &&	\
     defined(HAVE_READV)
 	/* invalid readv fd */
-	VOID_RET(ssize_t, readv(-1, iov, HDD_IO_VEC_MAX));
+	VOID_RET(ssize_t, readv(bad_fd, iov, HDD_IO_VEC_MAX));
 #endif
 
 	/* invalid read fd */
-	VOID_RET(ssize_t, read(-1, buf, 1));
+	VOID_RET(ssize_t, read(bad_fd, buf, 1));
 }
 
 /*
  *  stress_hdd_invalid_write()
  *	exercise invalid writess
  */
-static void stress_hdd_invalid_write(const int fd, uint8_t *buf)
+static void stress_hdd_invalid_write(const int fd, const int bad_fd, uint8_t *buf)
 {
 #if defined(HAVE_SYS_UIO_H) &&	\
     defined(HAVE_IOVEC) &&	\
@@ -522,7 +523,7 @@ static void stress_hdd_invalid_write(const int fd, uint8_t *buf)
     defined(HAVE_IOVEC) &&	\
     defined(HAVE_PWRITEV2)
 	/* invalid pwritev2 fd */
-	VOID_RET(ssize_t, pwritev2(-1, iov, HDD_IO_VEC_MAX, 0, 0));
+	VOID_RET(ssize_t, pwritev2(bad_fd, iov, HDD_IO_VEC_MAX, 0, 0));
 
 	/* invalid pwritev2 offset, don't use -1 */
 	VOID_RET(ssize_t, pwritev2(fd, iov, HDD_IO_VEC_MAX, -2, 0));
@@ -537,7 +538,7 @@ static void stress_hdd_invalid_write(const int fd, uint8_t *buf)
     defined(HAVE_IOVEC) &&	\
     defined(HAVE_PWRITEV)
 	/* invalid pwritev fd */
-	VOID_RET(ssize_t, pwritev(-1, iov, HDD_IO_VEC_MAX, 0));
+	VOID_RET(ssize_t, pwritev(bad_fd, iov, HDD_IO_VEC_MAX, 0));
 
 	/* invalid pwritev offset */
 	VOID_RET(ssize_t, pwritev(fd, iov, HDD_IO_VEC_MAX, -1));
@@ -549,13 +550,13 @@ static void stress_hdd_invalid_write(const int fd, uint8_t *buf)
     defined(HAVE_IOVEC) &&	\
     defined(HAVE_WRITEV)
 	/* invalid writev fd */
-	VOID_RET(ssize_t, writev(-1, iov, HDD_IO_VEC_MAX));
+	VOID_RET(ssize_t, writev(bad_fd, iov, HDD_IO_VEC_MAX));
 #else
 	UNEXPECTED
 #endif
 
 	/* invalid write fd */
-	VOID_RET(ssize_t, write(-1, buf, 1));
+	VOID_RET(ssize_t, write(bad_fd, buf, 1));
 }
 
 /*
@@ -702,7 +703,6 @@ static int stress_hdd(stress_args_t *args)
 	uint64_t i;
 	uint64_t min_size;
 	uint64_t size_remainder;
-	int rc = EXIT_FAILURE;
 	ssize_t ret;
 	char filename[PATH_MAX];
 	size_t opt_index = 0;
@@ -716,6 +716,8 @@ static int stress_hdd(stress_args_t *args)
 	int hdd_oflags = 0;
 	int flags;
 	int fadvise_flags;
+	int rc = EXIT_FAILURE;
+	const int bad_fd = stress_fs_bad_fd_get();
 	bool opts_set = false;
 	double hdd_read_bytes = 0.0;
 	double hdd_read_duration = 0.0;
@@ -922,8 +924,8 @@ static int stress_hdd(stress_args_t *args)
 		}
 
 		/* exercise invalid I/O calls */
-		stress_hdd_invalid_write(fd, buf);
-		stress_hdd_invalid_read(fd, buf);
+		stress_hdd_invalid_write(fd, bad_fd, buf);
+		stress_hdd_invalid_read(fd, bad_fd, buf);
 
 		/* Random Write */
 		if (hdd_flags & HDD_OPT_WR_RND) {
