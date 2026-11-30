@@ -39,7 +39,7 @@
 #define MAX_IOMIX_BYTES		(MAX_FILE_LIMIT)
 #define DEFAULT_IOMIX_BYTES	(1 * STRESS_GB)
 
-typedef void (*stress_iomix_func)(stress_args_t *args, const int fd, const char *fs_type, const off_t iomix_bytes);
+typedef void (*stress_iomix_func)(stress_args_t *args, const int fd, const int bad_fd, const char *fs_type, const off_t iomix_bytes);
 
 static const stress_help_t help[] = {
 	{ NULL,	"iomix N",	 "start N workers that have a mix of I/O operations" },
@@ -128,9 +128,12 @@ static void stress_iomix_fsync_min_1Hz(const int fd)
 static void stress_iomix_wr_seq_bursts(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		off_t ret;
 		off_t posn;
@@ -187,6 +190,7 @@ static void stress_iomix_wr_seq_bursts(
 static void stress_iomix_wr_rnd_bursts(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
@@ -196,6 +200,8 @@ static void stress_iomix_wr_rnd_bursts(
 #else
 	UNEXPECTED
 #endif
+	(void)bad_fd;
+
 	do {
 		const int n = stress_mwc8();
 		int i;
@@ -243,9 +249,12 @@ static void stress_iomix_wr_rnd_bursts(
 static void stress_iomix_wr_seq_slow(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		off_t ret;
 		off_t posn = 0;
@@ -298,9 +307,12 @@ static void stress_iomix_wr_seq_slow(
 static void stress_iomix_rd_seq_bursts(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		off_t ret;
 		off_t posn;
@@ -355,9 +367,12 @@ static void stress_iomix_rd_seq_bursts(
 static void stress_iomix_rd_rnd_bursts(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		const int n = stress_mwc8();
 		int i;
@@ -405,9 +420,12 @@ static void stress_iomix_rd_rnd_bursts(
 static void stress_iomix_rd_seq_slow(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		off_t ret;
 		off_t posn = 0;
@@ -459,9 +477,11 @@ static void stress_iomix_rd_seq_slow(
 static void stress_iomix_sync(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
 	(void)fs_type;
 
 	do {
@@ -475,7 +495,7 @@ static void stress_iomix_sync(
 #if defined(HAVE_FDATASYNC)
 		(void)shim_fdatasync(fd);
 		/* Exercise illegal fdatasync */
-		(void)shim_fdatasync(-1);
+		(void)shim_fdatasync(bad_fd);
 		if (UNLIKELY(!stress_bogo_inc_lock(args, counter_lock, false)))
 			break;
 		(void)shim_usleep(stress_mwc32modn(4000000));
@@ -514,6 +534,7 @@ static void stress_iomix_sync(
 static void stress_iomix_bad_advise(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
@@ -526,6 +547,7 @@ static void stress_iomix_bad_advise(
 		(void)shim_usleep(100000);
 		(void)shim_posix_fadvise(fd, posn, 65536, SHIM_POSIX_FADV_NORMAL);
 		(void)shim_usleep(100000);
+		(void)shim_posix_fadvise(bad_fd, posn, 65536, SHIM_POSIX_FADV_NORMAL);
 	} while (stress_bogo_inc_lock(args, counter_lock, true));
 }
 #endif
@@ -537,6 +559,7 @@ static void stress_iomix_bad_advise(
 static void stress_iomix_rd_wr_mmap(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
@@ -544,6 +567,7 @@ static void stress_iomix_rd_wr_mmap(
 	size_t i;
 	const size_t page_size = args->page_size;
 
+	(void)bad_fd;
 	(void)fs_type;
 
 	do {
@@ -583,9 +607,12 @@ static void stress_iomix_rd_wr_mmap(
 static void stress_iomix_wr_bytes(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		off_t ret;
 		off_t posn = 0;
@@ -628,9 +655,12 @@ static void stress_iomix_wr_bytes(
 static void stress_iomix_wr_rev_bytes(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		off_t ret;
 		off_t posn = iomix_bytes;
@@ -673,9 +703,12 @@ static void stress_iomix_wr_rev_bytes(
 static void stress_iomix_rd_bytes(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
+
 	do {
 		off_t posn = iomix_bytes;
 
@@ -778,11 +811,13 @@ static void stress_iomix_inode_ioctl(
 static void stress_iomix_inode_flags(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
 	(void)args;
 	(void)fd;
+	(void)bad_fd;
 	(void)fs_type;
 	(void)iomix_bytes;
 
@@ -858,10 +893,12 @@ static void stress_iomix_inode_flags(
 static void stress_iomix_drop_caches(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
 	(void)fd;
+	(void)bad_fd;
 	(void)fs_type;
 	(void)iomix_bytes;
 
@@ -888,9 +925,11 @@ static void stress_iomix_drop_caches(
 static void stress_iomix_copy_file_range(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
 	(void)fs_type;
 
 	do {
@@ -919,9 +958,11 @@ static void stress_iomix_copy_file_range(
 static void stress_iomix_sendfile(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
+	(void)bad_fd;
 	(void)fs_type;
 
 	do {
@@ -986,6 +1027,7 @@ static inline int shim_cachestat(
 static void stress_iomix_cachestat(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
@@ -1027,7 +1069,7 @@ static void stress_iomix_cachestat(
 			/* exercise invalid fd */
 			cstat_range.off = (uint64_t)0ULL;
 			cstat_range.len = (uint64_t)buf.st_size;
-			VOID_RET(int, shim_cachestat(100000, &cstat_range, &cstat, 0));
+			VOID_RET(int, shim_cachestat(bad_fd, &cstat_range, &cstat, 0));
 		}
 		(void)shim_usleep(50000);
 	} while (stress_bogo_inc_lock(args, counter_lock, true));
@@ -1038,6 +1080,7 @@ static void stress_iomix_cachestat(
 static void stress_iomix_readahead(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
@@ -1048,6 +1091,7 @@ static void stress_iomix_readahead(
 		const size_t len = 512 * stress_mwc8modn(16);
 
 		VOID_RET(ssize_t, readahead(fd, offset, len));
+		VOID_RET(ssize_t, readahead(bad_fd, offset, len));
 
 		(void)shim_usleep(stress_mwc32modn(2000000));
 		if (UNLIKELY(!stress_bogo_inc_lock(args, counter_lock, true)))
@@ -1066,10 +1110,13 @@ static void stress_iomix_readahead(
 static void stress_iomix_direct_seq_slow_rw(
 	stress_args_t *args,
 	const int fd,
+	const int bad_fd,
 	const char *fs_type,
 	const off_t iomix_bytes)
 {
 	const size_t buf_len = 4096;
+
+	(void)bad_fd;
 
 	/* The direct I/O fd may be -1 if O_DIRECT failed */
 	if (fd == -1)
@@ -1177,6 +1224,7 @@ static int stress_iomix(stress_args_t *args)
 #endif
 	int ret;
 	int rc = EXIT_SUCCESS;
+	const int bad_fd = stress_fs_bad_fd_get();
 	char filename[PATH_MAX];
 	off_t iomix_bytes;
 	off_t iomix_bytes_total;
@@ -1316,9 +1364,9 @@ static int stress_iomix(stress_args_t *args)
 #if defined(O_DIRECT) &&	\
     defined(HAVE_PREAD) &&	\
     defined(HAVE_PWRITE)
-			iomix_funcs[i](args, direct_io ? dio_fd : fd, fs_type, iomix_bytes);
+			iomix_funcs[i](args, direct_io ? dio_fd : fd, bad_fd, fs_type, iomix_bytes);
 #else
-			iomix_funcs[i](args, fd, fs_type, iomix_bytes);
+			iomix_funcs[i](args, fd, bad_fd, fs_type, iomix_bytes);
 #endif
 			_exit(EXIT_SUCCESS);
 		} else {
