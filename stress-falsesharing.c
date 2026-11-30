@@ -353,7 +353,7 @@ const stressor_info_t stress_falsesharing_info = {
 
 #else
 
-const stressor_info_t stress_pthread_info = {
+const stressor_info_t stress_falsesharing_info = {
 	.stressor = stress_unimplemented,
 	.classifier = CLASS_CPU_CACHE,
 	.verify = VERIFY_ALWAYS,
