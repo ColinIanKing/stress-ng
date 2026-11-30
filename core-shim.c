@@ -351,6 +351,12 @@ int shim_posix_fallocate(int fd, off_t offset, off_t len)
 		/* posix fallocate returns err in return and not via errno */
 		ret = posix_fallocate(fd, offset, sz);
 		if (ret != 0) {
+			/*
+			 *  EINVAL from an invalid offset or len does not mean
+			 *  fallocate is unsupported, so don't latch emulation
+			 */
+			if ((ret == EINVAL) && ((offset < 0) || (len <= 0)))
+				return ret;
 			if ((ret == EINVAL) || (ret == EOPNOTSUPP)) {
 				emulate = true;
 				errno = 0;
