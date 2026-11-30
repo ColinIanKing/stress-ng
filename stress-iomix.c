@@ -1098,6 +1098,9 @@ static void stress_iomix_direct_seq_slow_rw(
 				stress_rndbuf(buffer, buf_len);
 				rc = pwrite(fd, buffer, buf_len, posn);
 				if (UNLIKELY(rc < 0)) {
+					/* Silently ignore EPERM errors */
+					if (errno == EPERM)
+						continue;
 					if (errno == EINTR)
 						break;
 					pr_inf("%s: direct I/O pwrite failed, errno=%d (%s)%s\n",
