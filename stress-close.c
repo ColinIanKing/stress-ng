@@ -74,10 +74,10 @@ static const stress_opt_t opts[] = {
 #define FDS_START	(1024)
 #define FDS_TO_DUP	(8)
 
-static volatile int fd;
-static volatile int dupfd;
-static volatile uint64_t max_delay_us = 1;
-static sigset_t set;
+static volatile int stress_close_fd;
+static volatile int stress_close_dupfd;
+static volatile uint64_t stress_close_max_delay_us = 1;
+static sigset_t stress_close_set;
 
 static const int domains[] = {
 #if defined(AF_UNIX)
@@ -231,14 +231,14 @@ static void *stress_close_func(void *arg)
 	 */
 #if !defined(__APPLE__) &&	\
     !defined(__DragonFly__)
-	(void)sigprocmask(SIG_BLOCK, &set, NULL);
+	(void)sigprocmask(SIG_BLOCK, &stress_close_set, NULL);
 #endif
 
 	stress_random_small_sleep();
 
 	while (stress_continue(args)) {
 		const uint64_t delay =
-			max_delay_us ? stress_mwc64modn(max_delay_us) : 0;
+			stress_close_max_delay_us ? stress_mwc64modn(stress_close_max_delay_us) : 0;
 		int fds[MAX_CLOSE_FDS];
 		int i;
 		int ret;
@@ -254,10 +254,10 @@ static void *stress_close_func(void *arg)
 			fds[i] = -1;
 
 		(void)shim_usleep_interruptible(delay);
-		if (fd != -1)
-			(void)stress_close_check(args, fd);
-		if (dupfd != -1)
-			(void)stress_close_check(args, dupfd);
+		if (stress_close_fd != -1)
+			(void)stress_close_check(args, stress_close_fd);
+		if (stress_close_dupfd != -1)
+			(void)stress_close_check(args, stress_close_dupfd);
 
 #if defined(F_SETLK)
 		{
@@ -368,10 +368,10 @@ static int stress_close(stress_args_t *args)
 		"stress-ng-%d-%" PRIx32, (int)getpid(), stress_mwc32());
 #endif
 
-	(void)sigfillset(&set);
+	(void)sigfillset(&stress_close_set);
 
-	fd = -1;
-	dupfd = -1;
+	stress_close_fd = -1;
+	stress_close_dupfd = -1;
 
 	pargs.args = args;
 	pargs.data = NULL;
@@ -420,51 +420,51 @@ static int stress_close(stress_args_t *args)
 		double t2;
 		double dt;
 
-		fd = -1;
+		stress_close_fd = -1;
 		t1 = stress_time_now();
 
 		switch (stress_mwc8() & 0x0f) {
 		case 0:
 			domain = stress_mwc8modn((uint8_t)SIZEOF_ARRAY(domains));
 			type = stress_mwc8modn((uint8_t)SIZEOF_ARRAY(types));
-			fd = socket(domains[domain], types[type], 0);
+			stress_close_fd = socket(domains[domain], types[type], 0);
 			break;
 		case 1:
-			fd = open("/dev/zero", O_RDONLY);
+			stress_close_fd = open("/dev/zero", O_RDONLY);
 			break;
 #if defined(O_TMPFILE)
 		case 2:
-			fd = open("/tmp", O_TMPFILE | O_RDWR,
+			stress_close_fd = open("/tmp", O_TMPFILE | O_RDWR,
 					S_IRUSR | S_IWUSR);
 			break;
 #endif
 #if defined(HAVE_SYS_EPOLL_H)
 		case 3:
-			fd = epoll_create(1);
+			stress_close_fd = epoll_create(1);
 			break;
 #endif
 #if defined(HAVE_SYS_EVENTFD_H) &&	\
     defined(HAVE_EVENTFD) &&		\
     NEED_GLIBC(2,8,0)
 		case 4:
-			fd = eventfd(0, 0);
+			stress_close_fd = eventfd(0, 0);
 			break;
 #endif
 #if defined(HAVE_SYS_FANOTIFY_H) &&	\
     defined(HAVE_FANOTIFY)
 		case 5:
-			fd = fanotify_init(0, 0);
+			stress_close_fd = fanotify_init(0, 0);
 			break;
 #endif
 #if defined(HAVE_INOTIFY) &&		\
     defined(HAVE_SYS_INOTIFY_H)
 		case 6:
-			fd = inotify_init();
+			stress_close_fd = inotify_init();
 			break;
 #endif
 		case 7:
 			if (LIKELY(pipe(pipefds) == 0)) {
-				fd = pipefds[0];
+				stress_close_fd = pipefds[0];
 				pipefds[0] = -1;
 				(void)close(pipefds[1]);
 			}
@@ -479,70 +479,70 @@ static int stress_close(stress_args_t *args)
 
 				(void)sigemptyset(&mask);
 				(void)sigaddset(&mask, SIGRTMIN);
-				fd = signalfd(-1, &mask, 0);
+				stress_close_fd = signalfd(-1, &mask, 0);
 			}
 			break;
 #endif
 #if defined(HAVE_USERFAULTFD) &&	\
     defined(HAVE_LINUX_USERFAULTFD_H)
 		case 9:
-			fd = shim_userfaultfd(0);
+			stress_close_fd = shim_userfaultfd(0);
 			break;
 #endif
 #if defined(O_PATH)
 		case 10:
-			fd = open("/tmp", O_PATH | O_RDWR);
+			stress_close_fd = open("/tmp", O_PATH | O_RDWR);
 			break;
 #endif
 #if defined(O_DIRECTORY) &&	\
     defined(O_CLOEXEC)
 		case 11:
-			fd = open("/tmp/", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+			stress_close_fd = open("/tmp/", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 			break;
 #endif
 #if defined(HAVE_LIB_RT) &&	\
     defined(HAVE_SHM_OPEN) &&	\
     defined(HAVE_SHM_UNLINK)
 		case 12:
-			fd = shm_open(shm_name, O_CREAT | O_RDWR | O_TRUNC,
+			stress_close_fd = shm_open(shm_name, O_CREAT | O_RDWR | O_TRUNC,
 				S_IRUSR | S_IWUSR);
 			(void)shm_unlink(shm_name);
 			break;
 #endif
 		case 13:
-			fd = bad_fd;
+			stress_close_fd = bad_fd;
 			break;
 		case 14:
 #if defined(__linux__)
-			fd = open("/proc/self/fd/0", O_RDONLY);
+			stress_close_fd = open("/proc/self/fd/0", O_RDONLY);
 #else
-			fd = dup(0);
+			stress_close_fd = dup(0);
 #endif
 			break;
 		case 15:
-			fd = open("/dev/stdin", O_RDONLY);
+			stress_close_fd = open("/dev/stdin", O_RDONLY);
 			break;
 		default:
-			fd = open(".", O_RDONLY | O_DIRECTORY);
+			stress_close_fd = open(".", O_RDONLY | O_DIRECTORY);
 			break;
 		}
-		if (UNLIKELY(fd == -1))
-			fd = open("/dev/null", O_RDWR);
+		if (UNLIKELY(stress_close_fd == -1))
+			stress_close_fd = open("/dev/null", O_RDWR);
 
-		if (LIKELY(fd != -1)) {
+		if (LIKELY(stress_close_fd != -1)) {
 			double t;
 
-			dupfd = dup(fd);
+			stress_close_dupfd = dup(stress_close_fd);
 			if (not_root) {
 #if defined(HAVE_FCHOWNAT)
-				VOID_RET(int, fchownat(fd, "", uid, gid, 0));
+				VOID_RET(int, fchownat(stress_close_fd, "", uid, gid, 0));
 
-				VOID_RET(int, fchownat(fd, "", uid, gid, ~0));
+				VOID_RET(int, fchownat(stress_close_fd, "", uid, gid, ~0));
 #endif
-				VOID_RET(int, fchown(fd, uid, gid));
+				VOID_RET(int, fchown(stress_close_fd, uid, gid));
 			}
 #if defined(HAVE_FACCESSAT)
-			VOID_RET(int, faccessat(fd, "", F_OK, 0));
+			VOID_RET(int, faccessat(stress_close_fd, "", F_OK, 0));
 
 			/*
 			 * Exercise bad dirfd resulting in Error EBADF
@@ -552,7 +552,7 @@ static int stress_close(stress_args_t *args)
 			/*
 			 * Exercise invalid flags syscall
 			 */
-			VOID_RET(int, faccessat(fd, "", ~0, 0));
+			VOID_RET(int, faccessat(stress_close_fd, "", ~0, 0));
 
 			/*
 			 * Invalid faccessat syscall with pathname is relative and dirfd
@@ -562,32 +562,32 @@ static int stress_close(stress_args_t *args)
 			if (UNLIKELY(ret >= 0)) {
 				pr_fail("%s: faccessat opened file descriptor succeeded unexpectedly, "
 					"errno=%d (%s)\n", args->name, errno, strerror(errno));
-				(void)stress_close_check(args, fd);
-				if (dupfd != -1)
-					(void)stress_close_check(args, dupfd);
+				(void)stress_close_check(args, stress_close_fd);
+				if (stress_close_dupfd != -1)
+					(void)stress_close_check(args, stress_close_dupfd);
 				rc = EXIT_FAILURE;
 				goto tidy;
 			}
 #else
 			UNEXPECTED
 #endif
-			VOID_RET(int, shim_fstat(fd, &statbuf));
+			VOID_RET(int, shim_fstat(stress_close_fd, &statbuf));
 
 			ret = dup(STDOUT_FILENO);
 			if (LIKELY(ret != -1))
 				(void)stress_close_check(args, ret);
 
 			t = stress_time_now();
-			if (LIKELY(close(fd) == 0)) {
+			if (LIKELY(close(stress_close_fd) == 0)) {
 				duration += stress_time_now() - t;
 				count += 1.0;
 
 				/*
 				 *  A close on a successfully closed fd should fail
 				 */
-				if (UNLIKELY(close(fd) == 0)) {
+				if (UNLIKELY(close(stress_close_fd) == 0)) {
 					pr_fail("%s: unexpectedly able to close the same file %d twice\n",
-						args->name, fd);
+						args->name, stress_close_fd);
 					close_failure = true;
 				} else {
 					if (UNLIKELY((errno != EBADF) &&
@@ -598,15 +598,15 @@ static int stress_close(stress_args_t *args)
 					}
 				}
 			}
-			if (dupfd != -1)
-				(void)stress_close_check(args, dupfd);
+			if (stress_close_dupfd != -1)
+				(void)stress_close_check(args, stress_close_dupfd);
 		}
 		t2 = stress_time_now();
 		dt = t2 - t1;
 		if (dt > max_duration) {
 			max_duration = dt;
 			/* max delay is 75% of the max duration in microseconds */
-			max_delay_us = (uint64_t)(duration * 750000);
+			stress_close_max_delay_us = (uint64_t)(duration * 750000);
 		}
 
 		max_duration *= 0.995;
