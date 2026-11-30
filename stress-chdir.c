@@ -20,6 +20,7 @@
 #include "stress-ng.h"
 #include "core-builtin.h"
 #include "core-capabilities.h"
+#include "core-filesystem.h"
 
 #define MIN_CHDIR_DIRS		(64)
 #define MAX_CHDIR_DIRS		(65536)
@@ -59,6 +60,7 @@ static int stress_chdir(stress_args_t *args)
 	char longpath[PATH_MAX + 16];
 	int rc;
 	int ret = EXIT_FAILURE;
+	const int bad_fd = stress_fs_bad_fd_get();
 	struct stat statbuf;
 	const bool is_root = stress_capabilities_check(SHIM_CAP_IS_ROOT);
 	bool got_statbuf = false;
@@ -244,7 +246,7 @@ static int stress_chdir(stress_args_t *args)
 		/*
 		 *  fchdir to an invalid file descriptor
 		 */
-		VOID_RET(int, fchdir(-1));
+		VOID_RET(int, fchdir(bad_fd));
 
 		/*
 		 *  chdir to a bad directory
