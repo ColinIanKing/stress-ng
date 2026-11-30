@@ -150,7 +150,7 @@ static void do_chroot(
 #endif
 
 	t1 = stress_time_now();
-	*ret1 = chroot(path);
+	*ret1 = shim_chroot(path);
 	*errno1 = errno;
 	t2 = stress_time_now();
 
@@ -385,7 +385,7 @@ static int stress_chroot_test8(chroot_shared_data_t *data)
 
 	if (stress_chroot_up() < 0)
 		return rc;
-	if (chroot(".") < 0)
+	if (shim_chroot(".") < 0)
 		return rc;
 	inode = stress_chroot_inode(".");
 	if (inode == (ino_t)-1)
@@ -408,13 +408,13 @@ static int stress_chroot_test9(chroot_shared_data_t *data)
 
 	if (chdir(temppath) < 0)
 		return rc;
-	if (chroot(".") < 0)
+	if (shim_chroot(".") < 0)
 		return rc;
 	if ((data->cwd_fd != -1) && (fchdir(data->cwd_fd) < 0))
 		return rc;
 	if (stress_chroot_up() < 0)
 		return rc;
-	if (chroot(".") < 0)
+	if (shim_chroot(".") < 0)
 		return rc;
 	inode = stress_chroot_inode(".");
 	if (inode == (ino_t)-1)
