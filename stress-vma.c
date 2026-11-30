@@ -660,9 +660,7 @@ static const stress_thread_info_t vma_funcs[] = {
 #endif
 	{ stress_vma_mprotect,	1 },
 	{ stress_vma_msync,	1 },
-#if defined(__linux__)
 	{ stress_vma_maps,	1 },
-#endif
 	{ stress_vma_access,	20 },
 #if defined(__linux__) &&		\
     defined(PAGEMAP_SCAN) &&		\
