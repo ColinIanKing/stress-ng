@@ -1106,7 +1106,7 @@ static int syscall_chroot(void)
 		int ret;
 
 		syscall_shared_info->t1 = syscall_time_now();
-		ret = chroot(path);
+		ret = shim_chroot(path);
 		syscall_shared_info->t2 = syscall_time_now();
 
 		syscall_shared_info->syscall_errno = syscall_errno;
