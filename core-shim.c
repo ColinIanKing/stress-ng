@@ -3353,6 +3353,21 @@ int shim_getpwuid_r(
 }
 
 /*
+ *  shim_chroot()
+ *	shim wrapper for chroot()
+ */
+int shim_chroot(const char *path)
+{
+#if defined(HAVE_CHROOT)
+	return chroot(path);
+#elif defined(__NR_chroot)
+	return (int)syscall(__NR_chroot, path);
+#else
+	return (int)shim_enosys(0, path);
+#endif
+}
+
+/*
  *  shim_fchroot()
  *  	shim wrapper around the Linux 7.2 fchroot system call
  */
