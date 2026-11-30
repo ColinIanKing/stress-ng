@@ -278,6 +278,7 @@ _stress_ng()
 	'--eventfd-nonblock' | \
 	'--exec-no-pthread' | \
 	'--exercised' | \
+	'--falsesharing-affinity' | \
 	'--far-branch-flush' | \
 	'--far-branch-pageout' | \
 	'--fd-race-dev' | \

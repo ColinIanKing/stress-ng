@@ -382,6 +382,7 @@ const struct option stress_long_options[] = {
 	{ "fallocate-ops",	1,	NULL,	OPT_fallocate_ops },
 
 	{ "falsesharing",	1,	NULL,	OPT_falsesharing },
+	{ "falsesharing-affinity",0,	NULL,	OPT_falsesharing_affinity },
 	{ "falsesharing-ms",	1,	NULL, 	OPT_falsesharing_ms },
 	{ "falsesharing-ops",	1,	NULL,	OPT_falsesharing_ops },
 	{ "falsesharing-stride",1,	NULL,	OPT_falsesharing_stride },

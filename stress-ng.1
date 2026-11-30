@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, may be w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH STRESS-NG 1 "25 November 2026"
+.TH STRESS-NG 1 "30 November 2026"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -3504,6 +3504,9 @@ operations. By default, each pthread operates on memory that is adjacent
 to the next pthread, this is a a falsesharing\-stride of 1 byte. The stressor
 is intended to create a performance-degrading memory usage pattern that
 impacts cache and memory.
+.TP
+.B \-\-falsesharing\-affinity
+enable random CPU affinity changing of pthreads.
 .TP
 .B \-\-falsesharing\-ms N
 set the per pthread run duration to N milliseconds, the default is 100. Range

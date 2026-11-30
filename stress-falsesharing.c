@@ -17,6 +17,7 @@
  *
  */
 #include "stress-ng.h"
+#include "core-affinity.h"
 #include "core-asm-generic.h"
 #include "core-builtin.h"
 #include "core-cpu-cache.h"
@@ -37,6 +38,7 @@
 
 static const stress_help_t help[] = {
 	{ NULL,	"falsesharing N",        "start N workers exercising sharing of memory with an atomic add" },
+	{ NULL, "falsesharing-affinity", "modify CPU affinity" },
 	{ NULL, "falsesharing-ms N",     "loop for minimim of N milliseconds per million atomic add ops" },
 	{ NULL,	"falsesharing-ops N",    "stop after N operations" },
 	{ NULL, "falsesharing-stride N", "stride size for atomic add memory locations in bytes" },
@@ -44,16 +46,22 @@ static const stress_help_t help[] = {
 };
 
 static const stress_opt_t opts[] = {
-	{ OPT_falsesharing_ms,     "falsesharing-ms",     TYPE_ID_INT, MIN_MS, MAX_MS, NULL },
-	{ OPT_falsesharing_stride, "falsesharing-stride", TYPE_ID_SIZE_T, MIN_STRIDE, MAX_STRIDE, NULL },
+	{ OPT_falsesharing_affinity, "falsesharing-affinity", TYPE_ID_BOOL, 0, 1, NULL },
+	{ OPT_falsesharing_ms,       "falsesharing-ms",       TYPE_ID_INT, MIN_MS, MAX_MS, NULL },
+	{ OPT_falsesharing_stride,   "falsesharing-stride",   TYPE_ID_SIZE_T, MIN_STRIDE, MAX_STRIDE, NULL },
 	END_OPT,
 };
 
 #if defined(HAVE_LIB_PTHREAD) &&	\
     defined(HAVE_ATOMIC_FETCH_ADD)
 
-static int falsesharing_ms;
 static size_t falsesharing_stride;
+static int falsesharing_ms;
+static bool falsesharing_affinity;
+#if defined(HAVE_PTHREAD_SETAFFINITY_NP)
+static uint32_t *falsesharing_cpus;
+static uint32_t falsesharing_n_cpus;
+#endif
 
 typedef struct stress_pthread_info {
 	stress_args_t *args;
@@ -113,6 +121,13 @@ static void OPTIMIZE3 *stress_falsesharing_pthread(void *arg)
 	return &g_nowt;
 }
 
+#if defined(HAVE_PTHREAD_SETAFFINITY_NP)
+/* shuffle order of available cpus to set affinity to */
+STRESS_SHUFFLE(stress_falsesharing_cpus_shuffle, uint32_t)
+#endif
+/* shuffle atomic address order */
+STRESS_SHUFFLE(stress_falsesharing_shuffle, uint8_t *)
+
 static int stress_falsesharing_exercise(
 	stress_args_t *args,
 	stress_pthread_info_t *pthreads,
@@ -130,6 +145,12 @@ static int stress_falsesharing_exercise(
 			args->name, ret, strerror(ret));
 		return EXIT_NO_RESOURCE;
 	}
+
+#if defined(HAVE_PTHREAD_SETAFFINITY_NP)
+	if (falsesharing_n_cpus > 0)
+		stress_falsesharing_cpus_shuffle(falsesharing_cpus, falsesharing_n_cpus);
+#endif
+
 	for (i = 0; i < n_pthreads; i++)
 		pthreads[i].ret = -1;
 
@@ -145,14 +166,17 @@ static int stress_falsesharing_exercise(
 			rc = EXIT_NO_RESOURCE;
 			goto reap;
 		}
-		if (UNLIKELY(pthreads[n].val_got != pthreads[n].val_expected)) {
-			pr_fail("%s: pthread %zu detected unexepcted memory value at offset 0x%zx, "
-				"got 0x%2.2x, expected 0x%2.2x\n",
-				args->name, n, n * falsesharing_stride,
-				pthreads[n].val_got, pthreads[n].val_expected);
-			rc = EXIT_FAILURE;
+#if defined(HAVE_PTHREAD_SETAFFINITY_NP)
+		if (falsesharing_n_cpus > 0) {
+			cpu_set_t mask;
+
+			CPU_ZERO(&mask);
+			CPU_SET((int)falsesharing_cpus[n], &mask);
+			VOID_RET(int, pthread_setaffinity_np(pthreads[n].pthread, sizeof(mask), &mask));
 		}
+#endif
 	}
+
 
 reap:
 	for (i = 0; i < n; i++) {
@@ -162,12 +186,20 @@ reap:
 	}
 	if (*max_pthreads < n)
 		*max_pthreads = n;
+
+	for (i = 0; i < n; i++) {
+		if (UNLIKELY(pthreads[n].val_got != pthreads[n].val_expected)) {
+			pr_fail("%s: pthread %zu detected unexepcted memory value at offset 0x%zx, "
+				"got 0x%2.2x, expected 0x%2.2x\n",
+				args->name, n, n * falsesharing_stride,
+				pthreads[n].val_got, pthreads[n].val_expected);
+			rc = EXIT_FAILURE;
+		}
+	}
 	(void)pthread_barrier_destroy(&barrier);
 
 	return rc;
 }
-
-STRESS_SHUFFLE(stress_falsesharing_shuffle, uint8_t *)
 
 /*
  *  stress_falsesharing
@@ -186,9 +218,15 @@ static int stress_falsesharing(stress_args_t *args)
 	uint8_t *atomics;
 	uint8_t *atomic_addrs[MAX_THREADS];
 
+#if defined(HAVE_PTHREAD_SETAFFINITY_NP)
+	falsesharing_n_cpus = stress_affinity_cpus_get(&falsesharing_cpus, true);
+#endif
+
+	falsesharing_affinity = false;
 	falsesharing_ms = DEFAULT_MS;
 	falsesharing_stride = DEFAULT_STRIDE;
 
+	(void)stress_setting_get("falsesharing-affinity", &falsesharing_affinity);
 	(void)stress_setting_get("falsesharing-ms", &falsesharing_ms);
 	(void)stress_setting_get("falsesharing-stride", &falsesharing_stride);
 	if (falsesharing_stride == 0)
@@ -271,6 +309,9 @@ static int stress_falsesharing(stress_args_t *args)
 	}
 
 	(void)munmap((void *)atomics, atomics_size);
+#if defined(HAVE_PTHREAD_SETAFFINITY_NP)
+	stress_affinity_cpus_free(&falsesharing_cpus);
+#endif
 
 	return rc;
 }
