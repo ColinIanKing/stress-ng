@@ -856,14 +856,12 @@ int stress_mmaps_get(
 	}
 	(void)fclose(fp);
 	for (i = 0; i < n_mmaps; i++) {
-		size_t j;
+		register size_t j;
 		stress_mmap_t *mmap = &mmaps->mmaps[i];
 		uintptr_t addr;
 
 		mmap->addrs = (uintptr_t *)calloc(mmaps->mmaps[i].n_pages, sizeof(uintptr_t));
 		if (!mmap->addrs) {
-			size_t j;
-
 			for (j = 0; j < i; j++)
 				free(mmaps->mmaps[j].addrs);
 			free(mmaps->mmaps);
