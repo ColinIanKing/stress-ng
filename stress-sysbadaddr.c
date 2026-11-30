@@ -351,7 +351,7 @@ static void bad_chroot(stress_bad_addr_t *ba, volatile uint64_t *counter)
 {
 	if (ba->unreadable) {
 		(*counter)++;
-		VOID_RET(int, chroot((char *)ba->addr));
+		VOID_RET(int, shim_chroot((char *)ba->addr));
 	}
 }
 #endif
