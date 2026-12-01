@@ -175,12 +175,12 @@ sendfile_ok:
 			(void)sendfile(fdout, bad_fd, &offset, sz);
 
 			/* Exercise with invalid offset */
-			offset = -1;
+			offset = stress_invalid_off_t();
 			(void)sendfile(fdout, fdin, &offset, sz);
 
 			/* Exercise with invalid size */
 			offset = 0;
-			(void)sendfile(fdout, fdin, &offset, (size_t)-1);
+			(void)sendfile(fdout, fdin, &offset, stress_invalid_size_t());
 
 			/* Exercise with zero size (should work, no-op) */
 			offset = 0;
