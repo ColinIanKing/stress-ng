@@ -246,7 +246,7 @@ static int stress_mlockmany_child(stress_args_t *args, void *context)
 					if (UNLIKELY(!stress_continue(args)))
 						goto unlock;
 
-					(void)shim_munlock(ptr, ~(size_t)0);
+					(void)shim_munlock(ptr, stress_invalid_size_t());
 					if (UNLIKELY(!stress_continue(args)))
 						goto unlock;
 					(void)shim_usleep_interruptible(10000);
