@@ -318,7 +318,7 @@ static int stress_mq(stress_args_t *args)
 					(void)mq_notify(mq, &sigev);
 
 					/* Exercise illegal mq descriptor */
-					(void)mq_notify(~0, &sigev);
+					(void)mq_notify(mq_invalid, &sigev);
 					(void)mq_notify(0, &sigev);
 
 					/* Exercise illegal mq_open name */
@@ -451,8 +451,8 @@ static int stress_mq(stress_args_t *args)
 				}
 
 				/* Exercise invalid mq id */
-				if ((mq_getattr(~0, &attr) < 0) && (errno == EBADF))
-					(void)mq_setattr(~0, &attr, &old_attr);
+				if ((mq_getattr(mq_invalid, &attr) < 0) && (errno == EBADF))
+					(void)mq_setattr(mq_invalid, &attr, &old_attr);
 
 				/* Exercise invalid mq id */
 				if ((mq_getattr(0, &attr) < 0) && (errno == EBADF))
