@@ -140,6 +140,7 @@ static int stress_timerfd(stress_args_t *args)
 	int max_timerfd = -1;
 	int file_fd;
 	const int bad_fd = stress_fs_bad_fd_get();
+	const int invalid_int = stress_invalid_int();
 	const pid_t self = getpid();
 	int *timerfds;
 	int ret;
@@ -248,7 +249,7 @@ retry:
 
 #if defined(CLOCK_REALTIME)
 	/* Exercise timerfd_create with invalid flags */
-	ret = timerfd_create(CLOCK_REALTIME, ~0);
+	ret = timerfd_create(CLOCK_REALTIME, invalid_int);
 	if (ret >= 0)
 		(void)close(ret);
 #endif
@@ -383,7 +384,7 @@ poll_fail:
 		VOID_RET(int, timerfd_settime(file_fd, 0, &timer, NULL));
 
 		/* Exercise timerfd_settime with invalid flags */
-		VOID_RET(int, timerfd_settime(bad_fd, ~0, &timer, NULL));
+		VOID_RET(int, timerfd_settime(bad_fd, invalid_int, &timer, NULL));
 
 #if defined(HAVE_SYS_TIMERFD_H) &&	\
     defined(TFD_IOC_SET_TICKS)
