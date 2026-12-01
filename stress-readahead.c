@@ -182,10 +182,9 @@ static int stress_readahead(stress_args_t *args)
 	}
 
 	/* Invalid lengths */
-	(void)shim_posix_fadvise(fd, 0, (off_t)~0, SHIM_POSIX_FADV_DONTNEED);
-	(void)shim_posix_fadvise(fd, 0, (off_t)-1, SHIM_POSIX_FADV_DONTNEED);
+	(void)shim_posix_fadvise(fd, 0, stress_invalid_off_t(), SHIM_POSIX_FADV_DONTNEED);
 	/* Invalid offset */
-	(void)shim_posix_fadvise(fd, (off_t)-1, 1, SHIM_POSIX_FADV_DONTNEED);
+	(void)shim_posix_fadvise(fd, stress_invalid_off_t(), 1, SHIM_POSIX_FADV_DONTNEED);
 #endif
 
 	/* Sequential Write */
@@ -299,7 +298,7 @@ PRAGMA_UNROLL_N(8)
 #endif
 
                 /* Exercise illegal fd */
-                VOID_RET(ssize_t, readahead(~0, 0, 512));
+                VOID_RET(ssize_t, readahead(stress_invalid_int(), 0, 512));
 
 		/* Exercise zero size readahead */
                 VOID_RET(ssize_t, readahead(fd, 0, 0));
