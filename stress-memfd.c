@@ -523,17 +523,17 @@ buf_unmap:
 			(void)close(fd);
 
 		/* Exercise illegal flags */
-		fd = shim_memfd_create(filename_pid, ~0U);
+		fd = shim_memfd_create(filename_pid, stress_invalid_uint());
 		if (fd >= 0)
 			(void)close(fd);
 
 		/* Exercise spacy name */
-		fd = shim_memfd_create(" ", ~0U);
+		fd = shim_memfd_create(" ", 0U);
 		if (fd >= 0)
 			(void)close(fd);
 
 		/* Exercise illegal path / in name */
-		fd = shim_memfd_create("/path/in/name", ~0U);
+		fd = shim_memfd_create("/path/in/name", 0U);
 		if (fd >= 0)
 			(void)close(fd);
 
@@ -543,7 +543,7 @@ buf_unmap:
 			(void)close(fd);
 
 		/* Exercise illegal zero length name */
-		fd = shim_memfd_create("", ~0U);
+		fd = shim_memfd_create("", 0U);
 		if (fd >= 0)
 			(void)close(fd);
 
