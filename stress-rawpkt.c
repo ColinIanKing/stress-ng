@@ -250,7 +250,7 @@ static void stress_rawpkt_sockopts(const int fd)
 		int val;
 		socklen_t len = sizeof(val);
 
-		(void)getsockopt(fd, SOL_PACKET, ~(int)0, &val, &len);
+		(void)getsockopt(fd, SOL_PACKET, stress_invalid_int(), &val, &len);
 	}
 }
 
