@@ -508,7 +508,7 @@ static int stress_swap_child(stress_args_t *args, void *context)
 			VOID_RET(int, swapon("", swapflags));	/* Should never happen */
 
 		/* Exercise illegal swapon flags */
-		ret = swapon(filename, ~0);
+		ret = swapon(filename, stress_invalid_int());
 		if (ret == 0)
 			VOID_RET(int, stress_memory_swap_off(filename));/* Should never happen */
 
