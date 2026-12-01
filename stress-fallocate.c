@@ -310,13 +310,13 @@ static int stress_fallocate(stress_args_t *args)
 		/*
 		 *  exercise illegal negative offset and lengths
 		 */
-		VOID_RET(int, shim_posix_fallocate(fd, (off_t)-1, (off_t)0));
+		VOID_RET(int, shim_posix_fallocate(fd, stress_invalid_off_t(), (off_t)0));
 		if (UNLIKELY(!stress_continue_flag()))
 			break;
-		VOID_RET(int, shim_posix_fallocate(fd, (off_t)0, (off_t)-1));
+		VOID_RET(int, shim_posix_fallocate(fd, (off_t)0, stress_invalid_off_t()));
 		if (UNLIKELY(!stress_continue_flag()))
 			break;
-		VOID_RET(int, shim_posix_fallocate(fd, (off_t)-1, (off_t)-1));
+		VOID_RET(int, shim_posix_fallocate(fd, (off_t)stress_invalid_off_t(), (off_t)stress_invalid_off_t()));
 
 		stress_bogo_inc(args);
 	} while ((rc == EXIT_SUCCESS) && stress_continue(args));
