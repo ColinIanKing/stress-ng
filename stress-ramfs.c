@@ -149,7 +149,7 @@ misc_tests:
 
 	/* Exercise illegal flags */
 #if defined(HAVE_UMOUNT2)
-	VOID_RET(int, umount2(path, ~0));
+	VOID_RET(int, umount2(path, stress_invalid_int()));
 #endif
 
 	/* Exercise umount of hugepath, ENAMETOOLONG */
