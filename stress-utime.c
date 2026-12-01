@@ -368,7 +368,7 @@ static int OPTIMIZE3 stress_utime(stress_args_t *args)
 		VOID_RET(int, utimensat(AT_FDCWD, hugename, ts, 0));
 
 		/* Exercise invalid flags */
-		VOID_RET(int, utimensat(AT_FDCWD, filename, ts, ~0));
+		VOID_RET(int, utimensat(AT_FDCWD, filename, ts, stress_invalid_int()));
 #else
 		UNEXPECTED
 #endif
