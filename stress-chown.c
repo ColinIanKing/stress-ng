@@ -71,11 +71,11 @@ static int do_fchown(
 
 	if (stress_chown_check(fchown(fd, uid, gid)) < 0)
 		return -errno;
-	if (stress_chown_check(fchown(fd, (uid_t)-1, gid)) < 0)
+	if (stress_chown_check(fchown(fd, stress_invalid_uid(), gid)) < 0)
 		return -errno;
-	if (stress_chown_check(fchown(fd, uid, (gid_t)-1)) < 0)
+	if (stress_chown_check(fchown(fd, uid, stress_invalid_gid())) < 0)
 		return -errno;
-	if (stress_chown_check(fchown(fd, (uid_t)-1, (gid_t)-1)) < 0)
+	if (stress_chown_check(fchown(fd, stress_invalid_uid(), stress_invalid_gid())) < 0)
 		return -errno;
 
 	if (cap_chown)
@@ -86,12 +86,12 @@ static int do_fchown(
 	if (stress_chown_check(ret) < 0)
 		goto restore;
 
-	ret = fchown(fd, (uid_t)-1, (gid_t)0);
+	ret = fchown(fd, stress_invalid_uid(), (gid_t)0);
 	if (ret == 0)
 		goto restore;
 	if (stress_chown_check(ret) < 0)
 		goto restore;
-	ret = fchown(fd, (uid_t)0, (gid_t)-1);
+	ret = fchown(fd, (uid_t)0, stress_invalid_gid());
 	if (ret == 0)
 		goto restore;
 	if (stress_chown_check(ret) < 0)
@@ -127,11 +127,11 @@ static int do_chown(
 
 	if (stress_chown_check(chown_func(filename, uid, gid)) < 0)
 		return -errno;
-	if (stress_chown_check(chown_func(filename, (uid_t)-1, gid)) < 0)
+	if (stress_chown_check(chown_func(filename, stress_invalid_uid(), gid)) < 0)
 		return -errno;
-	if (stress_chown_check(chown_func(filename, uid, (gid_t)-1)) < 0)
+	if (stress_chown_check(chown_func(filename, uid, stress_invalid_gid())) < 0)
 		return -errno;
-	if (stress_chown_check(chown_func(filename, (uid_t)-1, (gid_t)-1)) < 0)
+	if (stress_chown_check(chown_func(filename, stress_invalid_uid(), stress_invalid_gid())) < 0)
 		return -errno;
 
 	if (cap_chown)
@@ -141,12 +141,12 @@ static int do_chown(
 		goto restore;
 	if (stress_chown_check(ret))
 		goto restore;
-	ret = chown_func(filename, (uid_t)-1, (gid_t)0);
+	ret = chown_func(filename, stress_invalid_uid(), (gid_t)0);
 	if (ret == 0)
 		goto restore;
 	if (stress_chown_check(ret))
 		goto restore;
-	ret = chown_func(filename, (uid_t)0, (gid_t)-1);
+	ret = chown_func(filename, (uid_t)0, (gid_t)stress_invalid_gid());
 	if (ret == 0)
 		goto restore;
 	if (stress_chown_check(ret))
