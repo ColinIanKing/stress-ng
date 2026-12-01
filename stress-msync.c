@@ -287,7 +287,7 @@ do_invalidate:
 
 		/* Exercise invalid msync flags */
 		VOID_RET(int, shim_msync(ptr, page_size, MS_ASYNC | MS_SYNC));
-		VOID_RET(int, shim_msync(ptr, page_size, ~0));
+		VOID_RET(int, shim_msync(ptr, page_size, stress_invalid_int()));
 
 		/* Exercise invalid address wrap-around */
 		VOID_RET(int, shim_msync((void *)(~(uintptr_t)0 & ~(page_size - 1)),
