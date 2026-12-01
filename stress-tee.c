@@ -181,7 +181,7 @@ static int exercise_tee(
 		 *  in Linux 4.10.  For now disable this test
 		 *  as it is throwing errors for pre-4.10 kernels
 		 */
-		ret = tee(fd_in, fd_out, INT_MAX, ~0U);
+		ret = tee(fd_in, fd_out, INT_MAX, stress_invalid_uint());
 		if (UNLIKELY(ret >= 0)) {
 			pr_fail("%s: tee with illegal flags "
 				"unexpectedly succeeded\n",
