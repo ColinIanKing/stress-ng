@@ -2135,6 +2135,10 @@ int stress_invalid_int(void)
 	return (int)~stress_uint64_zero_get();
 }
 
+/*
+ *  stress_invalid_uint
+ *  	return invalid unsigned int
+ */
 unsigned int stress_invalid_uint()
 {
 	return (unsigned int)~stress_uint64_zero_get();
@@ -2150,7 +2154,16 @@ long int stress_invalid_long_int(void)
 }
 
 /*
- *  stress_invalid_int()
+ *  stress_invalid_long_uint()
+ *	return invalid unsigned long int
+ */
+unsigned long int stress_invalid_long_uint(void)
+{
+	return (unsigned long int)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_ptr()
  *  	return invalid void * pointer
  */
 void * stress_invalid_ptr(void)
