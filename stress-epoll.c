@@ -393,7 +393,7 @@ static int epoll_notification(
 		/*
 		 *  Exercise epoll_ctl_add on a illegal epoll_fd
 		 */
-		if (UNLIKELY((epoll_ctl_add(-1, fd, EPOLLIN | EPOLLET) == 0) &&
+		if (UNLIKELY((epoll_ctl_add(stress_invalid_int(), fd, EPOLLIN | EPOLLET) == 0) &&
 			     (errno == 0))) {
 			pr_fail("%s: epoll_ctl_add unexpectedly succeeded "
 				"with an illegal file descriptor\n", args->name);
