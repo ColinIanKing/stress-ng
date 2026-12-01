@@ -138,6 +138,7 @@ static int stress_sockpair_oomable(stress_args_t *args, void *context)
 	int sockpair_fds_bad[2];
 	int ret;
 	int parent_cpu;
+	const int invalid_int = stress_invalid_int();
 	double t;
 	double duration;
 	double rate;
@@ -167,7 +168,7 @@ static int stress_sockpair_oomable(stress_args_t *args, void *context)
 	/* exercise invalid socketpair domain */
 	sockpair_fds_bad[0] = -1;
 	sockpair_fds_bad[1] = -1;
-	ret = socketpair(~0, SOCK_STREAM, 0, sockpair_fds_bad);
+	ret = socketpair(invalid_int, SOCK_STREAM, 0, sockpair_fds_bad);
 	if (UNLIKELY(ret == 0)) {
 		(void)close(sockpair_fds_bad[0]);
 		(void)close(sockpair_fds_bad[1]);
@@ -176,14 +177,14 @@ static int stress_sockpair_oomable(stress_args_t *args, void *context)
 	/* exercise invalid socketpair type domain */
 	sockpair_fds_bad[0] = -1;
 	sockpair_fds_bad[1] = -1;
-	ret = socketpair(AF_UNIX, ~0, 0, sockpair_fds_bad);
+	ret = socketpair(AF_UNIX, invalid_int, 0, sockpair_fds_bad);
 	if (UNLIKELY(ret == 0)) {
 		(void)close(sockpair_fds_bad[0]);
 		(void)close(sockpair_fds_bad[1]);
 	}
 
 	/* exercise invalid socketpair type protocol */
-	ret = socketpair(AF_UNIX, SOCK_STREAM, ~0, sockpair_fds_bad);
+	ret = socketpair(AF_UNIX, SOCK_STREAM, invalid_int, sockpair_fds_bad);
 	if (UNLIKELY(ret == 0)) {
 		(void)close(sockpair_fds_bad[0]);
 		(void)close(sockpair_fds_bad[1]);
