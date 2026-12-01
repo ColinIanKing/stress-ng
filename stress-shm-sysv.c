@@ -197,7 +197,7 @@ static void exercise_shmat(
 	const uint8_t *unaligned = ((uint8_t *)buffer) + 1;
 
 	/* Exercise shmat syscall on invalid shm_id */
-	addr = shmat(-1, NULL, 0);
+	addr = shmat(stress_invalid_int(), NULL, 0);
 	if (UNLIKELY(addr != (void *)-1))
 		(void)shmdt(addr);
 
@@ -333,7 +333,7 @@ static void exercise_shmctl(const key_t key, const size_t sz, stress_args_t *arg
 		return;
 
 	/* Exercise invalid commands */
-	VOID_RET(int, shmctl(shm_id, -1, NULL));
+	VOID_RET(int, shmctl(shm_id, stress_invalid_int(), NULL));
 	VOID_RET(int, shmctl(shm_id, 0x7ffffff, NULL));
 
 #if !defined(STRESS_ARCH_M68K)
