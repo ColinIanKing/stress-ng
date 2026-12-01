@@ -432,7 +432,7 @@ static int stress_key(stress_args_t *args)
 		/*
 		 *  Perform invalid keyctl command
 		 */
-		(void)shim_keyctl(~0, 0, 0, 0, 0);
+		(void)shim_keyctl(stress_invalid_int(), 0, 0, 0, 0);
 
 tidy:
 		stress_bogo_inc(args);
