@@ -163,6 +163,7 @@ static int stress_remap(stress_args_t *args)
 	double rate = 0.0;
 	bool remap_mlock = false;
 	int rc = EXIT_SUCCESS;
+	const int invalid_int = stress_invalid_int();
 
 	(void)stress_setting_get("remap-mlock", &remap_mlock);
 	if (!stress_setting_get("remap-pages", &remap_pages)) {
@@ -309,19 +310,19 @@ PRAGMA_UNROLL_N(4)
 			VOID_RET(int, remap_file_pages((void *)unmapped, page_size, 0, 0, 0));
 
 			/* Illegal flags */
-			VOID_RET(int, remap_file_pages((void *)unmapped, page_size, 0, 0, ~0));
+			VOID_RET(int, remap_file_pages((void *)unmapped, page_size, 0, 0, invalid_int));
 
 			/* Invalid prot */
-			VOID_RET(int, remap_file_pages((void *)unmapped, page_size, ~0, order[0], 0));
+			VOID_RET(int, remap_file_pages((void *)unmapped, page_size, invalid_int, order[0], 0));
 		}
 		if (mapped) {
 			VOID_RET(int, remap_file_pages((void *)(mapped + page_size), page_size, 0, 0, 0));
 
 			/* Illegal flags */
-			VOID_RET(int, remap_file_pages((void *)(mapped + page_size), page_size, 0, 0, ~0));
+			VOID_RET(int, remap_file_pages((void *)(mapped + page_size), page_size, 0, 0, invalid_int));
 
 			/* Invalid prot */
-			VOID_RET(int, remap_file_pages((void *)(mapped + page_size), page_size, ~0, order[0], 0));
+			VOID_RET(int, remap_file_pages((void *)(mapped + page_size), page_size, invalid_int, order[0], 0));
 		}
 		stress_bogo_inc(args);
 	} while (stress_continue(args));
