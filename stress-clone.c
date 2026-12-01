@@ -398,6 +398,7 @@ static int clone_func(void *arg)
 	stress_clone_args_t *clone_arg = (stress_clone_args_t *)arg;
 	stress_clone_shared_t *shared = clone_arg->shared;
 	stress_metrics_t *metrics = &shared->metrics;
+	const int invalid_int = stress_invalid_int();
 
 	shared->clone_invoked_ok = true;	/* Racy, but setting to true is OK */
 
@@ -423,10 +424,10 @@ static int clone_func(void *arg)
 		fd = open("/proc/self/ns/uts", O_RDONLY);
 		if (fd >= 0) {
 			/* Exercise invalid setns nstype, EINVAL */
-			(void)setns(fd, ~0);
+			(void)setns(fd, invalid_int);
 
 			/* Exercise invalid setns fd, EBADF */
-			(void)setns(~0, 0);
+			(void)setns(invalid_int, 0);
 
 			/*
 			 *  Capabilities have been dropped
