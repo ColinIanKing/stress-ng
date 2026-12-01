@@ -289,7 +289,7 @@ static void *stress_madvise_pages(void *arg)
 	/*
 	 *  Exercise a highly likely bad advice option
 	 */
-	(void)shim_madvise(buf, page_size, ~0);
+	(void)shim_madvise(buf, page_size, stress_invalid_int());
 
 #if defined(MADV_NORMAL)
 	/*
@@ -360,7 +360,7 @@ static void stress_process_madvise(const pid_t pid, void *buf, const size_t madv
 #endif
 
 		/* exercise invalid behaviour */
-		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, ~0, 0));
+		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, stress_invalid_int(), 0));
 
 #if defined(MADV_PAGEOUT)
 		/* exercise invalid flags */
@@ -556,7 +556,7 @@ static int stress_madvise(stress_args_t *args)
 		(void)madvise((void *)buf, 0xffff0000, MADV_NORMAL);
 
 		/* Invalid advice option, EINVAL */
-		(void)madvise((void *)buf, ctxt.madvise_bytes, ~0);
+		(void)madvise((void *)buf, ctxt.madvise_bytes, stress_invalid_int());
 
 #endif
 
