@@ -38,6 +38,7 @@ static int stress_pkey(stress_args_t *args)
 {
 	uint8_t *pages;
 	int rc = EXIT_SUCCESS;
+	const unsigned int invalid_uint = stress_invalid_uint();
 	const size_t page_size = args->page_size;
 	const size_t pages_size = page_size * PAGES_TO_EXERCISE;
 
@@ -65,12 +66,12 @@ static int stress_pkey(stress_args_t *args)
 		uint8_t *page = pages + page_offset;
 
 		/* Exercise invalid pkey flags */
-		pkey = shim_pkey_alloc(~0U, 0);
+		pkey = shim_pkey_alloc(invalid_uint, 0);
 		if (UNLIKELY(pkey >= 0))
 			(void)shim_pkey_free(pkey);
 
 		/* Exercise invalid pkey access_rights */
-		pkey = shim_pkey_alloc(0, (unsigned int)~0);
+		pkey = shim_pkey_alloc(0, invalid_uint);
 		if (UNLIKELY(pkey >= 0))
 			(void)shim_pkey_free(pkey);
 
