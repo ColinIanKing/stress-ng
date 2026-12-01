@@ -348,7 +348,7 @@ static int stress_splice(stress_args_t *args)
 
 		/* Exercise invalid splice flags */
 		VOID_RET(ssize_t, splice(fd_in, NULL, fds1[1], NULL,
-			1, ~0U));
+			1, stress_invalid_uint()));
 
 		/* Exercise splicing to oneself */
 		off_in = 0;
