@@ -78,7 +78,7 @@ static int stress_sigpending(stress_args_t *args)
 		}
 
 		/* Exercise invalid sigprocmask how argument */
-		(void)sigprocmask(~0, &new_sigset, NULL);
+		(void)sigprocmask(stress_invalid_int(), &new_sigset, NULL);
 
 		/* Fetch existing sigset */
 		(void)sigemptyset(&old_sigset);
