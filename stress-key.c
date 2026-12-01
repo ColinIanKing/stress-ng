@@ -398,8 +398,8 @@ static int stress_key(stress_args_t *args)
 
 
 #if defined(KEYCTL_CHOWN)
-			(void)shim_keyctl(KEYCTL_CHOWN, (long int)keys[i], (long int)getuid(), (long int)-1, 0);
-			(void)shim_keyctl(KEYCTL_CHOWN, (long int)keys[i], (long int)-1, (long int)getgid(), 0);
+			(void)shim_keyctl(KEYCTL_CHOWN, (long int)keys[i], (long int)getuid(), stress_invalid_long_int(), 0);
+			(void)shim_keyctl(KEYCTL_CHOWN, (long int)keys[i], stress_invalid_long_int(), (long int)getgid(), 0);
 #endif
 #if defined(KEYCTL_CAPABILITIES)
 			{
