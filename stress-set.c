@@ -117,6 +117,8 @@ static int stress_set(stress_args_t *args)
 	const bool cap_sys_resource = stress_capabilities_check(SHIM_CAP_SYS_RESOURCE);
 #endif
 	int ret_hostname;
+	const gid_t invalid_gid = stress_invalid_gid();
+	const uid_t invalid_uid = stress_invalid_uid();
 	const size_t max_hostname_len = stress_hostname_length_get();
 	const size_t max_longname_len = max_hostname_len << 1;
 	size_t hostname_len;
@@ -309,7 +311,7 @@ static int stress_set(stress_args_t *args)
 #endif
 
 #if defined(HAVE_SETREUID)
-		VOID_RET(int, setreuid((uid_t)-1, (uid_t)-1));
+		VOID_RET(int, setreuid(stress_invalid_uid(), stress_invalid_uid()));
 
 		bad_uid_count++;
 		if (bad_uid_count > 1024) {
@@ -335,24 +337,24 @@ static int stress_set(stress_args_t *args)
 #if defined(HAVE_GETRESGID)
 		{
 			int ret;
-			gid_t rgid = (gid_t)-1;
-			gid_t egid = (gid_t)-1;
-			gid_t sgid = (gid_t)-1;
+			gid_t rgid = invalid_gid;
+			gid_t egid = invalid_gid;
+			gid_t sgid = invalid_gid;
 
 			ret = getresgid(&rgid, &egid, &sgid);
 			if (ret == 0) {
 				VOID_RET(int, setresgid(rgid, egid, sgid));
-				VOID_RET(int, setresgid(rgid, egid, (gid_t)-1));
-				VOID_RET(int, setresgid(rgid, (gid_t)-1, sgid));
-				VOID_RET(int, setresgid(rgid, (gid_t)-1, (gid_t)-1));
-				VOID_RET(int, setresgid((gid_t)-1, egid, sgid));
-				VOID_RET(int, setresgid((gid_t)-1, egid, (gid_t)-1));
-				VOID_RET(int, setresgid((gid_t)-1, (gid_t)-1, sgid));
-				VOID_RET(int, setresgid((gid_t)-1, (gid_t)-1, (gid_t)-1));
+				VOID_RET(int, setresgid(rgid, egid, invalid_gid));
+				VOID_RET(int, setresgid(rgid, invalid_gid, sgid));
+				VOID_RET(int, setresgid(rgid, invalid_gid, invalid_gid));
+				VOID_RET(int, setresgid(invalid_gid, egid, sgid));
+				VOID_RET(int, setresgid(invalid_gid, egid, invalid_gid));
+				VOID_RET(int, setresgid(invalid_gid, invalid_gid, sgid));
+				VOID_RET(int, setresgid(invalid_gid, invalid_gid, invalid_gid));
 
-				VOID_RET(int, setresgid((gid_t)-2, egid, sgid));
-				VOID_RET(int, setresgid(rgid, (gid_t)-2, sgid));
-				VOID_RET(int, setresgid(rgid, egid, (gid_t)-2));
+				VOID_RET(int, setresgid(invalid_gid - 1, egid, sgid));
+				VOID_RET(int, setresgid(rgid, invalid_gid - 1, sgid));
+				VOID_RET(int, setresgid(rgid, egid, invalid_gid - 1));
 
 				VOID_RET(int, setresgid(rgid, egid, sgid));
 			}
@@ -360,7 +362,7 @@ static int stress_set(stress_args_t *args)
 #else
 		UNEXPECTED
 #endif
-		VOID_RET(int, setresgid((gid_t)-1, (gid_t)-1, (gid_t)-1));
+		VOID_RET(int, setresgid(invalid_gid, invalid_gid, invalid_gid));
 #else
 		UNEXPECTED
 #endif
@@ -369,24 +371,24 @@ static int stress_set(stress_args_t *args)
 #if defined(HAVE_GETRESUID)
 		{
 			int ret;
-			uid_t ruid = (uid_t)-1;
-			uid_t euid = (uid_t)-1;
-			uid_t suid = (uid_t)-1;
+			uid_t ruid = invalid_uid;
+			uid_t euid = invalid_uid;
+			uid_t suid = invalid_uid;
 
 			ret = getresuid(&ruid, &euid, &suid);
 			if (ret == 0) {
 				VOID_RET(int, setresuid(ruid, euid, suid));
-				VOID_RET(int, setresuid(ruid, euid, (uid_t)-1));
-				VOID_RET(int, setresuid(ruid, (uid_t)-1, suid));
-				VOID_RET(int, setresuid(ruid, (uid_t)-1, (uid_t)-1));
-				VOID_RET(int, setresuid((uid_t)-1, euid, suid));
-				VOID_RET(int, setresuid((uid_t)-1, euid, (uid_t)-1));
-				VOID_RET(int, setresuid((uid_t)-1, (uid_t)-1, suid));
+				VOID_RET(int, setresuid(ruid, euid, invalid_uid));
+				VOID_RET(int, setresuid(ruid, invalid_uid, suid));
+				VOID_RET(int, setresuid(ruid, invalid_uid, invalid_uid));
+				VOID_RET(int, setresuid(invalid_uid, euid, suid));
+				VOID_RET(int, setresuid(invalid_uid, euid, invalid_uid));
+				VOID_RET(int, setresuid(invalid_uid, invalid_uid, suid));
 
 				if (geteuid() != 0) {
-					VOID_RET(int, setresuid((uid_t)-2, euid, suid));
-					VOID_RET(int, setresuid(ruid, (uid_t)-2, suid));
-					VOID_RET(int, setresuid(ruid, euid, (uid_t)-2));
+					VOID_RET(int, setresuid(invalid_uid - 1, euid, suid));
+					VOID_RET(int, setresuid(ruid, invalid_uid - 1, suid));
+					VOID_RET(int, setresuid(ruid, euid, invalid_uid - 1));
 				}
 				VOID_RET(int, setresuid(ruid, euid, suid));
 			}
@@ -394,7 +396,7 @@ static int stress_set(stress_args_t *args)
 #else
 		UNEXPECTED
 #endif
-		VOID_RET(int, setresuid((uid_t)-1, (uid_t)-1, (uid_t)-1));
+		VOID_RET(int, setresuid(invalid_uid, invalid_uid, invalid_uid));
 #else
 		UNEXPECTED
 #endif
@@ -403,23 +405,23 @@ static int stress_set(stress_args_t *args)
 #if defined(HAVE_GETRESGID)
 		{
 			int ret;
-			gid_t rgid = (gid_t)-1;
-			gid_t egid = (gid_t)-1;
-			gid_t sgid = (gid_t)-1;
+			gid_t rgid = invalid_gid;
+			gid_t egid = invalid_gid;
+			gid_t sgid = invalid_gid;
 
 			ret = getresgid(&rgid, &egid, &sgid);
 			if (ret == 0) {
 				VOID_RET(int, setresgid(rgid, egid, sgid));
-				VOID_RET(int, setresgid(rgid, egid, (gid_t)-1));
-				VOID_RET(int, setresgid(rgid, (gid_t)-1, sgid));
-				VOID_RET(int, setresgid(rgid, (gid_t)-1, (gid_t)-1));
-				VOID_RET(int, setresgid((gid_t)-1, egid, sgid));
-				VOID_RET(int, setresgid((gid_t)-1, egid, (gid_t)-1));
-				VOID_RET(int, setresgid((gid_t)-1, (gid_t)-1, sgid));
+				VOID_RET(int, setresgid(rgid, egid, invalid_gid));
+				VOID_RET(int, setresgid(rgid, invalid_gid, sgid));
+				VOID_RET(int, setresgid(rgid, invalid_gid, invalid_gid));
+				VOID_RET(int, setresgid(invalid_gid, egid, sgid));
+				VOID_RET(int, setresgid(invalid_gid, egid, invalid_gid));
+				VOID_RET(int, setresgid(invalid_gid, invalid_gid, sgid));
 				if (geteuid() != 0) {
-					VOID_RET(int, setresgid((gid_t)-2, egid, sgid));
-					VOID_RET(int, setresgid(rgid, (gid_t)-2, sgid));
-					VOID_RET(int, setresgid(rgid, egid, (gid_t)-2));
+					VOID_RET(int, setresgid(invalid_gid - 1, egid, sgid));
+					VOID_RET(int, setresgid(rgid, invalid_gid - 1, sgid));
+					VOID_RET(int, setresgid(rgid, egid, invalid_gid - 1));
 				}
 				VOID_RET(int, setresgid(rgid, egid, sgid));
 			}
@@ -427,7 +429,7 @@ static int stress_set(stress_args_t *args)
 #else
 		UNEXPECTED
 #endif
-		VOID_RET(int, setresgid((gid_t)-1, (gid_t)-1, (gid_t)-1));
+		VOID_RET(int, setresgid(invalid_gid, invalid_gid, invalid_gid));
 #else
 		UNEXPECTED
 #endif
