@@ -265,7 +265,7 @@ static void *stress_pthread_func(void *parg)
 	 *  Check get_robust_list with an invalid PID
 	 */
 	}
-	VOID_RET(long int, sys_get_robust_list(-1, &head, &len));
+	VOID_RET(long int, sys_get_robust_list(stress_invalid_int(), &head, &len));
 #endif
 
 	/*
@@ -273,17 +273,17 @@ static void *stress_pthread_func(void *parg)
 	 *  not support this system call)
 	 */
 	VOID_RET(int, shim_tgkill(tgid, tid, 0));
-	VOID_RET(int, shim_tgkill(-1, tid, 0));
-	VOID_RET(int, shim_tgkill(tgid, -1, 0));
-	VOID_RET(int, shim_tgkill(tgid, tid, -1));
+	VOID_RET(int, shim_tgkill(stress_invalid_pid(), tid, 0));
+	VOID_RET(int, shim_tgkill(tgid, stress_invalid_pid(), 0));
+	VOID_RET(int, shim_tgkill(tgid, tid, stress_invalid_int()));
 
 	/*
 	 *  Exercise tkill, this is either supported directly, emulated
 	 *  by tgkill or a no-op if systems don't support tkill or tgkill
 	 */
 	VOID_RET(int, shim_tkill(tid, 0));
-	VOID_RET(int, shim_tkill(-1, 0));
-	VOID_RET(int, shim_tkill(tid, -1));
+	VOID_RET(int, shim_tkill(stress_invalid_pid(), 0));
+	VOID_RET(int, shim_tkill(tid, stress_invalid_int()));
 
 	/*
 	 *  Exercise with invalid tgid
