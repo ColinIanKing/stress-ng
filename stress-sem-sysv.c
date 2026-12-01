@@ -82,7 +82,7 @@ static void stress_semaphore_sysv_init(const uint32_t instances)
 		(void)semctl(sem_id, 0, IPC_RMID);
 
 	/* Exercise invalid semget semflg, EINVAL */
-	sem_id = semget((key_t)stress_mwc16(), 0, ~0);
+	sem_id = semget((key_t)stress_mwc16(), 0, stress_invalid_int());
 	if (sem_id != -1)
 		(void)semctl(sem_id, 0, IPC_RMID);
 
@@ -163,6 +163,7 @@ static int OPTIMIZE3 stress_semaphore_sysv_thrash(
 {
 	const int sem_id = g_shared->sem_sysv.sem_id;
 	int rc = EXIT_SUCCESS;
+	const int invalid_int = stress_invalid_int();
 #if defined(HAVE_SEMTIMEDOP)
 	bool got_semtimedop = true;
 #endif
@@ -365,7 +366,7 @@ timed_out:
 			 *  also ignored, so should be OK
 			 */
 			s.__buf = &si;
-			VOID_RET(int, semctl(sem_id, ~0, IPC_INFO, &s));
+			VOID_RET(int, semctl(sem_id, invalid_int, IPC_INFO, &s));
 		}
 #endif
 #if defined(SEM_INFO) &&	\
@@ -387,7 +388,7 @@ timed_out:
 
 			/* Exercise with an illegal sem number */
 			s.__buf = &si;
-			VOID_RET(int, semctl(sem_id, ~0, SEM_INFO, &s));
+			VOID_RET(int, semctl(sem_id, invalid_int, SEM_INFO, &s));
 		}
 #endif
 		if (UNLIKELY(!stress_continue(args)))
@@ -399,7 +400,7 @@ timed_out:
 		VOID_RET(int, semctl(0x1fffffff, 0, GETVAL, 0));
 
 		/* Exercise with an illegal sem number */
-		VOID_RET(int, semctl(sem_id, ~0, GETVAL, 0));
+		VOID_RET(int, semctl(sem_id, invalid_int, GETVAL, 0));
 #else
 		UNEXPECTED
 #endif
@@ -410,7 +411,7 @@ timed_out:
 		VOID_RET(int, semctl(0x1fffffff, 0, GETPID, 0));
 
 		/* Exercise with an illegal sem number */
-		VOID_RET(int, semctl(sem_id, ~0, GETPID, 0));
+		VOID_RET(int, semctl(sem_id, invalid_int, GETPID, 0));
 #else
 		UNEXPECTED
 #endif
@@ -421,7 +422,7 @@ timed_out:
 		VOID_RET(int, semctl(0x1fffffff, 0, GETNCNT, 0));
 
 		/* Exercise with an illegal sem number */
-		VOID_RET(int, semctl(sem_id, ~0, GETNCNT, 0));
+		VOID_RET(int, semctl(sem_id, invalid_int, GETNCNT, 0));
 #else
 		UNEXPECTED
 #endif
@@ -432,7 +433,7 @@ timed_out:
 		VOID_RET(int, semctl(0x1fffffff, 0, GETZCNT, 0));
 
 		/* Exercise with an illegal sem number */
-		VOID_RET(int, semctl(sem_id, ~0, GETZCNT, 0));
+		VOID_RET(int, semctl(sem_id, invalid_int, GETZCNT, 0));
 #else
 		UNEXPECTED
 #endif
