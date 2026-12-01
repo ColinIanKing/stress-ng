@@ -260,11 +260,11 @@ static int stress_schedpolicy(stress_args_t *args)
 #endif
 			/* Exercise illegal policy */
 			(void)shim_memset(&param, 0, sizeof(param));
-			VOID_RET(int, sched_setscheduler(pid, -1, &param));
+			VOID_RET(int, sched_setscheduler(pid, stress_invalid_int(), &param));
 
 			/* Exercise invalid PID */
 			param.sched_priority = 0;
-			VOID_RET(int, sched_setscheduler(-1, new_policy, &param));
+			VOID_RET(int, sched_setscheduler(stress_invalid_pid(), new_policy, &param));
 
 			/* Exercise invalid priority */
 			param.sched_priority = ~0;
@@ -411,7 +411,7 @@ case_sched_fifo:
 
 			/* Exercise invalid sched_getparam syscall */
 			(void)shim_memset(&param, 0, sizeof(param));
-			VOID_RET(int, sched_getparam(-1, &param));
+			VOID_RET(int, sched_getparam(stress_invalid_pid(), &param));
 
 #if defined(__linux__)
 			/* Linux allows NULL param, will return EFAULT */
@@ -425,7 +425,7 @@ case_sched_fifo:
 
 			/* Exercise invalid sched_setparam syscall */
 			(void)shim_memset(&param, 0, sizeof(param));
-			VOID_RET(int, sched_setparam(-1, &param));
+			VOID_RET(int, sched_setparam(stress_invalid_pid(), &param));
 
 #if defined(__linux__)
 			/* Linux allows NULL param, will return EFAULT */
@@ -442,7 +442,7 @@ case_sched_fifo:
 			}
 		}
 		/* Exercise with invalid PID */
-		VOID_RET(int, sched_getscheduler(-1));
+		VOID_RET(int, sched_getscheduler(stress_invalid_pid()));
 
 		/* Exercise with bad pid, ESRCH error */
 		VOID_RET(int, sched_getscheduler(stress_unused_racy_pid_get(false)));
@@ -490,7 +490,7 @@ case_sched_fifo:
 
 		/* Exercise -ve pid */
 		(void)shim_memset(&attr, 0, sizeof(attr));
-		VOID_RET(int, shim_sched_getattr(-1, &attr, sizeof(attr), 0));
+		VOID_RET(int, shim_sched_getattr(stress_invalid_pid(), &attr, sizeof(attr), 0));
 
 		/* Exercise bad pid, ESRCH error */
 		(void)shim_memset(&attr, 0, sizeof(attr));
@@ -538,7 +538,7 @@ case_sched_fifo:
 		 * hence ignoring whether syscall succeeds or fails
 		 */
 		VOID_RET(int, shim_sched_setattr(pid, &attr, ~0U));
-		VOID_RET(int, shim_sched_setattr(-1, &attr, 0));
+		VOID_RET(int, shim_sched_setattr(stress_invalid_pid(), &attr, 0));
 
 		attr.size = sizeof(attr);
 		ret = shim_sched_setattr(pid, &attr, 0);
