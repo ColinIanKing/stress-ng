@@ -126,11 +126,11 @@ static int stress_msg_get_stats(stress_args_t *args, const int msgq_id)
 		(void)shim_memset(&buf, 0, sizeof(buf));
 
 		/* Exercise invalid msgctl commands */
-		(void)msgctl(msgq_id, ~0, &buf);
+		(void)msgctl(msgq_id, stress_invalid_int(), &buf);
 		(void)msgctl(msgq_id, 0xffff, &buf);
 
 		/* Exercise invalid msgq_ids */
-		(void)msgctl(-1, IPC_STAT, &buf);
+		(void)msgctl(stress_invalid_int(), IPC_STAT, &buf);
 		(void)msgctl(msgq_id | 0x7f000000, IPC_STAT, &buf);
 	}
 
@@ -168,7 +168,7 @@ static void stress_msgsnd(const int msgq_id, const size_t msg_bytes)
 	/* Invalid msgq_id */
 	msg.mtype = 0;
 	msg.u.value = 0;
-	VOID_RET(int, msgsnd(-1, &msg, msg_bytes, 0));
+	VOID_RET(int, msgsnd(stress_invalid_int(), &msg, msg_bytes, 0));
 
 	/* Zero msg length + 0 msg.type */
 	msg.mtype = 0;
@@ -259,7 +259,7 @@ static int OPTIMIZE3 stress_msg_receiver(
 #endif
 			if (UNLIKELY((i & 0x1ff) == 0)) {
 				/* Exercise invalid msgrcv queue ID */
-				(void)msgrcv(-1, &msg, msg_bytes, mtype, 0);
+				(void)msgrcv(stress_invalid_int(), &msg, msg_bytes, mtype, 0);
 			}
 
 redo:
