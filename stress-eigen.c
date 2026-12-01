@@ -196,6 +196,9 @@ static int stress_eigen(stress_args_t *args)
 	size_t eigen_size = DEFAULT_MATRIX_SIZE;
 	int rc;
 
+	if (stress_instance_zero(args))
+		pr_inf("%s: stressor will be removed in the upcoming 0.23.00 release\n", args->name);
+
 	(void)stress_setting_get("eigen-method", &eigen_method);
 	if (!stress_setting_get("eigen-size", &eigen_size)) {
 		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)
