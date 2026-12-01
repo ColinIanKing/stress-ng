@@ -2135,9 +2135,14 @@ int stress_invalid_int(void)
 	return (int)~stress_uint64_zero_get();
 }
 
+unsigned int stress_invalid_uint()
+{
+	return (unsigned int)~stress_uint64_zero_get();
+}
+
 /*
  *  stress_invalid_long_int()
- *
+ *	return invalid long int
  */
 long int stress_invalid_long_int(void)
 {

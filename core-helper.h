@@ -105,6 +105,7 @@ extern WARN_UNUSED char *stress_env_ld_library_path_get(void);
 extern void stress_make_it_fail_set(void);
 extern size_t stress_log2(const size_t n);
 extern WARN_UNUSED int stress_invalid_int(void);
+extern WARN_UNUSED unsigned int stress_invalid_uint(void);
 extern WARN_UNUSED long int stress_invalid_long_int(void);
 extern WARN_UNUSED void * stress_invalid_ptr();
 extern WARN_UNUSED pid_t stress_invalid_pid(void);
