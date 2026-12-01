@@ -71,8 +71,8 @@
 #endif
 
 typedef struct {
-	const unsigned long int	fs_magic;
-	const char *		fs_name;
+	const uint32_t	fs_magic;
+	const char *	fs_name;
 } stress_fs_name_t;
 
 #if defined(HAVE_LINUX_MAGIC_H) &&	\
@@ -337,6 +337,9 @@ static const stress_fs_name_t stress_fs_names[] = {
 #endif
 #if defined(FAIL_FS_MAGIC)
 	{ FAIL_FS_MAGIC,	"failfs" },
+#endif
+#if defined(EVENTFS_SUPER_MAGIC)
+	{ EVENTFS_SUPER_MAGIC,	"eventfs" },
 #endif
 #if defined(UBIFS_SUPER_MAGIC)
 	{ UBIFS_SUPER_MAGIC,	"ubifs" },
@@ -1529,7 +1532,7 @@ size_t stress_fs_extents_get(const int fd)
  *  stress_fs_magic_to_name()
  *	return the human readable file system type based on fs type magic
  */
-static const char *stress_fs_magic_to_name(const unsigned long int fs_magic)
+static const char *stress_fs_magic_to_name(const uint32_t fs_magic)
 {
 	static char unknown[32];
 	size_t i;
@@ -1538,7 +1541,7 @@ static const char *stress_fs_magic_to_name(const unsigned long int fs_magic)
 		if (stress_fs_names[i].fs_magic == fs_magic)
 			return stress_fs_names[i].fs_name;
 	}
-	(void)snprintf(unknown, sizeof(unknown), "unknown 0x%lx", fs_magic);
+	(void)snprintf(unknown, sizeof(unknown), "unknown 0x%" PRIx32, fs_magic);
 
 	return unknown;
 }
@@ -1658,7 +1661,7 @@ const char *stress_fs_info_get(const char *filename, uintmax_t *blocks)
 	if (UNLIKELY(statfs(filename, &buf) != 0))
 		return NULL;
 	*blocks = (uintmax_t)buf.f_bavail;
-	return stress_fs_magic_to_name((unsigned long int)buf.f_type);
+	return stress_fs_magic_to_name((uint32_t)buf.f_type);
 #elif (defined(__FreeBSD__) &&		\
        defined(HAVE_SYS_MOUNT_H) &&	\
        defined(HAVE_SYS_PARAM_H)) ||	\
