@@ -285,14 +285,14 @@ redo_rd2:
 		local[0].iov_len = len;
 		remote[0].iov_base = msg_rd.addr;
 		remote[0].iov_len = len;
-		(void)process_vm_readv(ctxt->pid, local, 1, remote, 1, ~0U);
+		(void)process_vm_readv(ctxt->pid, local, 1, remote, 1, stress_invalid_long_uint());
 
 		/* Exercise invalid pid */
 		local[0].iov_base = localbuf;
 		local[0].iov_len = len;
 		remote[0].iov_base = msg_rd.addr;
 		remote[0].iov_len = len;
-		(void)process_vm_readv(~0, local, 1, remote, 1, 0);
+		(void)process_vm_readv(stress_invalid_pid(), local, 1, remote, 1, 0);
 
 		/* Write to child's memory */
 		msg_wr = msg_rd;
@@ -337,14 +337,14 @@ redo_wr2:
 		local[0].iov_len = len;
 		remote[0].iov_base = msg_wr.addr;
 		remote[0].iov_len = len;
-		(void)process_vm_writev(ctxt->pid, local, 1, remote, 1, ~0U);
+		(void)process_vm_writev(ctxt->pid, local, 1, remote, 1, stress_invalid_long_uint());
 
 		/* Exercise invalid pid */
 		local[0].iov_base = localbuf;
 		local[0].iov_len = len;
 		remote[0].iov_base = msg_wr.addr;
 		remote[0].iov_len = len;
-		(void)process_vm_writev(~0, local, 1, remote, 1, 0);
+		(void)process_vm_writev(stress_invalid_pid(), local, 1, remote, 1, 0);
 
 		stress_bogo_inc(args);
 	} while (stress_continue(args));
