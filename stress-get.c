@@ -336,7 +336,7 @@ static int stress_getgroups(stress_args_t *args)
 	 *  valgrind happy.
 	 */
 	(void)shim_memset(gids, 0, sizeof(gids));
-	VOID_RET(long int, syscall(__NR_getgroups, -1, gids));
+	VOID_RET(long int, syscall(__NR_getgroups, stress_invalid_int(), gids));
 #endif
 #endif
 	(void)args;
@@ -491,7 +491,7 @@ static int stress_ugetrlimit(stress_args_t *args)
 	 */
 	(void)syscall(__NR_ugetrlimit, INT_MAX, &rlim);
 	(void)syscall(__NR_ugetrlimit, INT_MIN, &rlim);
-	(void)syscall(__NR_ugetrlimit, -1, &rlim);
+	(void)syscall(__NR_ugetrlimit, stress_invalid_int(), &rlim);
 
 	if (i < SIZEOF_ARRAY(rlimits)) {
 		VOID_RET(int, (int)syscall(__NR_ugetrlimit, rlimits[i], &rlim));
