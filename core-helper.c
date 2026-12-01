@@ -2137,7 +2137,7 @@ int stress_invalid_int(void)
 
 /*
  *  stress_invalid_long_int()
- *  
+ *
  */
 long int stress_invalid_long_int(void)
 {
