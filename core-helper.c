@@ -2168,7 +2168,7 @@ unsigned long int stress_invalid_long_uint(void)
  */
 void * stress_invalid_ptr(void)
 {
-	return (void *)~stress_uint64_zero_get();
+	return (void *)(uintptr_t)~stress_uint64_zero_get();
 }
 
 /*
@@ -2231,5 +2231,5 @@ clockid_t stress_invalid_clockid_t(void)
  */
 timer_t stress_invalid_timer_t(void)
 {
-	return (timer_t)~stress_uint64_zero_get();
+	return (timer_t)(uintptr_t)~stress_uint64_zero_get();
 }
