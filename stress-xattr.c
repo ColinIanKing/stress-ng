@@ -60,6 +60,7 @@ static int stress_xattr(stress_args_t *args)
 	int fd;
 	int rc = EXIT_FAILURE;
 	const int bad_fd = stress_fs_bad_fd_get();
+	const int invalid_int = stress_invalid_int();
 	char filename[PATH_MAX];
 #if defined(O_TMPFILE)
 	char dirname[PATH_MAX];
@@ -178,7 +179,7 @@ static int stress_xattr(stress_args_t *args)
 		/*
 		 *  Exercise invalid flags
 		 */
-		ret = shim_fsetxattr(fd, attrname, value, value_len, ~0);
+		ret = shim_fsetxattr(fd, attrname, value, value_len, invalid_int);
 		if (UNLIKELY(ret >= 0)) {
 			pr_fail("%s: fsetxattr unexpectedly succeeded on invalid flags, "
 				"errno=%d (%s)%s\n", args->name,
@@ -187,7 +188,7 @@ static int stress_xattr(stress_args_t *args)
 		}
 
 #if defined(HAVE_LSETXATTR)
-		ret = shim_lsetxattr(filename, attrname, value, value_len, ~0);
+		ret = shim_lsetxattr(filename, attrname, value, value_len, invalid_int);
 		if (UNLIKELY(ret >= 0)) {
 			pr_fail("%s: lsetxattr unexpectedly succeeded on invalid flags, "
 				"errno=%d (%s)%s\n", args->name,
@@ -195,7 +196,7 @@ static int stress_xattr(stress_args_t *args)
 			goto out_close;
 		}
 #endif
-		ret = shim_setxattr(filename, attrname, value, value_len, ~0);
+		ret = shim_setxattr(filename, attrname, value, value_len, invalid_int);
 		if (UNLIKELY(ret >= 0)) {
 			pr_fail("%s: setxattr unexpectedly succeeded on invalid flags, "
 				"errno=%d (%s)%s\n", args->name,
