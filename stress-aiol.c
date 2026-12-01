@@ -732,12 +732,12 @@ retry_open:
 				timeout.tv_sec = 0;
 				timeout.tv_nsec = 100000;
 				VOID_RET(int, shim_io_getevents(info.ctx_id, 1, 0, info.events, &timeout));
-				VOID_RET(int, shim_io_getevents(info.ctx_id, -1, 0, info.events, &timeout));
+				VOID_RET(int, shim_io_getevents(info.ctx_id, stress_invalid_long_int(), 0, info.events, &timeout));
 
 				/* Exercise io_getevents with illegal nr */
 				timeout.tv_sec = 0;
 				timeout.tv_nsec = 100000;
-				VOID_RET(int, shim_io_getevents(info.ctx_id, 0, -1, info.events, &timeout));
+				VOID_RET(int, shim_io_getevents(info.ctx_id, 0, stress_invalid_long_int(), info.events, &timeout));
 
 				/* Exercise io_getevents with illegal timeout */
 				timeout.tv_sec = 0;
@@ -764,7 +764,7 @@ retry_open:
 
 				/* Exercise io_submit with useless or illegal nr ios */
 				VOID_RET(int, shim_io_submit(info.ctx_id, 0, bad_iocbs));
-				VOID_RET(int, shim_io_submit(info.ctx_id, -1, bad_iocbs));
+				VOID_RET(int, shim_io_submit(info.ctx_id, stress_invalid_long_int(), bad_iocbs));
 
 				/* Exercise io_submit with illegal iocb */
 				VOID_RET(int, shim_io_submit(info.ctx_id, 1, bad_iocbs));
