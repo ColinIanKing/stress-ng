@@ -105,7 +105,7 @@ static int exercise_renameat2(
 	int file_fd;
 
 	/* Exercise with invalid flags */
-	ret = renameat2(oldfd, old_name, newfd, new_name, (unsigned int)~0);
+	ret = renameat2(oldfd, old_name, newfd, new_name, stress_invalid_uint());
 	if (ret >= 0) {
 		pr_fail("%s: renameat2 with illegal flags "
 			"unexpectedly succeeded\n",
