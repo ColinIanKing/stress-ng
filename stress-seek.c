@@ -351,7 +351,7 @@ re_read:
 		/*
 		 *  Exercise lseek with invalid offsets, EINVAL
 		 */
-		VOID_RET(off_t, lseek(fd, ~(off_t)0, SEEK_SET));
+		VOID_RET(off_t, lseek(fd, stress_invalid_off_t(), SEEK_SET));
 		VOID_RET(off_t, lseek(fd, bad_off_t, SEEK_SET));
 		VOID_RET(off_t, lseek(fd, bad_off_t, SEEK_CUR));
 		VOID_RET(off_t, lseek(fd, bad_off_t, SEEK_END));
@@ -369,7 +369,7 @@ re_read:
 		/*
 		 *  Exercise lseek with invalid whence
 		 */
-		VOID_RET(off_t, lseek(fd, 0, ~0));
+		VOID_RET(off_t, lseek(fd, 0, stress_invalid_int()));
 
 #if defined(FALLOC_FL_PUNCH_HOLE)
 inc:
