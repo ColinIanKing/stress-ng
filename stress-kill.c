@@ -129,7 +129,7 @@ static int stress_kill(stress_args_t *args)
 		 * Exercise the kernel by sending illegal signal numbers,
 		 * should return -EINVAL
 		 */
-		VOID_RET(int, kill(args->pid, -1));
+		VOID_RET(int, kill(args->pid, stress_invalid_int()));
 		VOID_RET(int, kill(args->pid, INT_MIN));
 		VOID_RET(int, kill(0, INT_MIN));
 
