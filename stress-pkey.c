@@ -75,7 +75,7 @@ static int stress_pkey(stress_args_t *args)
 			(void)shim_pkey_free(pkey);
 
 		/* Exercise invalid pkey free */
-		VOID_RET(int, shim_pkey_free(-1));
+		VOID_RET(int, shim_pkey_free(stress_invalid_int()));
 		VOID_RET(int, shim_pkey_free(INT_MAX));
 
 #if defined(PKEY_DISABLE_WRITE)
