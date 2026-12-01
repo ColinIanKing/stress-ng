@@ -247,7 +247,7 @@ redo: 			errno = 0;
 				/*
 				 *  Exercise with huge length, ignore return
 				 */
-				ret = shim_mincore((void *)mapped, ~0, vec);
+				ret = shim_mincore((void *)mapped, stress_invalid_size_t(), vec);
 				stress_mincore_expect(args, ret, 0, errno, ENOMEM,
 					"invalid length for vector size", &rc);
 #endif
