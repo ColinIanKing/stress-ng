@@ -91,6 +91,8 @@ static int stress_mq(stress_args_t *args)
 {
 	pid_t pid;
 	mqd_t mq = -1;
+	const mqd_t mq_invalid = (mqd_t)stress_invalid_int();
+	const size_t size_invalid = stress_invalid_size_t();
 	int sz;
 	int max_sz;
 	int mq_size = DEFAULT_MQ_SIZE;
@@ -406,14 +408,14 @@ static int stress_mq(stress_args_t *args)
 
 				if (do_timed && (timed)) {
 					/* Exercise mq_timedreceive on invalid mq descriptors */
-					(void)mq_timedreceive(-1, (char *)&msg, sizeof(msg), &prio, &abs_timeout);
+					(void)mq_timedreceive(mq_invalid, (char *)&msg, sizeof(msg), &prio, &abs_timeout);
 					(void)mq_timedreceive(0, (char *)&msg, sizeof(msg), &prio, &abs_timeout);
 
 					/* Exercise mq_timedreceive on invalid mq size */
 					(void)mq_timedreceive(mq, (char *)&msg, (size_t)0, &prio, &abs_timeout);
 				} else {
 					/* Exercise mq_receive on invalid mq descriptors */
-					(void)mq_receive(-1, (char *)&msg, sizeof(msg), &prio);
+					(void)mq_receive(mq_invalid, (char *)&msg, sizeof(msg), &prio);
 					(void)mq_receive(0, (char *)&msg, sizeof(msg), &prio);
 
 					/* Exercise mq_receive on invalid mq size */
@@ -480,21 +482,21 @@ static int stress_mq(stress_args_t *args)
 			if (!(i & 1023)) {
 				if (do_timed && (timed)) {
 					/* Exercise mq_timedsend on invalid mq descriptors */
-					(void)mq_timedsend(-1, (char *)&msg, sizeof(msg), prio, &abs_timeout);
+					(void)mq_timedsend(mq_invalid, (char *)&msg, sizeof(msg), prio, &abs_timeout);
 					(void)mq_timedsend(0, (char *)&msg, sizeof(msg), prio, &abs_timeout);
 
 					/* Exercise mq_timedsend on invalid mq size */
-					(void)mq_timedsend(mq, (char *)&msg, ~(size_t)0, prio, &abs_timeout);
+					(void)mq_timedsend(mq, (char *)&msg, size_invalid, prio, &abs_timeout);
 
 					/* Exercise mq_timedsend on invalid priority size */
 					(void)mq_timedsend(mq, (char *)&msg, sizeof(msg), max_prio, &abs_timeout);
 				} else {
 					/* Exercise mq_send on invalid mq descriptors */
-					(void)mq_send(-1, (char *)&msg, sizeof(msg), prio);
+					(void)mq_send(mq_invalid, (char *)&msg, sizeof(msg), prio);
 					(void)mq_send(0, (char *)&msg, sizeof(msg), prio);
 
 					/* Exercise mq_send on invalid mq size */
-					(void)mq_send(mq, (char *)&msg, ~(size_t)0, prio);
+					(void)mq_send(mq, (char *)&msg, size_invalid, prio);
 
 					/* Exercise mq_send on invalid priority size */
 					(void)mq_send(mq, (char *)&msg, sizeof(msg), max_prio);
