@@ -111,8 +111,8 @@ static int stress_klog(stress_args_t *args)
 		const int buflen = (int)stress_mwc32modn((uint32_t)len) + 1;
 
 		/* Exercise illegal read size */
-		(void)shim_klogctl(SYSLOG_ACTION_READ, buffer, -1);
-		(void)shim_klogctl(SYSLOG_ACTION_READ_ALL, buffer, -1);
+		(void)shim_klogctl(SYSLOG_ACTION_READ, buffer, stress_invalid_int());
+		(void)shim_klogctl(SYSLOG_ACTION_READ_ALL, buffer, stress_invalid_int());
 
 		/* Exercise illegal buffer */
 		(void)shim_klogctl(SYSLOG_ACTION_READ, NULL, 0);
@@ -155,17 +155,17 @@ static int stress_klog(stress_args_t *args)
 		}
 
 		/* set invalid console levels */
-		(void)shim_klogctl(SYSLOG_ACTION_CONSOLE_LEVEL, NULL, -1);
+		(void)shim_klogctl(SYSLOG_ACTION_CONSOLE_LEVEL, NULL, stress_invalid_int());
 		(void)shim_klogctl(SYSLOG_ACTION_CONSOLE_LEVEL, NULL, 0x7ffffff);
 
 		/* invalid command type */
-		(void)shim_klogctl(-1, NULL, 0);
+		(void)shim_klogctl(stress_invalid_int(), NULL, 0);
 
 		/* invalid buffer */
 		(void)shim_klogctl(SYSLOG_ACTION_READ_ALL, NULL, buflen);
 
 		/* invalid lengths */
-		(void)shim_klogctl(SYSLOG_ACTION_READ_ALL, buffer, -1);
+		(void)shim_klogctl(SYSLOG_ACTION_READ_ALL, buffer, stress_invalid_int());
 
 		/* unusual length */
 		(void)shim_klogctl(SYSLOG_ACTION_READ_ALL, buffer, 0);
