@@ -718,7 +718,7 @@ static void OPTIMIZE3 stress_mmaprandom_mmap_invalid(mr_ctxt_t *ctxt, const int 
 	state++;
 
 	/* intentionally wrong fd */
-	fd = (flags & MAP_ANONYMOUS) ? ctxt->fds[FD_FILE].fd : -1;
+	fd = (flags & MAP_ANONYMOUS) ? ctxt->fds[FD_FILE].fd : stress_invalid_int();
 	ptr = mmap(hint, len, prot, flags, fd, offset);
 	if (UNLIKELY(ptr != MAP_FAILED))
 		(void)munmap(ptr, len);
@@ -848,7 +848,7 @@ static int stress_mmaprandom_fallocate(
 	}
 
 	/* fall back to writes */
-	if (UNLIKELY(lseek(fd, offset, SEEK_SET) == (off_t) -1))
+	if (UNLIKELY(lseek(fd, offset, SEEK_SET) == (off_t)-1))
 		return -1;
 	(void)shim_memset(ctxt->page, 0, page_size);
 	for (i = 0; i < pages; i++) {
