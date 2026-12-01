@@ -290,6 +290,7 @@ static int stress_seccomp_set_filter(
 	struct sock_fprog *p = allow_write ?
 		&prog_allow_write :
 			do_random ? &prog_random : &prog;
+	const unsigned int invalid_uint = stress_invalid_uint();
 
 	if (do_random) {
 		for (i = 0; i < SIZEOF_ARRAY(filter_random); i++) {
@@ -317,7 +318,7 @@ static int stress_seccomp_set_filter(
 			 */
 			(void)shim_seccomp(SECCOMP_GET_NOTIF_SIZES, 0, &sizes);
 			/* Invalid flags, EINVAL */
-			(void)shim_seccomp(SECCOMP_GET_NOTIF_SIZES, ~0U, &sizes);
+			(void)shim_seccomp(SECCOMP_GET_NOTIF_SIZES, invalid_uint, &sizes);
 		}
 #else
 		UNEXPECTED
@@ -328,7 +329,7 @@ static int stress_seccomp_set_filter(
 				/* Valid flags */
 				(void)shim_seccomp(SECCOMP_GET_ACTION_AVAIL, 0, (void *)&seccomp_actions[i]);
 				/* Invalid flags, EINVAL */
-				(void)shim_seccomp(SECCOMP_GET_ACTION_AVAIL, ~0U, (void *)&seccomp_actions[i]);
+				(void)shim_seccomp(SECCOMP_GET_ACTION_AVAIL, invalid_uint, (void *)&seccomp_actions[i]);
 			}
 		}
 #else
@@ -337,14 +338,14 @@ static int stress_seccomp_set_filter(
 #if defined(SECCOMP_SET_MODE_STRICT)
 		if (stress_mwc8() < 16) {
 			(void)shim_seccomp(SECCOMP_SET_MODE_STRICT, 0, NULL);
-			(void)shim_seccomp(SECCOMP_SET_MODE_STRICT, ~0U, NULL);
+			(void)shim_seccomp(SECCOMP_SET_MODE_STRICT, invalid_uint, NULL);
 			(void)shim_seccomp(SECCOMP_SET_MODE_STRICT, 0, &i);
 		}
 #else
 		UNEXPECTED
 #endif
 		/* Exercise invalid op */
-		(void)shim_seccomp(~0U, 0, NULL);
+		(void)shim_seccomp(invalid_uint, 0, NULL);
 
 redo_seccomp:
 		if (shim_seccomp(SECCOMP_SET_MODE_FILTER, 0, p) == 0)
