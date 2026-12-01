@@ -307,7 +307,7 @@ static int stress_userfaultfd_child(stress_args_t *args, void *context)
 	stress_memory_anon_name_set(data, sz, "userfaultfd-data");
 
 	/* Exercise invalid flags */
-	fd = shim_userfaultfd(~0);
+	fd = shim_userfaultfd(stress_invalid_int());
 	if (fd >= 0)
 		(void)close(fd);
 
