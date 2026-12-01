@@ -62,6 +62,7 @@ static int stress_ioprio(stress_args_t *args)
 	int fd;
 	int rc = EXIT_FAILURE;
 	int ret;
+	const int invalid_int = stress_invalid_int();
 	char filename[PATH_MAX];
 
 	ret = stress_fs_temp_dir_make_args(args);
@@ -137,10 +138,10 @@ static int stress_ioprio(stress_args_t *args)
 		/*
 		 *  Exercise invalid ioprio_get arguments
 		 */
-		(void)shim_ioprio_get(~0, 0);
-		(void)shim_ioprio_get(IOPRIO_WHO_PROCESS, ~0);
-		(void)shim_ioprio_get(IOPRIO_WHO_PGRP, ~0);
-		(void)shim_ioprio_get(IOPRIO_WHO_USER, ~0);
+		(void)shim_ioprio_get(invalid_int, 0);
+		(void)shim_ioprio_get(IOPRIO_WHO_PROCESS, invalid_int);
+		(void)shim_ioprio_get(IOPRIO_WHO_PGRP, invalid_int);
+		(void)shim_ioprio_get(IOPRIO_WHO_USER, invalid_int);
 
 		if (shim_ioprio_get(IOPRIO_WHO_USER, (int)uid) < 0) {
 			if (errno != EINVAL) {
@@ -175,10 +176,10 @@ static int stress_ioprio(stress_args_t *args)
 		/*
 		 *  Exercise invalid ioprio_set arguments
 		 */
-		(void)shim_ioprio_set(~0, 0, ~0);
-		(void)shim_ioprio_set(IOPRIO_WHO_PROCESS, ~0, 0);
-		(void)shim_ioprio_set(IOPRIO_WHO_PGRP, ~0, 0);
-		(void)shim_ioprio_set(IOPRIO_WHO_USER, ~0, 0);
+		(void)shim_ioprio_set(invalid_int, 0, invalid_int);
+		(void)shim_ioprio_set(IOPRIO_WHO_PROCESS, invalid_int, 0);
+		(void)shim_ioprio_set(IOPRIO_WHO_PGRP, invalid_int, 0);
+		(void)shim_ioprio_set(IOPRIO_WHO_USER, invalid_int, 0);
 
 		if (shim_ioprio_set(IOPRIO_WHO_PROCESS, args->pid,
 			IOPRIO_PRIO_VALUE(IOPRIO_CLASS_IDLE, 0)) < 0) {
