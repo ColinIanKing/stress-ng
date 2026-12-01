@@ -72,7 +72,7 @@ static void stress_semaphore_sysv_init(const uint32_t instances)
 	(void)instances;
 
 	/* Exercise invalid nsems, EINVAL */
-	sem_id = semget((key_t)stress_mwc16(), -1, IPC_CREAT | S_IRUSR | S_IWUSR);
+	sem_id = semget((key_t)stress_mwc16(), stress_invalid_int(), IPC_CREAT | S_IRUSR | S_IWUSR);
 	if (sem_id != -1)
 		(void)semctl(sem_id, 0, IPC_RMID);
 
@@ -439,7 +439,7 @@ timed_out:
 		/*
 		 * Now exercise invalid options and arguments
 		 */
-		VOID_RET(int, semctl(sem_id, -1, SETVAL, 0));
+		VOID_RET(int, semctl(sem_id, stress_invalid_int(), SETVAL, 0));
 #if defined(HAVE_SEMTIMEDOP)
 		if (got_semtimedop) {
 			/*
@@ -460,14 +460,14 @@ timed_out:
 			 */
 			timeout.tv_sec = 0;
 			timeout.tv_nsec = 10000;
-			VOID_RET(int, semtimedop(-1, &semwait, 1, &timeout));
+			VOID_RET(int, semtimedop(stress_invalid_int(), &semwait, 1, &timeout));
 
 			/*
 			 *  Exercise invalid nsops, E2BIG
 			 */
 			timeout.tv_sec = 0;
 			timeout.tv_nsec = 10000;
-			VOID_RET(int, semtimedop(sem_id, &semwait, (size_t)-1, &timeout));
+			VOID_RET(int, semtimedop(sem_id, &semwait, stress_invalid_size_t(), &timeout));
 			if (UNLIKELY(!stress_continue(args)))
 				break;
 		}
@@ -479,15 +479,15 @@ timed_out:
 			/*
 			 *  Exercise invalid semid, EINVAL
 			 */
-			VOID_RET(int, semop(-1, &semwait, 1));
+			VOID_RET(int, semop(stress_invalid_int(), &semwait, 1));
 
 			/*
 			 *  Exercise invalid nsops, E2BIG
 			 */
 #if defined(__DragonFly__)
-			VOID_RET(int, semop(sem_id, &semwait, (unsigned int)-1));
+			VOID_RET(int, semop(sem_id, &semwait, (unsigned int)stress_invalid_size_t()));
 #else
-			VOID_RET(int, semop(sem_id, &semwait, (size_t)-1));
+			VOID_RET(int, semop(sem_id, &semwait, stress_invalid_size_t()));
 #endif
 		}
 
