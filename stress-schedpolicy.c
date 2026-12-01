@@ -60,6 +60,7 @@ static int stress_schedpolicy(stress_args_t *args)
 	int new_policy;
 	int old_policy = -1;
 	int rc = EXIT_SUCCESS;
+	const unsigned int invalid_uint = stress_invalid_uint();
 	bool schedpolicy_cpumix = false;
 	bool schedpolicy_rand = false;
 #if defined(_POSIX_PRIORITY_SCHEDULING) || 	\
@@ -486,7 +487,7 @@ case_sched_fifo:
 
 		/* Exercise invalid sched_getattr syscalls */
 		(void)shim_memset(&attr, 0, sizeof(attr));
-		VOID_RET(int, shim_sched_getattr(pid, &attr, sizeof(attr), ~0U));
+		VOID_RET(int, shim_sched_getattr(pid, &attr, sizeof(attr), invalid_uint));
 
 		/* Exercise -ve pid */
 		(void)shim_memset(&attr, 0, sizeof(attr));
@@ -537,7 +538,7 @@ case_sched_fifo:
 		 * syscalls succeed only correct value will be set,
 		 * hence ignoring whether syscall succeeds or fails
 		 */
-		VOID_RET(int, shim_sched_setattr(pid, &attr, ~0U));
+		VOID_RET(int, shim_sched_setattr(pid, &attr, invalid_uint));
 		VOID_RET(int, shim_sched_setattr(stress_invalid_pid(), &attr, 0));
 
 		attr.size = sizeof(attr);
