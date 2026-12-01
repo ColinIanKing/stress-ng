@@ -202,7 +202,7 @@ static void exercise_shmat(
 		(void)shmdt(addr);
 
 	/* Exercise shmat syscall on invalid flags */
-	addr = shmat(shm_id, NULL, ~0);
+	addr = shmat(shm_id, NULL, stress_invalid_int());
 	if (UNLIKELY(addr != (void *)-1))
 		(void)shmdt(addr);
 
@@ -373,7 +373,7 @@ static void exercise_shmget(const key_t key, const size_t sz, const char *name)
 	int shm_id;
 
 	/* Exercise invalid flags */
-	shm_id = shmget(key, sz, ~0);
+	shm_id = shmget(key, sz, stress_invalid_int());
 	if (shm_id >= 0)
 		(void)shmctl(shm_id, IPC_RMID, NULL);
 
