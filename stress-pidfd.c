@@ -43,7 +43,7 @@ static int stress_pidfd_open(const pid_t pid, const unsigned int flag)
 	(void)shim_pidfd_open(pid, ~(1U));
 
 	/* Exercise pidfd_open with illegal PID */
-	(void)shim_pidfd_open((pid_t)-1, 0);
+	(void)shim_pidfd_open(stress_invalid_pid(), 0);
 
 	fd = -1;
 	/* Randomly try pidfd_open first */
