@@ -372,7 +372,7 @@ static void stress_process_madvise(const pid_t pid, void *buf, const size_t madv
 
 #if defined(MADV_PAGEOUT)
 	/* exercise invalid pidfd */
-	VOID_RET(ssize_t, shim_process_madvise(-1, &vec, 1, MADV_PAGEOUT, 0));
+	VOID_RET(ssize_t, shim_process_madvise(stress_invalid_int(), &vec, 1, MADV_PAGEOUT, 0));
 #endif
 }
 #endif
