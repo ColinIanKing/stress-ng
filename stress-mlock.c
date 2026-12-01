@@ -211,23 +211,28 @@ static size_t stress_mlock_max_lockable(void)
  */
 static void stress_mlock_misc(stress_args_t *args, const size_t page_size, const bool oom_avoid)
 {
+	const void *invalid_addr = stress_invalid_ptr();
+	const size_t invalid_size = stress_invalid_size_t();
+	const void *null_addr = stress_null_get();
+	const int invalid_flags = stress_invalid_int();
+
 	(void)args;
 	(void)oom_avoid;
 
 	/*
 	 *  mlock/munlock with invalid or unusual arguments
 	 */
-	VOID_RET(int, shim_mlock((void *)~0, page_size));
-	VOID_RET(int, shim_munlock((void *)~0, page_size));
+	VOID_RET(int, shim_mlock(invalid_addr, page_size));
+	VOID_RET(int, shim_munlock(invalid_addr, page_size));
 
-	VOID_RET(int, shim_mlock((void *)(~(uintptr_t)0 & ~(page_size - 1)), page_size << 1));
-	VOID_RET(int, shim_munlock((void *)(~(uintptr_t)0 & ~(page_size - 1)), page_size << 1));
+	VOID_RET(int, shim_mlock((void *)((uintptr_t)invalid_addr & ~(page_size - 1)), page_size << 1));
+	VOID_RET(int, shim_munlock((void *)((uintptr_t)invalid_addr & ~(page_size - 1)), page_size << 1));
 
-	VOID_RET(int, shim_mlock((void *)0, ~(size_t)0));
-	VOID_RET(int, munlock((void *)stress_null_get(), ~(size_t)0));
+	VOID_RET(int, shim_mlock(null_addr, invalid_size));
+	VOID_RET(int, munlock(null_addr, invalid_size));
 
 	VOID_RET(int, shim_mlock((void *)0, 0));
-	VOID_RET(int, munlock((void *)stress_null_get(), 0));
+	VOID_RET(int, munlock(null_addr, 0));
 
 #if defined(HAVE_MLOCKALL)
 	{
@@ -287,7 +292,7 @@ static void stress_mlock_misc(stress_args_t *args, const size_t page_size, const
 		if (UNLIKELY(!stress_continue(args)))
 			return;
 		/* Exercise Invalid mlockall syscall with invalid flag */
-		(void)shim_mlockall(~0);
+		(void)shim_mlockall(invalid_flags);
 		if (flag) { /* cppcheck-suppress knownConditionTrueFalse */
 			if (UNLIKELY(!stress_continue(args)))
 				return;
