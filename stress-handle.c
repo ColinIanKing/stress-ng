@@ -235,7 +235,7 @@ static int stress_handle_child(stress_args_t *args, void *context)
 		/* Exercise with invalid mount_fd, part 1*/
 		fhp->handle_bytes = 32;
 		(void)name_to_handle_at(AT_FDCWD, FILENAME, fhp, &mount_id, 0);
-		fd = open_by_handle_at(-1, fhp, O_RDONLY);
+		fd = open_by_handle_at(stress_invalid_int(), fhp, O_RDONLY);
 		if (UNLIKELY(fd >= 0))
 			(void)close(fd);
 
