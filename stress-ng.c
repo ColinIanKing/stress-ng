@@ -4644,6 +4644,7 @@ int main(int argc, char **argv, char **envp)
 	}
 
 	stress_ksm_merge();
+
 	stress_oom_avoid_bytes_check();
 
 	stress_stressor_option("all", OPT_FLAGS_ALL, &opt_parallel);
@@ -4775,6 +4776,15 @@ int main(int argc, char **argv, char **envp)
 	if (g_opt_flags & OPT_FLAGS_PERMUTE)
 		stress_stressors_enable(opt_permute);
 
+	/*
+	 *  Allocate shared memory segment for shared data
+	 *  across all the child stressors. Cannot be mmap'd
+	 *  until we know how many instances need allocating
+	 *  but needs to be allocated before the per stressor
+	 *  supported() call check occurs.
+	 */
+	stress_shared_mmap();
+
 	/* Discard stressors that we can't run */
 	stress_exclude_unsupported(&unsupported);
 	stress_pathological_exclude();
@@ -4782,7 +4792,7 @@ int main(int argc, char **argv, char **envp)
 	/* Throw away excluded stressors */
 	if (stress_exclude() < 0) {
 		ret = EXIT_FAILURE;
-		goto exit_logging_close;
+		goto exit_shared_unmap;
 	}
 
 	/* Set timer slack */
@@ -4812,7 +4822,7 @@ int main(int argc, char **argv, char **envp)
 				stress_signal_map[i].signum,
 				stress_signal_map[i].handler, NULL) < 0) {
 			ret = EXIT_FAILURE;
-			goto exit_logging_close;
+			goto exit_shared_unmap;
 		}
 	}
 
@@ -4843,25 +4853,19 @@ int main(int argc, char **argv, char **envp)
 		 */
 		ret = unsupported ? EXIT_SUCCESS : EXIT_FAILURE;
 		stress_setting_show();
-		goto exit_logging_close;
+		goto exit_shared_unmap;
 	}
 
-	/*
-	 *  Allocate shared memory segment for shared data
-	 *  across all the child stressors
-	 */
-	stress_shared_mmap();
-
 	if (stress_lock_mem_map() < 0) {
-		pr_err("failed to create shared heap\n");
+		pr_err("failed to create lock memory\n");
 		ret = EXIT_FAILURE;
-		goto exit_lock_mem_unmap;
+		goto exit_shared_unmap;
 	}
 
 	if (!stress_shared_heap_init(stressor_stats_size())) {
 		pr_err("failed to create shared heap\n");
 		ret = EXIT_FAILURE;
-		goto exit_shared_unmap;
+		goto exit_lock_mem_unmap;
 	}
 
 	/* Now initialize pr_* lock mechanism */
@@ -5085,13 +5089,13 @@ exit_resctrl:
 exit_lock_destroy:
 	stress_global_lock_destroy();
 
-exit_shared_unmap:
-	stress_shared_unmap();
 
 exit_lock_mem_unmap:
 	stress_lock_mem_unmap();
 
-exit_logging_close:
+exit_shared_unmap:
+	stress_shared_unmap();
+
 	shim_closelog();
 	pr_closelog();
 
