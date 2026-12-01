@@ -392,9 +392,9 @@ static int stress_fork_fn(
 #endif
 
 				/* -ve pgid is EINVAL */
-				VOID_RET(int, setpgid(0, -1));
+				VOID_RET(int, setpgid(0, stress_invalid_pid()));
 				/* -ve pid is EINVAL */
-				VOID_RET(int, setpgid(-1, 0));
+				VOID_RET(int, setpgid(stress_invalid_pid(), 0));
 				stress_fork_shim_exit(0);
 			} else if (pid < 0) {
 				info[n].err = errno;
