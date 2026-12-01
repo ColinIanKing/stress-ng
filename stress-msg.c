@@ -151,7 +151,7 @@ static void stress_msgget(void)
 		(void)msgctl(msgq_id, IPC_RMID, NULL);
 
 	/* All flags, probably succeeds */
-	msgq_id = msgget(IPC_CREAT, ~0);
+	msgq_id = msgget(IPC_CREAT, stress_invalid_int());
 	if (UNLIKELY(msgq_id >= 0))
 		(void)msgctl(msgq_id, IPC_RMID, NULL);
 }
@@ -176,7 +176,7 @@ static void stress_msgsnd(const int msgq_id, const size_t msg_bytes)
 
 	/* Illegal flags, may or may not succeed */
 	msg.mtype = 0;
-	VOID_RET(int, msgsnd(msgq_id, &msg, msg_bytes, ~0));
+	VOID_RET(int, msgsnd(msgq_id, &msg, msg_bytes, stress_invalid_int()));
 }
 
 #if defined(__linux__)
