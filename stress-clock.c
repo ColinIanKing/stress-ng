@@ -234,7 +234,7 @@ static int stress_clock(stress_args_t *args)
 			}
 
 			/* Exercise clock_settime with illegal clockid */
-			(void)shim_clock_settime((clockid_t)-1, &t);
+			(void)shim_clock_settime(stress_invalid_clockid_t(), &t);
 
 			/*
 			 *  According to clock_settime(2), setting the timer
@@ -255,10 +255,10 @@ static int stress_clock(stress_args_t *args)
 			struct timespec t;
 
 			/* Exercise clock_getres with illegal clockid */
-			(void)shim_clock_getres((clockid_t)-1, &t);
+			(void)shim_clock_getres(stress_invalid_clockid_t(), &t);
 
 			/* Exercise clock_gettime with illegal clockid */
-			(void)shim_clock_gettime((clockid_t)-1, &t);
+			(void)shim_clock_gettime(stress_invalid_clockid_t(), &t);
 
 			/*
 			 *  Exercise clock_getres and clock_gettime for each clock
