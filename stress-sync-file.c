@@ -201,8 +201,8 @@ static int stress_sync_file(stress_args_t *args)
 		/*
 		 *  Exercise sync_file_range with illegal offset and nbytes
 		 */
-		VOID_RET(int, shim_sync_file_range(fd, -1, 4096, mode));
-		VOID_RET(int, shim_sync_file_range(fd, 0, -1, mode));
+		VOID_RET(int, shim_sync_file_range(fd, stress_invalid_off_t(), 4096, mode));
+		VOID_RET(int, shim_sync_file_range(fd, 0, stress_invalid_off_t(), mode));
 
 		/* Sync from halfway along file to end */
 		VOID_RET(int, shim_sync_file_range(fd, sync_file_bytes >> 1, 0, mode));
