@@ -104,5 +104,14 @@ extern void NORETURN stress_no_return(void);
 extern WARN_UNUSED char *stress_env_ld_library_path_get(void);
 extern void stress_make_it_fail_set(void);
 extern size_t stress_log2(const size_t n);
+extern WARN_UNUSED int stress_invalid_int(void);
+extern WARN_UNUSED long int stress_invalid_long_int(void);
+extern WARN_UNUSED void * stress_invalid_ptr();
+extern WARN_UNUSED gid_t stress_invalid_gid(void);
+extern WARN_UNUSED uid_t stress_invalid_uid(void);
+extern WARN_UNUSED size_t stress_invalid_size_t(void);
+extern WARN_UNUSED off_t stress_invalid_off_t(void);
+extern WARN_UNUSED clockid_t stress_invalid_clockid_t(void);
+extern WARN_UNUSED timer_t stress_invalid_timer_t(void);
 
 #endif

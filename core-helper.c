@@ -2124,3 +2124,94 @@ size_t OPTIMIZE3 HOT stress_log2(const size_t n)
 	return l2;
 #endif
 }
+
+/*
+ *  stress_invalid_int()
+ *  	return int -1 that can be cast
+ *  	to an invalid value
+ */
+int stress_invalid_int(void)
+{
+	return (int)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_long_int()
+ *  
+ */
+long int stress_invalid_long_int(void)
+{
+	return (long int)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_int()
+ *  	return invalid void * pointer
+ */
+void * stress_invalid_ptr(void)
+{
+	return (void *)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_pid()
+ *  	return invalid pid
+ */
+pid_t stress_invalid_pid(void)
+{
+	return (pid_t)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_gid()
+ *  	return invalid gid
+ */
+gid_t stress_invalid_gid(void)
+{
+	return (gid_t)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_uid()
+ *  	return invalid uid
+ */
+uid_t stress_invalid_uid(void)
+{
+	return (uid_t)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_size_t()
+ *  	return invalid size_t
+ */
+size_t stress_invalid_size_t(void)
+{
+	return (size_t)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_off_t()
+ *  	return invalid off_t
+ */
+off_t stress_invalid_off_t(void)
+{
+	return (off_t)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_clockid_t()
+ *  	return invalid clockid_t
+ */
+clockid_t stress_invalid_clockid_t(void)
+{
+	return (clockid_t)~stress_uint64_zero_get();
+}
+
+/*
+ *  stress_invalid_timer_t()
+ *  	return invalid timer_t
+ */
+timer_t stress_invalid_timer_t(void)
+{
+	return (timer_t)~stress_uint64_zero_get();
+}
