@@ -472,7 +472,7 @@ static void stress_hdd_invalid_read(const int fd, const int bad_fd, uint8_t *buf
 	VOID_RET(ssize_t, preadv(bad_fd, iov, HDD_IO_VEC_MAX, 0));
 
 	/* invalid preadv offset */
-	VOID_RET(ssize_t, preadv(fd, iov, HDD_IO_VEC_MAX, -1));
+	VOID_RET(ssize_t, preadv(fd, iov, HDD_IO_VEC_MAX, stress_invalid_off_t()));
 #else
 	UNEXPECTED
 #endif
@@ -541,7 +541,7 @@ static void stress_hdd_invalid_write(const int fd, const int bad_fd, uint8_t *bu
 	VOID_RET(ssize_t, pwritev(bad_fd, iov, HDD_IO_VEC_MAX, 0));
 
 	/* invalid pwritev offset */
-	VOID_RET(ssize_t, pwritev(fd, iov, HDD_IO_VEC_MAX, -1));
+	VOID_RET(ssize_t, pwritev(fd, iov, HDD_IO_VEC_MAX, stress_invalid_off_t()));
 #else
 	UNEXPECTED
 #endif
@@ -894,10 +894,10 @@ static int stress_hdd(stress_args_t *args)
 				goto finish;
 			}
 			/* Exercise invalid ftruncate size, EINVAL */
-			VOID_RET(int, ftruncate(fd, (off_t)-1));
+			VOID_RET(int, ftruncate(fd, stress_invalid_off_t()));
 
 			/* Exercise invalid fd, EBADF */
-			VOID_RET(int, ftruncate(-1, (off_t)0));
+			VOID_RET(int, ftruncate(stress_invalid_int(), (off_t)0));
 		} else {
 			if (truncate(filename, (off_t)0) < 0) {
 				pr_fail("%s: truncate failed, errno=%d (%s)%s\n",
@@ -906,7 +906,7 @@ static int stress_hdd(stress_args_t *args)
 				goto finish;
 			}
 			/* Exercise invalid truncate size, EINVAL */
-			VOID_RET(int, truncate(filename, (off_t)-1));
+			VOID_RET(int, truncate(filename, stress_invalid_off_t()));
 
 			/* Exercise invalid path, ENOENT */
 			VOID_RET(int, truncate("", (off_t)0));
