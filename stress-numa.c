@@ -206,6 +206,9 @@ static int stress_numa(stress_args_t *args)
 	stress_numa_mask_t *old_numa_mask;
 	stress_numa_mask_t *numa_nodes;
 	long int node;
+	const unsigned long invalid_long_uint = stress_invalid_long_uint();
+	const unsigned int invalid_uint = stress_invalid_uint();
+	const int invalid_int = stress_invalid_int();
 	bool numa_shuffle_addr = false;
 	bool numa_shuffle_node = false;
 
@@ -372,7 +375,7 @@ static int stress_numa(stress_args_t *args)
 		VOID_RET(int, shim_get_mempolicy(&mode, numa_mask->mask, 0, buf, MPOL_F_NODE));
 
 		/* Exercise invalid flag */
-		VOID_RET(int, shim_get_mempolicy(&mode, numa_mask->mask, numa_mask->max_nodes, buf, ~0UL));
+		VOID_RET(int, shim_get_mempolicy(&mode, numa_mask->mask, numa_mask->max_nodes, buf, invalid_long_uint));
 
 		/* Exercise invalid NULL addr condition */
 		VOID_RET(int, shim_get_mempolicy(&mode, numa_mask->mask, numa_mask->max_nodes, NULL, MPOL_F_ADDR));
@@ -466,7 +469,7 @@ static int stress_numa(stress_args_t *args)
 #endif
 		default:
 			/* Intentionally invalid mode */
-			VOID_RET(long int, shim_set_mempolicy(~0, numa_mask->mask, numa_mask->max_nodes));
+			VOID_RET(long int, shim_set_mempolicy(invalid_int, numa_mask->mask, numa_mask->max_nodes));
 		}
 
 		/*
@@ -553,7 +556,7 @@ static int stress_numa(stress_args_t *args)
 			MPOL_BIND, numa_mask->mask, numa_mask->max_nodes, MPOL_MF_MOVE));
 
 		/* Exercise invalid length */
-		VOID_RET(long int, shim_mbind((void *)buf, ~0UL, MPOL_BIND, numa_mask->mask,
+		VOID_RET(long int, shim_mbind((void *)buf, invalid_long_uint, MPOL_BIND, numa_mask->mask,
 			numa_mask->max_nodes, MPOL_MF_MOVE));
 
 		/* Exercise zero length, allowed, but is a no-op */
@@ -568,7 +571,7 @@ static int stress_numa(stress_args_t *args)
 
 		/* Exercise invalid flags */
 		VOID_RET(long int, shim_mbind((void *)buf, numa_bytes, MPOL_BIND, numa_mask->mask,
-			numa_mask->max_nodes, ~0U));
+			numa_mask->max_nodes, invalid_uint));
 
 		/* Check mbind syscall cannot succeed without capability */
 		if (!cap_sys_nice) {
@@ -601,12 +604,12 @@ static int stress_numa(stress_args_t *args)
 		/*
 		 *  Exercise illegal pid
 		 */
-		VOID_RET(long int, shim_migrate_pages(~0, numa_mask->max_nodes, old_numa_mask->mask, numa_mask->mask));
+		VOID_RET(long int, shim_migrate_pages(invalid_int, numa_mask->max_nodes, old_numa_mask->mask, numa_mask->mask));
 
 		/*
 		 *  Exercise illegal nodes
 		 */
-		VOID_RET(long int, shim_migrate_pages(args->pid, ~0UL, old_numa_mask->mask, numa_mask->mask));
+		VOID_RET(long int, shim_migrate_pages(args->pid, invalid_long_uint, old_numa_mask->mask, numa_mask->mask));
 		VOID_RET(long int, shim_migrate_pages(args->pid, 0, old_numa_mask->mask, numa_mask->mask));
 
 		if (UNLIKELY(!stress_continue_flag()))
@@ -686,7 +689,7 @@ static int stress_numa(stress_args_t *args)
 		/* Exercise invalid pid on move pages */
 		(void)shim_memset(status, 0x00, num_pages * sizeof(*status));
 		pages[0] = buf;
-		VOID_RET(long int, shim_move_pages(~0, 1, pages, dest_nodes, status, MPOL_MF_MOVE));
+		VOID_RET(long int, shim_move_pages(invalid_int, 1, pages, dest_nodes, status, MPOL_MF_MOVE));
 
 		/* Exercise 0 nr_pages */
 		(void)shim_memset(status, 0x00, num_pages * sizeof(*status));
@@ -696,7 +699,7 @@ static int stress_numa(stress_args_t *args)
 		/* Exercise invalid move flags */
 		(void)shim_memset(status, 0x00, num_pages * sizeof(*status));
 		pages[0] = buf;
-		VOID_RET(long int, shim_move_pages(args->pid, 1, pages, dest_nodes, status, ~0));
+		VOID_RET(long int, shim_move_pages(args->pid, 1, pages, dest_nodes, status, invalid_int));
 
 		/* Exercise zero flag, should succeed */
 		(void)shim_memset(status, 0x00, num_pages * sizeof(*status));
@@ -711,7 +714,7 @@ static int stress_numa(stress_args_t *args)
 		/* Exercise invalid dest_node */
 		(void)shim_memset(status, 0x00, num_pages * sizeof(*status));
 		pages[0] = buf;
-		dest_nodes[0] = ~0;
+		dest_nodes[0] = invalid_int;
 		VOID_RET(long int, shim_move_pages(args->pid, 1, pages, dest_nodes, status, MPOL_MF_MOVE));
 
 		/* Exercise NULL nodes */
