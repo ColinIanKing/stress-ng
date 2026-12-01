@@ -186,7 +186,7 @@ static int stress_pidfd(stress_args_t *args)
 				(void)close(ret);
 
 			/* Exercise with invalid flags */
-			ret = shim_pidfd_getfd(pidfd, 0, ~0U);
+			ret = shim_pidfd_getfd(pidfd, 0, stress_invalid_uint());
 			if (UNLIKELY(ret >= 0))
 				(void)close(ret);
 
