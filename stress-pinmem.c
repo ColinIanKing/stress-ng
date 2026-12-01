@@ -66,6 +66,7 @@ typedef struct stress_pinmem_context {
 	double mincore_pages_incore;
 	double mincore_pages_total;
 	uint64_t count;
+	volatile uint32_t sigsegv_count;
 	int io_uring_fd;
 	bool pinmem_cycle;
 } stress_pinmem_context_t;
@@ -252,6 +253,8 @@ static int stress_pinmem_unpin(stress_args_t *args, stress_pinmem_context_t *con
 
 static stress_memory_info_t mem_info;
 
+static volatile uint32_t *sigsegv_count;
+
 static void stress_pinmem_init(const uint32_t instances)
 {
 	(void)instances;
@@ -292,6 +295,12 @@ static void OPTIMIZE3 stress_pinmem_mincore(
 	context->mincore_pages_total += (double)context->buf_size / page_size;
 }
 
+static inline void MLOCKED_TEXT stress_pinmem_handle_sigsegv_account(void)
+{
+	if (LIKELY(sigsegv_count != NULL))
+		(*sigsegv_count)++;
+}
+
 /*
  * stress_pinmem_handle_sigsegv_parent()
  *	older pre-4.19 kernels may get killed by SIGSEGV, this is fixed
@@ -303,6 +312,7 @@ static void MLOCKED_TEXT stress_pinmem_handle_sigsegv_parent(int signum)
 {
 	(void)signum;
 
+	stress_pinmem_handle_sigsegv_account();
 	_exit(0);
 }
 
@@ -315,6 +325,8 @@ static void MLOCKED_TEXT stress_pinmem_handle_sigsegv_parent(int signum)
 static void MLOCKED_TEXT stress_pinmem_handle_sigsegv_child(int signum)
 {
 	(void)signum;
+
+	stress_pinmem_handle_sigsegv_account();
 
 	/* Pretend to be OOM killed */
 	(void)kill(getpid(), SIGKILL);
@@ -474,6 +486,7 @@ static int stress_pinmem(stress_args_t *args)
 	int mlock_flags = 0;
 #endif
 
+	sigsegv_count = NULL;
 	if (stress_signal_handler(args->name, SIGSEGV, stress_pinmem_handle_sigsegv_parent, NULL))
 		return EXIT_NO_RESOURCE;
 
@@ -516,11 +529,14 @@ static int stress_pinmem(stress_args_t *args)
 	}
 	shim_memcpy(&context->mem_info, &mem_info, sizeof(context->mem_info));
 	context->count = 0;
+	context->sigsegv_count = 0;
 	context->pinmem_cycle = false;
 	context->pinmem_bytes = pinmem_bytes;
 	context->pinmem_method = PINMEM_METHOD_IO_URING;
 	context->mincore_pages_incore = 0.0;
 	context->mincore_pages_total = 0.0;
+
+	sigsegv_count = &context->sigsegv_count;
 
 	(void)stress_setting_get("pinmem-cycle", &context->pinmem_cycle);
 	(void)stress_setting_get("pinmem-method", &context->pinmem_method);
@@ -560,6 +576,11 @@ static int stress_pinmem(stress_args_t *args)
 	}
 
 	rc = stress_oomable_child(args, (void *)context, stress_pinmem_child, STRESS_OOMABLE_NORMAL);
+	sigsegv_count = NULL;
+
+	if (context->sigsegv_count > 0)
+		pr_warn("%s: %" PRIu32 " unexpected SIGSEGV signals occurred\n",
+			args->name, context->sigsegv_count);
 
 	pc = (context->mincore_pages_total > 0.0) ?
 		(context->mincore_pages_incore * 100.0) / context->mincore_pages_total: 0.0;
