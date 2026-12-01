@@ -345,7 +345,7 @@ static void stress_sock_invalid_recv(const int fd, const int bad_fd, const int o
 	switch (opt) {
 	case SOCKET_OPT_RECV:
 		/* exercise invalid flags */
-		VOID_RET(ssize_t, recv(fd, buf, sizeof(buf), ~0));
+		VOID_RET(ssize_t, recv(fd, buf, sizeof(buf), stress_invalid_int()));
 
 		/* exercise invalid fd */
 		VOID_RET(ssize_t, recv(bad_fd, buf, sizeof(buf), 0));
@@ -360,7 +360,7 @@ static void stress_sock_invalid_recv(const int fd, const int bad_fd, const int o
 		msg.msg_iovlen = 1;
 
 		/* exercise invalid flags */
-		VOID_RET(ssize_t, recvmsg(fd, &msg, ~0));
+		VOID_RET(ssize_t, recvmsg(fd, &msg, stress_invalid_int()));
 
 		/* exercise invalid fd */
 		VOID_RET(ssize_t, recvmsg(bad_fd, &msg, 0));
@@ -376,7 +376,7 @@ static void stress_sock_invalid_recv(const int fd, const int bad_fd, const int o
 		msgvec[0].msg_hdr.msg_iovlen = 1;
 
 		/* exercise invalid flags */
-		VOID_RET(ssize_t, recvmmsg(fd, msgvec, MSGVEC_SIZE, ~0, NULL));
+		VOID_RET(ssize_t, recvmmsg(fd, msgvec, MSGVEC_SIZE, stress_invalid_int(), NULL));
 
 		/* exercise invalid fd */
 		VOID_RET(ssize_t, recvmmsg(bad_fd, msgvec, MSGVEC_SIZE, 0, NULL));
@@ -548,12 +548,12 @@ retry:
 			(void)close(fd);
 
 		/* Exercise illegal socket type */
-		fd = socket(sock_domain, ~0, sock_protocol);
+		fd = socket(sock_domain, stress_invalid_int(), sock_protocol);
 		if (UNLIKELY(fd >= 0))
 			(void)close(fd);
 
 		/* Exercise illegal socket protocol */
-		fd = socket(sock_domain, sock_type, ~0);
+		fd = socket(sock_domain, sock_type, stress_invalid_int());
 		if (UNLIKELY(fd >= 0))
 			(void)close(fd);
 
@@ -1351,7 +1351,7 @@ retry_sendmmsg:
 		/*
 		 *  Exercise accept4 with invalid flags
 		 */
-		sfd = accept4(fd, (struct sockaddr *)NULL, NULL, ~0);
+		sfd = accept4(fd, (struct sockaddr *)NULL, NULL, stress_invalid_int());
 		if (UNLIKELY(sfd >= 0))
 			(void)close(sfd);
 #endif
