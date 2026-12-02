@@ -208,7 +208,6 @@ static int OPTIMIZE3 mr_node_node_cmp(mr_node_t *mr_node1, mr_node_t *mr_node2)
 static RB_HEAD(sm_used_node_tree, mr_node) sm_used_node_tree_root;
 RB_PROTOTYPE(sm_used_node_tree, mr_node, rb, mr_node_page_cmp);
 RB_GENERATE(sm_used_node_tree, mr_node, rb, mr_node_page_cmp)
-static size_t sm_used_nodes;
 
 static RB_HEAD(sm_rand_node_tree, mr_node) sm_rand_node_tree_root;
 RB_PROTOTYPE(sm_rand_node_tree, mr_node, rb_rand, mr_node_rand_cmp);
@@ -218,7 +217,6 @@ RB_GENERATE(sm_rand_node_tree, mr_node, rb_rand, mr_node_rand_cmp)
 static RB_HEAD(sm_free_node_tree, mr_node) sm_free_node_tree_root;
 RB_PROTOTYPE(sm_free_node_tree, mr_node, rb, mr_node_node_cmp);
 RB_GENERATE(sm_free_node_tree, mr_node, rb, mr_node_node_cmp)
-static size_t sm_free_nodes;
 
 /*
  *  mmap protection flags
@@ -804,7 +802,6 @@ static void OPTIMIZE3 stress_mmaprandom_mmap_anon(mr_ctxt_t *ctxt, const int idx
 	stress_memory_anon_name_set(addr, size, name);
 
 	RB_REMOVE(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-	sm_free_nodes--;
 	mr_node->mmap_addr = addr;
 	mr_node->mmap_size = size;
 	mr_node->mmap_page_size = page_size;
@@ -816,7 +813,6 @@ static void OPTIMIZE3 stress_mmaprandom_mmap_anon(mr_ctxt_t *ctxt, const int idx
 	mr_node->rand_id = stress_mmapradom_rand_id(ctxt, mr_node);
 	RB_INSERT(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 	RB_INSERT(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-	sm_used_nodes++;
 }
 
 static int stress_mmaprandom_fallocate(
@@ -933,7 +929,6 @@ static void OPTIMIZE3 stress_mmaprandom_mmap_file(mr_ctxt_t *ctxt, const int idx
 		return;
 
 	RB_REMOVE(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-	sm_free_nodes--;
 	mr_node->mmap_addr = addr;
 	mr_node->mmap_size = size;
 	mr_node->mmap_page_size = page_size;
@@ -945,7 +940,6 @@ static void OPTIMIZE3 stress_mmaprandom_mmap_file(mr_ctxt_t *ctxt, const int idx
 	mr_node->rand_id = stress_mmapradom_rand_id(ctxt, mr_node);
 	RB_INSERT(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 	RB_INSERT(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-	sm_used_nodes++;
 }
 
 /*
@@ -966,9 +960,7 @@ static void OPTIMIZE3 stress_mmaprandom_munmap(mr_ctxt_t *ctxt, const int idx)
 			stress_mmaprandom_zap_mr_node(mr_node);
 			RB_REMOVE(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 			RB_REMOVE(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-			sm_used_nodes--;
 			RB_INSERT(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-			sm_free_nodes++;
 		}
 		return;
 	}
@@ -983,9 +975,7 @@ static void OPTIMIZE3 stress_mmaprandom_munmap(mr_ctxt_t *ctxt, const int idx)
 			stress_mmaprandom_zap_mr_node(mr_node);
 			RB_REMOVE(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 			RB_REMOVE(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-			sm_used_nodes--;
 			RB_INSERT(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-			sm_free_nodes++;
 		}
 	} else {
 		/* unmap mapping in pages from start to end */
@@ -1011,9 +1001,7 @@ static void OPTIMIZE3 stress_mmaprandom_munmap(mr_ctxt_t *ctxt, const int idx)
 		stress_mmaprandom_zap_mr_node(mr_node);
 		RB_REMOVE(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 		RB_REMOVE(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-		sm_used_nodes--;
 		RB_INSERT(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-		sm_free_nodes++;
 	}
 }
 
@@ -1041,9 +1029,7 @@ static void OPTIMIZE3 stress_mmaprandom_munmap_lo_hi_addr(mr_ctxt_t *ctxt, const
 		stress_mmaprandom_zap_mr_node(mr_node);
 		RB_REMOVE(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 		RB_REMOVE(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-		sm_used_nodes--;
 		RB_INSERT(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-		sm_free_nodes++;
 	}
 }
 
@@ -1090,7 +1076,6 @@ static void OPTIMIZE3 stress_mmaprandom_shm_sysv(mr_ctxt_t *ctxt, const int idx)
 	stress_memory_anon_name_set(addr, size, name);
 
 	RB_REMOVE(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-	sm_free_nodes--;
 	mr_node->mmap_addr = addr;
 	mr_node->mmap_size = size;
 	mr_node->mmap_page_size = page_size;
@@ -1102,7 +1087,6 @@ static void OPTIMIZE3 stress_mmaprandom_shm_sysv(mr_ctxt_t *ctxt, const int idx)
 	mr_node->rand_id = stress_mmapradom_rand_id(ctxt, mr_node);
 	RB_INSERT(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 	RB_INSERT(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-	sm_used_nodes++;
 	ctxt->count[idx] += 1.0;
 }
 #endif
@@ -1161,7 +1145,6 @@ static void OPTIMIZE3 stress_mmaprandom_shm_posix(mr_ctxt_t *ctxt, const int idx
 	stress_memory_anon_name_set(addr, size, name);
 
 	RB_REMOVE(sm_free_node_tree, &sm_free_node_tree_root, mr_node);
-	sm_free_nodes--;
 	mr_node->mmap_addr = addr;
 	mr_node->mmap_size = size;
 	mr_node->mmap_page_size = page_size;
@@ -1173,7 +1156,6 @@ static void OPTIMIZE3 stress_mmaprandom_shm_posix(mr_ctxt_t *ctxt, const int idx
 	mr_node->rand_id = stress_mmapradom_rand_id(ctxt, mr_node);
 	RB_INSERT(sm_used_node_tree, &sm_used_node_tree_root, mr_node);
 	RB_INSERT(sm_rand_node_tree, &sm_rand_node_tree_root, mr_node);
-	sm_used_nodes++;
 	ctxt->count[idx] += 1.0;
 }
 #endif
@@ -1644,7 +1626,6 @@ static void OPTIMIZE3 stress_mmaprandom_split(mr_ctxt_t *ctxt, const int idx)
 		ptr += page_size;
 
 		RB_REMOVE(sm_free_node_tree, &sm_free_node_tree_root, new_mr_node);
-		sm_free_nodes--;
 		new_mr_node->mmap_addr = (void *)ptr;
 		new_mr_node->mmap_size = mr_node->mmap_size - (page_size);
 		new_mr_node->mmap_page_size = mr_node->mmap_page_size;
@@ -1656,7 +1637,6 @@ static void OPTIMIZE3 stress_mmaprandom_split(mr_ctxt_t *ctxt, const int idx)
 		new_mr_node->rand_id = stress_mmapradom_rand_id(ctxt, new_mr_node);
 		RB_INSERT(sm_used_node_tree, &sm_used_node_tree_root, new_mr_node);
 		RB_INSERT(sm_rand_node_tree, &sm_rand_node_tree_root, new_mr_node);
-		sm_used_nodes++;
 		mr_node->mmap_size = page_size;
 		ctxt->count[idx] += 1.0;
 	}
@@ -1694,7 +1674,6 @@ static void OPTIMIZE3 stress_mmaprandom_split_hole(mr_ctxt_t *ctxt, const int id
 		ptr += page_size;
 
 		RB_REMOVE(sm_free_node_tree, &sm_free_node_tree_root, new_mr_node);
-		sm_free_nodes--;
 		new_mr_node->mmap_addr = (void *)ptr;
 		new_mr_node->mmap_size = mr_node->mmap_size - (2 * page_size);
 		new_mr_node->mmap_page_size = mr_node->mmap_page_size;
@@ -1706,7 +1685,6 @@ static void OPTIMIZE3 stress_mmaprandom_split_hole(mr_ctxt_t *ctxt, const int id
 		new_mr_node->rand_id = stress_mmapradom_rand_id(ctxt, new_mr_node);
 		RB_INSERT(sm_used_node_tree, &sm_used_node_tree_root, new_mr_node);
 		RB_INSERT(sm_rand_node_tree, &sm_rand_node_tree_root, new_mr_node);
-		sm_used_nodes++;
 		mr_node->mmap_size = page_size;
 		ctxt->count[idx] += 1.0;
 	}
@@ -1889,10 +1867,8 @@ static void OPTIMIZE3 stress_mmaprandom_join(mr_ctxt_t *ctxt, const int idx)
 
 			RB_REMOVE(sm_used_node_tree, &sm_used_node_tree_root, found_mr_node);
 			RB_REMOVE(sm_rand_node_tree, &sm_rand_node_tree_root, found_mr_node);
-			sm_used_nodes--;
 			found_mr_node->flags = 0;
 			RB_INSERT(sm_free_node_tree, &sm_free_node_tree_root, found_mr_node);
-			sm_free_nodes++;
 			ctxt->count[idx] += 1.0;
 			return;
 		}
@@ -2241,7 +2217,6 @@ static int stress_mmaprandom(stress_args_t *args)
 	for (i = 0; i < ctxt->n_mr_nodes; i++) {
 		ctxt->mr_nodes[i].flags = 0;
 		RB_INSERT(sm_free_node_tree, &sm_free_node_tree_root, &ctxt->mr_nodes[i]);
-		sm_free_nodes++;
 	}
 	for (i = 0; i < SIZEOF_ARRAY(mr_funcs); i++) {
 		ctxt->count[i] = 0.0;
