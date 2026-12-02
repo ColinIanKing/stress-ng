@@ -60,7 +60,10 @@ static int stress_schedpolicy(stress_args_t *args)
 	int new_policy;
 	int old_policy = -1;
 	int rc = EXIT_SUCCESS;
+#if defined(HAVE_SCHED_GETATTR) && \
+    defined(HAVE_SCHED_SETATTR)
 	const unsigned int invalid_uint = stress_invalid_uint();
+#endif
 	bool schedpolicy_cpumix = false;
 	bool schedpolicy_rand = false;
 #if defined(_POSIX_PRIORITY_SCHEDULING) || 	\
@@ -146,8 +149,7 @@ static int stress_schedpolicy(stress_args_t *args)
 
 	t_start = stress_time_now();
 	do {
-#if defined(HAVE_SCHED_GETATTR) &&	\
-    defined(HAVE_SCHED_SETATTR)
+#if defined(HAVE_SCHED_SETATTR)
 		struct shim_sched_attr attr;
 #else
 		UNEXPECTED
