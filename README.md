@@ -72,6 +72,14 @@ sudo apt update
 sudo apt install stress-ng
 ```
 
+## openSUSE packages
+
+stress-ng is available in the openSUSE repositories:
+
+```
+sudo zypper install stress-ng
+```
+
 ## Building stress-ng
 
 To build, the following libraries will ensure a fully functional stress-ng
