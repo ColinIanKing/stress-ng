@@ -44,8 +44,6 @@ static const stress_help_t help[] = {
 	{ NULL,	NULL,                NULL }
 };
 
-static pid_t stress_reources_pid = -1;
-
 /*
  *  stress_resources_alarm()
  *	send SIGALARM to all known valid running PIDs in s_pids[]
@@ -78,8 +76,6 @@ static int stress_resources(stress_args_t *args)
 	stress_pid_t *s_pids;
 	bool resources_mlock = false;
 	bool report_freeing = true;
-
-	stress_reources_pid = getpid();
 
 	if (!stress_setting_get("resources-mlock", &resources_mlock)) {
 		if (g_opt_flags & OPT_FLAGS_AGGRESSIVE)
