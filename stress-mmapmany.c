@@ -27,7 +27,7 @@ static const stress_help_t help[] = {
 	{ NULL, "mmapmany-mlock",	"attempt to mlock pages into memory" },
 	{ NULL, "mmapmany-numa",	"bind memory mappings to randomly selected NUMA nodes" },
 	{ NULL,	"mmapmany-ops N",	"stop after N mmapmany bogo operations" },
-	{ NULL, "mmapmany-mappings N",	"perfor N mmap mappings" },
+	{ NULL, "mmapmany-mappings N",	"perform N mmap mappings" },
 	{ NULL,	NULL,		  	NULL }
 };
 

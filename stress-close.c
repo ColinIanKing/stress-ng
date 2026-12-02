@@ -154,7 +154,7 @@ static const int close_range_flags[] = {
  *  stress_close_check()
  *	perform close and check for unexpected close
  *	error failures. EINTR is a special case, retry
- *	these a couple of times. EBADF is an exepcted
+ *	these a couple of times. EBADF is an expected
  *	error condition because the multi-threaded
  *	closing of shared fds is being exercised.
  */

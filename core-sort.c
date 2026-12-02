@@ -113,7 +113,7 @@ void OPTIMIZE3 HOT stress_sort_data_int32_shuffle(int32_t *data, const size_t n)
 	}
 
 #if defined(FISHER_YATES_REVERSE)
-	/* less optimial */
+	/* less optimal */
 	for (i = max - 1; i > 0; i--) {
 		register uint32_t j = MODULO_REDUCTION(seed, i + 1);
 		register const uint32_t tmp = data32[i];

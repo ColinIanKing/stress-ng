@@ -74,7 +74,7 @@ typedef struct stress_pinmem_context {
 static const stress_help_t help[] = {
 	{ NULL,	"pinmem N",	   "start N workers pinning available memory" },
 	{ NULL, "pinmem-cycle",	   "cycle memory pinning/unpinning" },
-	{ NULL, "pimmem-method M", "memory pinning methid [ all | io-uring | madvise | mlock" },
+	{ NULL, "pimmem-method M", "memory pinning method [ all | io-uring | madvise | mlock" },
 	{ NULL,	"pinmem-ops N",	"  stop after N memory pinning bogo operations" },
 	{ NULL,	NULL,		   NULL }
 };

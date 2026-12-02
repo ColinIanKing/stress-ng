@@ -3810,7 +3810,7 @@ operations will cause some invalid file operations to fail, these failures are
 silently ignored.
 .TP
 .B \-\-filerace\-files N
-specifiy the maximum number of random files to exercise; range 1..256 with a
+specify the maximum number of random files to exercise; range 1..256 with a
 default of 64.
 .TP
 .B \-\-filerace\-procs N
@@ -7819,7 +7819,7 @@ stressor terminates.
 .B \-\-pinmem\-method [ all | io-uring | madvise | mlock ]
 select memory pinning method, the default is using io-uring to register the
 mapped memory with IORING_REGISTER_BUFFERS. The madvise method uses madvise(2)
-MADV_POPULATE_WRITE to enfore pages to be populated. The mlock method uses
+MADV_POPULATE_WRITE to enforce pages to be populated. The mlock method uses
 mlock(2) to lock pages. The all method uses all the three methods (if available).
 .TP
 .B \-\-pinmem\-ops N
@@ -9593,7 +9593,7 @@ stop after N rounds of pthread wakeups
 .TP
 .B \-\-sleepstorm\-pthreads N
 specify the number of pthreads to spawn per stressor instance, range 1 to
-30000 with a defaut of 64.
+30000 with a default of 64.
 .TP
 .B \-\-sleepstorm\-sleep\-ms N
 sleep for N milliseconds after waking up all the pthreads, range 1 to 1000
@@ -10962,7 +10962,7 @@ stop utime stress workers after N utime bogo operations.
 .TQ
 .B \-\-v4l2 N
 start N workers that exercise various v4l2 ioctl commands on all /dev/video
-devices using valid and invalid arguements.
+devices using valid and invalid arguments.
 .TP
 .B \-\-v4l2\-ops N
 stop after N v4l2 ioctl bogo operations.

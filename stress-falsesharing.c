@@ -39,7 +39,7 @@
 static const stress_help_t help[] = {
 	{ NULL,	"falsesharing N",        "start N workers exercising sharing of memory with an atomic add" },
 	{ NULL, "falsesharing-affinity", "modify CPU affinity" },
-	{ NULL, "falsesharing-ms N",     "loop for minimim of N milliseconds per million atomic add ops" },
+	{ NULL, "falsesharing-ms N",     "loop for minimum of N milliseconds per million atomic add ops" },
 	{ NULL,	"falsesharing-ops N",    "stop after N operations" },
 	{ NULL, "falsesharing-stride N", "stride size for atomic add memory locations in bytes" },
 	{ NULL,	NULL,                     NULL },
@@ -198,7 +198,7 @@ reap:
 
 	for (i = 0; i < n; i++) {
 		if (UNLIKELY(pthreads[n].val_got != pthreads[n].val_expected)) {
-			pr_fail("%s: pthread %zu detected unexepcted memory value at offset 0x%zx, "
+			pr_fail("%s: pthread %zu detected unexpected memory value at offset 0x%zx, "
 				"got 0x%2.2x, expected 0x%2.2x\n",
 				args->name, n, n * falsesharing_stride,
 				pthreads[n].val_got, pthreads[n].val_expected);
