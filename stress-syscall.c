@@ -465,7 +465,6 @@ static void *syscall_brk_addr;			/* current brk address */
 static gid_t syscall_gid;			/* current gid */
 static uid_t syscall_uid;			/* current uid */
 static pid_t syscall_pid;			/* current pid */
-static pid_t syscall_sid;			/* current sid */
 static uint64_t t1;				/* start time */
 static uint64_t t2;				/* end time of test */
 static size_t syscall_page_size;		/* size of 1 page in bytes */
@@ -9013,7 +9012,6 @@ static int stress_syscall(stress_args_t *args)
 	syscall_pid = getpid();
 	syscall_uid = getuid();
 	syscall_gid = getgid();
-	syscall_sid = getsid(syscall_pid);
 	syscall_umask_mask = umask(0);
 	syscall_exec_prog = stress_proc_self_exe_get(exec_path, sizeof(exec_path));
 
