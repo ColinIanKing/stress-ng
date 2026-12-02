@@ -3294,31 +3294,12 @@ static void COLD stress_max_processes_limit_set(void)
 }
 
 /*
- *  stress_list_item_append()
- *	append a new stressor list item to stressor list
- */
-static inline void stress_list_item_append(stress_list_item_t *item)
-{
-	item->prev = NULL;
-	item->next = NULL;
-
-	/* Add to end of list */
-	if (stress_stressor_list.tail)
-		stress_stressor_list.tail->next = item;
-	else
-		stress_stressor_list.head = item;
-	item->prev = stress_stressor_list.tail;
-	stress_stressor_list.tail = item;
-	stress_stressor_list.n_items++;
-}
-
-/*
- *  stress_list_item_find()
+ *  stress_list_item_add()
  *	find stressor item that is associated with a specific
  *	stressor.  If it does not exist, create a new one
  *	and return that. Terminate if out of memory.
  */
-static stress_list_item_t *stress_list_item_find(const stress_stressor_t *stressor)
+static stress_list_item_t *stress_list_item_add(const stress_stressor_t *stressor)
 {
 	stress_list_item_t *item;
 
@@ -3330,7 +3311,17 @@ static stress_list_item_t *stress_list_item_find(const stress_stressor_t *stress
 	}
 	item->stressor = stressor;
 	item->ignore.run = STRESS_STRESSOR_NOT_IGNORED;
-	stress_list_item_append(item);
+	item->prev = NULL;
+	item->next = NULL;
+
+	/* Add to end of list */
+	if (stress_stressor_list.tail)
+		stress_stressor_list.tail->next = item;
+	else
+		stress_stressor_list.head = item;
+	item->prev = stress_stressor_list.tail;
+	stress_stressor_list.tail = item;
+	stress_stressor_list.n_items++;
 
 	return item;
 }
@@ -3579,7 +3570,7 @@ static bool COLD stress_with(const int32_t instances)
 			free(dup_with);
 			exit(EXIT_FAILURE);
 		}
-		item = stress_list_item_find(&stressors[i]);
+		item = stress_list_item_add(&stressors[i]);
 		if (!item) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 				sizeof(*item), stress_memory_free_get());
@@ -3609,7 +3600,7 @@ static void COLD stress_stressors_enable(const int32_t instances)
 		return;
 
 	for (i = 0; i < SIZEOF_ARRAY(stressors); i++) {
-		stress_list_item_t *item = stress_list_item_find(&stressors[i]);
+		stress_list_item_t *item = stress_list_item_add(&stressors[i]);
 
 		if (!item) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
@@ -3622,7 +3613,7 @@ static void COLD stress_stressors_enable(const int32_t instances)
 
 static void COLD stress_stressor_enable(const stress_stressor_t *stressor)
 {
-	stress_list_item_t *item = stress_list_item_find(stressor);
+	stress_list_item_t *item = stress_list_item_add(stressor);
 
 	if (item) {
 		if (g_opt_flags & OPT_FLAGS_SEQUENTIAL)
@@ -4083,7 +4074,7 @@ next_opt:
 		for (i = 0; i < SIZEOF_ARRAY(stressors); i++) {
 			if (stressors[i].short_getopt == c) {
 				const char *name = stress_opt_name_find(c);
-				stress_list_item_t *item = stress_list_item_find(&stressors[i]);
+				stress_list_item_t *item = stress_list_item_add(&stressors[i]);
 
 				g_item_current = item;
 				g_opt_flags |= OPT_FLAGS_SET;
@@ -5088,7 +5079,6 @@ exit_resctrl:
 	/* Error cleanup paths */
 exit_lock_destroy:
 	stress_global_lock_destroy();
-
 
 exit_lock_mem_unmap:
 	stress_lock_mem_unmap();
