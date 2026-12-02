@@ -221,11 +221,37 @@ static int stress_pinmem_unpin(stress_args_t *args, stress_pinmem_context_t *con
 #if defined(USE_IO_URING)
 	if ((context->pinmem_method == PINMEM_METHOD_ALL) ||
 	    (context->pinmem_method == PINMEM_METHOD_IO_URING)) {
-		if (shim_io_uring_register(context->io_uring_fd, IORING_UNREGISTER_BUFFERS, NULL, 0) < 0) {
+		int count = 0;
+
+		do {
+			/* fast path assumes it succeeds */
+			if (shim_io_uring_register(context->io_uring_fd, IORING_UNREGISTER_BUFFERS, NULL, 0) == 0)
+				break;
+
+			switch (errno) {
+			case ENOENT:
+				/*  Silently ignore, it's not fatal */
+				break;
+			case EINTR:
+				/*
+				 *  https://github.com/ColinIanKing/stress-ng/issues/697
+				 *  In Linux, io_rsrc_ref_quiesce() calls
+				 *  wait_for_completion_interruptible(), so we may get EINTR,
+				 *  retry 20 times for up to 1 second before bailing out.
+				 */
+				if (count++ < 20) {
+					shim_usleep(50000);
+					continue;
+				}
+				break;
+			default:
+				break;
+			}
 			pr_inf("%s: io_uring_register buffer unregister failed, errno=%d %s\n",
 				args->name, errno, strerror(errno));
 			rc = -1;
-		}
+			break;
+		} while (stress_continue(args));
 	}
 #endif
 #if defined(USE_MLOCK)
