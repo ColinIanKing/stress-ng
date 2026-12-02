@@ -235,6 +235,9 @@ static const stress_opt_flag_t opt_flags[] = {
 	{ OPT_verify,		OPT_FLAGS_VERIFY, PR_LOG_FLAGS_FAIL },
 };
 
+/*
+ *  main stressor global options
+ */
 static const stress_opt_t main_opts[] = {
 	{ OPT_all,              "all",              TYPE_ID_INT32_CPU_PERCENT, -STRESS_PROCS_MAX, STRESS_PROCS_MAX, NULL },
 	{ OPT_backoff,          "backoff",          TYPE_ID_INT64, 0, 10000000, NULL },
@@ -832,6 +835,10 @@ static void COLD stress_signals_block(void)
 }
 
 #if defined(SA_SIGINFO)
+/*
+ *  stress_sigalrm_action_handler()
+ *	handle SIGALRM signal
+ */
 static void MLOCKED_TEXT stress_sigalrm_action_handler(
 	const int signum,
 	siginfo_t *info,
@@ -1495,7 +1502,9 @@ static void MLOCKED_TEXT stress_terminate_handle(int signum)
  *  stress_stressors_number_get()
  *	return number of stressors and instances in stressor list
  */
-static inline void stress_stressors_number_get(uint32_t *n_stressors, uint32_t *n_instances)
+static inline void stress_stressors_number_get(
+	uint32_t *n_stressors,
+	uint32_t *n_instances)
 {
 	stress_list_item_t *item;
 
@@ -1652,7 +1661,13 @@ static void stress_rusage_get(const int who, stress_stats_t *stats)
 }
 #endif
 
-static void stress_rusage_stats_get(const int32_t ticks_per_sec, stress_stats_t *stats)
+/*
+ *  stress_rusage_stats_get()
+ *	get rusage information
+ */
+static void stress_rusage_stats_get(
+	const int32_t ticks_per_sec,
+	stress_stats_t *stats)
 {
 #if defined(HAVE_GETRUSAGE)
 	(void)ticks_per_sec;
@@ -1683,7 +1698,10 @@ static void stress_rusage_stats_get(const int32_t ticks_per_sec, stress_stats_t 
  *	log start/end of stressor run, name is stressor, whence is the time and
  *	tag is "start" or "finish".
  */
-static void stress_log_time(const char *name, const double whence, const char *tag)
+static void stress_log_time(
+	const char *name,
+	const double whence,
+	const char *tag)
 {
 	time_t t = (time_t)whence;
 	struct tm tm;
@@ -3058,6 +3076,10 @@ static inline void COLD stress_system_info_log(void)
 #endif
 }
 
+/*
+ *  stress_page_mmap()
+ *	mmap an anonymous shared page
+ */
 static void * COLD stress_page_mmap(
 	const int prot,
 	const char *prot_str,
@@ -3352,7 +3374,8 @@ static void COLD stress_max_processes_limit_set(void)
  *	stressor.  If it does not exist, create a new one
  *	and return that. Terminate if out of memory.
  */
-static stress_list_item_t *stress_list_item_add(const stress_stressor_t *stressor)
+static stress_list_item_t *stress_list_item_add(
+	const stress_stressor_t *stressor)
 {
 	stress_list_item_t *item;
 
@@ -3596,6 +3619,10 @@ static inline void COLD stress_random_stressors_set(void)
 	}
 }
 
+/*
+ *  stress_with()
+ *	parse --with option
+ */
 static bool COLD stress_with(const int32_t instances)
 {
 	char *opt_with = NULL;
@@ -3664,6 +3691,10 @@ static void COLD stress_stressors_enable(const int32_t instances)
 	}
 }
 
+/*
+ *  stress_stressor_enable()
+ *	enable a stressor
+ */
 static void COLD stress_stressor_enable(const stress_stressor_t *stressor)
 {
 	stress_list_item_t *item = stress_list_item_add(stressor);
@@ -4040,7 +4071,14 @@ static void COLD stress_oom_avoid_bytes_check(void)
 	g_opt_flags |= OPT_FLAGS_OOM_AVOID;
 }
 
-static void stress_stressor_option(const char *opt, const uint64_t opt_flag, int32_t *value)
+/*
+ *  stress_stressor_option()
+ *	get option and set global option flag
+ */
+static void stress_stressor_option(
+	const char *opt,
+	const uint64_t opt_flag,
+	int32_t *value)
 {
 	int32_t v = 0;
 
@@ -4214,7 +4252,9 @@ static void COLD stress_default_timeout_set(const uint64_t timeout)
  *  stress_sequential_setup()
  *	setup for sequential --seq mode stressors
  */
-static void COLD stress_sequential_setup(const uint32_t classifier, const int32_t instances)
+static void COLD stress_sequential_setup(
+	const uint32_t classifier,
+	const int32_t instances)
 {
 	stress_list_item_t *item;
 
@@ -4232,7 +4272,9 @@ static void COLD stress_sequential_setup(const uint32_t classifier, const int32_
  *  stress_parallel_setup()
  *	setup for parallel mode stressors
  */
-static void COLD stress_parallel_setup(const uint32_t classifier, const int32_t instances)
+static void COLD stress_parallel_setup(
+	const uint32_t classifier,
+	const int32_t instances)
 {
 	stress_list_item_t *item;
 
