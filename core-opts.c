@@ -468,6 +468,7 @@ const struct option stress_long_options[] = {
 	{ "fork-ops",		1,	NULL,	OPT_fork_ops },
 	{ "fork-pageout",	0,	NULL,	OPT_fork_pageout },
 	{ "fork-unmap",		0,	NULL,	OPT_fork_unmap },
+	{ "fork-unshare",	0,	NULL,	OPT_fork_unshare },
 	{ "fork-vm",		0,	NULL,	OPT_fork_vm },
 
 	{ "forkheavy",		1,	NULL,	OPT_forkheavy },

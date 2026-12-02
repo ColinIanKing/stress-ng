@@ -287,6 +287,7 @@ _stress_ng()
 	'--fma-libc' | \
 	'--fork-pageout' | \
 	'--fork-unmap' | \
+	'--fork-unshare' | \
 	'--fork-vm' | \
 	'--forkheavy-mlock' | \
 	'--ftrace' | \

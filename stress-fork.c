@@ -40,6 +40,7 @@ static const stress_help_t fork_help[] = {
 	{ NULL,	"fork-ops N",	"stop after N fork bogo operations" },
 	{ NULL, "fork-pageout",	"force pageout memory resident pages" },
 	{ NULL,	"fork-unmap",	"forcibly unmap unused shared library pages (dangerous)" },
+	{ NULL, "fork-unshare", "forcible unshare parts of execution context with other processes" },
 	{ NULL, "fork-vm",	"enable extra virtual memory pressure" },
 	{ NULL,	NULL,		NULL }
 };
@@ -54,10 +55,11 @@ static const stress_help_t vfork_help[] = {
 #define STRESS_FORK	(0)
 #define STRESS_VFORK	(1)
 
-#define STRESS_MODE_FORK_VM	(1)
-#define STRESS_MODE_PAGEOUT	(2)
-#define STRESS_MODE_UNMAP	(4)
-#define STRESS_MODE_DONTNEED	(8)
+#define STRESS_MODE_DONTNEED	(0x01)
+#define STRESS_MODE_FORK_VM	(0x02)
+#define STRESS_MODE_PAGEOUT	(0x04)
+#define STRESS_MODE_UNMAP	(0x08)
+#define STRESS_MODE_UNSHARE	(0x10)
 
 /*
  *  stress_fork_shim_exit()
@@ -104,6 +106,43 @@ static void stress_force_bind(void)
 	(void)syscall(__NR_getpid);
 #endif
 	(void)pid;
+}
+
+/*
+ *  stress_fork_unshare()
+ *	unshare as much as possible
+ */
+static inline void stress_fork_unshare(void)
+{
+#if defined(CLONE_FS) |		\
+    defined(CLONE_FILES) |	\
+    defined(CLONE_NEWNS) |	\
+    defined(CLONE_VM)
+	static const int flags[] = {
+#if defined(CLONE_FS)
+		CLONE_FS,
+#endif
+#if defined(CLONE_FILES)
+		CLONE_FILES,
+#endif
+#if defined(CLONE_NEWNS)
+		CLONE_NEWNS,
+#endif
+#if defined(CLONE_VM)
+		CLONE_VM,
+#endif
+	};
+	size_t i;
+
+	/*
+	 *  One or more of the flags may fail, so
+	 *  work through them one by one to ensure
+	 *  at least some of the workable flags
+	 *  succeed.
+	 */
+	for (i = 0; i < SIZEOF_ARRAY(flags); i++)
+		(void)shim_unshare(flags[i]);
+#endif
 }
 
 #if defined(__linux__)
@@ -275,6 +314,8 @@ static int stress_fork_fn(
 
 			switch (which) {
 			case STRESS_FORK:
+				if (mode & STRESS_MODE_UNSHARE)
+					stress_fork_unshare();
 				fork_fn_name = "fork";
 				pid = fork();
 				break;
@@ -462,16 +503,19 @@ static int stress_fork(stress_args_t *args)
 	uint32_t fork_max = DEFAULT_FORKS;
 	int rc;
 	int mode = 0;
-	bool fork_vm = false;
-	bool fork_unmap = false;
 	bool fork_pageout = false;
+	bool fork_unmap = false;
+	bool fork_unshare = false;
+	bool fork_vm = false;
 
-	(void)stress_setting_get("fork-unmap", &fork_unmap);
 	(void)stress_setting_get("fork-pageout", &fork_pageout);
+	(void)stress_setting_get("fork-unmap", &fork_unmap);
+	(void)stress_setting_get("fork-unshare", &fork_unshare);
 	(void)stress_setting_get("fork-vm", &fork_vm);
 
 	mode = (fork_pageout ? STRESS_MODE_PAGEOUT : 0) |
 	       (fork_unmap ? STRESS_MODE_UNMAP : 0) |
+	       (fork_unshare ? STRESS_MODE_UNSHARE : 0) |
 	       (fork_vm ? STRESS_MODE_FORK_VM : 0);
 
 	if (!stress_setting_get("fork-max", &fork_max)) {
@@ -553,6 +597,7 @@ static const stress_opt_t fork_opts[] = {
 	{ OPT_fork_max,     "fork-max",     TYPE_ID_UINT32, MIN_FORKS, MAX_FORKS, NULL },
 	{ OPT_fork_pageout, "fork-pageout", TYPE_ID_BOOL, 0, 1, NULL },
 	{ OPT_fork_unmap,   "fork-unmap",   TYPE_ID_BOOL, 0, 1, NULL },
+	{ OPT_fork_unshare, "fork-unshare", TYPE_ID_BOOL, 0, 1, NULL },
 	{ OPT_fork_vm,      "fork-vm",      TYPE_ID_BOOL, 0, 1, NULL },
 	END_OPT,
 };

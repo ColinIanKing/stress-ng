@@ -588,6 +588,7 @@ typedef enum {
 	OPT_fork_ops,
 	OPT_fork_pageout,
 	OPT_fork_unmap,
+	OPT_fork_unshare,
 	OPT_fork_vm,
 
 	OPT_forkheavy,

@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, may be w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH STRESS-NG 1 "30 November 2026"
+.TH STRESS-NG 1 "2 December 2026"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -3941,6 +3941,10 @@ enable force paging-out of memory resident pages in fork stressor instances.
 attempt to unmap unused non-memory resident shared library pages
 to attempt to reduce anonymous vma copying. This is an ugly hack for
 benchmarking reduced vma copying and not guaranteed to work. Linux only.
+.TP
+.B \-\-fork\-unshare
+attempt to unshare the file system information, the file descriptor table,
+the namespace and the virtual memory of the child processes. Linux only.
 .TP
 .B \-\-fork\-vm
 enable detrimental performance virtual memory advice using madvise(2) on
