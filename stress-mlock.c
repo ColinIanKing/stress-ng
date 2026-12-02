@@ -214,7 +214,6 @@ static void stress_mlock_misc(stress_args_t *args, const size_t page_size, const
 	const void *invalid_addr = stress_invalid_ptr();
 	const size_t invalid_size = stress_invalid_size_t();
 	const void *null_addr = stress_null_get();
-	const int invalid_flags = stress_invalid_int();
 
 	(void)args;
 	(void)oom_avoid;
@@ -237,6 +236,7 @@ static void stress_mlock_misc(stress_args_t *args, const size_t page_size, const
 #if defined(HAVE_MLOCKALL)
 	{
 		int flag = 0;
+		const int invalid_flags = stress_invalid_int();
 
 #if defined(MCL_CURRENT)
 		/* Low memory avoidance, re-start */
