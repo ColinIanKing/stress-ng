@@ -117,8 +117,13 @@ static int stress_set(stress_args_t *args)
 	const bool cap_sys_resource = stress_capabilities_check(SHIM_CAP_SYS_RESOURCE);
 #endif
 	int ret_hostname;
+#if defined(HAVE_SETRESGID)
 	const gid_t invalid_gid = stress_invalid_gid();
+#endif
+#if defined(HAVE_SETREUID) ||	\
+    defined(HAVE_SETRESUID)
 	const uid_t invalid_uid = stress_invalid_uid();
+#endif
 	const size_t max_hostname_len = stress_hostname_length_get();
 	const size_t max_longname_len = max_hostname_len << 1;
 	size_t hostname_len;
@@ -311,7 +316,7 @@ static int stress_set(stress_args_t *args)
 #endif
 
 #if defined(HAVE_SETREUID)
-		VOID_RET(int, setreuid(stress_invalid_uid(), stress_invalid_uid()));
+		VOID_RET(int, setreuid(invalid_uid, invalid_uid));
 
 		bad_uid_count++;
 		if (bad_uid_count > 1024) {
