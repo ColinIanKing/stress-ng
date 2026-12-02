@@ -32,8 +32,6 @@
 #define BACKTRACE_BUF_SIZE		(64)
 #define STRESS_ABS_MIN_STACK_SIZE	(64 * 1024)
 
-static bool stress_stack_check_flag;
-
 /*
  *  stress_stack_direction_helper()
  *	helper to determine direction of stack
@@ -251,6 +249,8 @@ size_t stress_stack_minsigstksz(void)
 extern void __stack_chk_fail(void);
 #endif
 
+static bool stress_stack_check_flag;
+
 NORETURN WEAK void __stack_chk_fail(void)
 {
 	if (stress_stack_check_flag) {
@@ -261,7 +261,6 @@ NORETURN WEAK void __stack_chk_fail(void)
 	/* silently exit */
 	_exit(0);
 }
-#endif
 
 /*
  *  stress_stack_smash_check_flag_set()
@@ -271,6 +270,14 @@ void stress_stack_smash_check_flag_set(const bool flag)
 {
 	stress_stack_check_flag = flag;
 }
+
+#else
+void stress_stack_smash_check_flag_set(const bool flag)
+{
+	(void)flag;
+}
+
+#endif
 
 /*
  *  stress_stack_backtrace
