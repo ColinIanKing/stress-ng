@@ -92,7 +92,6 @@ typedef struct dev_ioctl_info {
 
 static sigset_t set;
 static void *node_lock;
-static uint32_t mixup;
 static dev_ioctl_info_t *dev_ioctl_info_head;
 static size_t dev_ioctl_info_count;
 static volatile dev_ioctl_info_t *dev_ioctl_node;
@@ -762,7 +761,6 @@ static int stress_bad_ioctl(stress_args_t *args)
 
 			/* Make sure this is killable by OOM killer */
 			stress_set_oom_adjustment(args, true);
-			mixup = stress_mwc32();
 
 			for (i = 0; i < MAX_DEV_THREADS; i++) {
 				threads[i].thread_index = i;
