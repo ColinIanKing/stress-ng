@@ -1244,7 +1244,7 @@ int stress_fs_bad_fd_get(void)
 #else
 	UNEXPECTED
 #endif
-	return -1;
+	return stress_invalid_int();
 }
 
 /*
