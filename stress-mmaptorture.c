@@ -78,7 +78,6 @@ static int mmap_fd;
 static const char *name = "mmaptorture";
 static uint8_t *mmap_data;
 static size_t mmap_bytes = DEFAULT_MMAPTORTURE_BYTES;
-static bool mmap_bytes_adjusted = false;
 static mmap_stats_t *mmap_stats;
 
 static const int madvise_options[] = {
@@ -285,10 +284,8 @@ static void stress_mmaptorture_init(const uint32_t instances)
 
 	mmap_bytes = (instances < 1) ? mmap_bytes : mmap_bytes / instances;
 	mmap_bytes &= ~(page_size - 1);
-	if (mmap_bytes < page_size * MMAP_SIZE_MAP * 2) {
+	if (mmap_bytes < page_size * MMAP_SIZE_MAP * 2)
 		mmap_bytes = (page_size * MMAP_SIZE_MAP * 2);
-		mmap_bytes_adjusted = true;
-	}
 
 	if (stress_fs_temp_dir_make(name, pid, 0) < 0) {
 		mmap_fd = -1;
