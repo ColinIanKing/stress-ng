@@ -7226,10 +7226,14 @@ stop after N msync bogo operations completed.
 .RS 5
 .TQ
 .B \-\-msyncmany N
-start N stressors that memory map up to 32768 pages on the same page of
+start N stressors that memory map pages on the same page of
 a temporary file, change the first 32 bits in a page and msync the data back
-to the file. The other 32767 pages are examined to see if the 32 bit
+to the file. The other pages are examined to see if the 32 bit
 check value is msync'd back to these pages.
+.TP
+.B \-\-msyncmany\-mappings N
+specify maximum number of page sized memory mappings to make on the
+temporary file, the default is 32768. Range 1 to 262144.
 .TP
 .B \-\-msyncmany\-ops N
 stop after N msync calls in the msyncmany stressors are completed.

@@ -1005,6 +1005,7 @@ const struct option stress_long_options[] = {
 	{ "msync-ops",		1,	NULL,	OPT_msync_ops },
 
 	{ "msyncmany",		1,	NULL,	OPT_msyncmany },
+	{ "msyncmany-mappings",	1,	NULL,	OPT_msyncmany_mappings },
 	{ "msyncmany-ops",	1,	NULL,	OPT_msyncmany_ops },
 
 	{ "mtx",		1,	NULL,	OPT_mtx },

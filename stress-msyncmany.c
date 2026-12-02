@@ -19,42 +19,61 @@
 #include "stress-ng.h"
 #include "core-out-of-memory.h"
 
+#define MMAX_MIN	(1)
+#define MMAP_MAX	(256 * 1024)
+#define MMAP_DEFAULT	(32 * 1024)
+
 static const stress_help_t help[] = {
-	{ NULL,	"msyncmany N",		"start N workers stressing msync on many mapped pages" },
-	{ NULL,	"msyncmany-ops N",	"stop after N msyncmany bogo operations" },
-	{ NULL,	NULL,		  NULL }
+	{ NULL,	"msyncmany N",          "start N workers stressing msync on many mapped pages" },
+	{ NULL, "msyncmany-mappings N", "specify number of page mappings"  },
+	{ NULL,	"msyncmany-ops N",      "stop after N msyncmany bogo operations" },
+	{ NULL,	NULL,                   NULL }
+};
+
+static const stress_opt_t opts[] = {
+	{ OPT_msyncmany_mappings, "msyncmany-mappings", TYPE_ID_SIZE_T, MMAX_MIN, MMAP_MAX, NULL },
+	END_OPT,
 };
 
 #if defined(HAVE_MSYNC)
 
-#define MMAP_MAX	(32768)
-
 static int stress_msyncmany_child(stress_args_t *args, void *context)
 {
 	const size_t page_size = args->page_size;
-	long int max = sysconf(_SC_MAPPED_FILES);
+	long int sc_mapped_files = sysconf(_SC_MAPPED_FILES);
 	uint64_t **mappings;
 	int fd = *(int *)context;
 	size_t i;
 	size_t n;
 	uint64_t *mapped = NULL;
 	int rc = EXIT_SUCCESS;
+	size_t msyncmany_mappings = MMAP_DEFAULT;
+	double t_start;
+	double duration = 0.0;
+	double rate;
 
-	max = STRESS_MINIMUM(max, MMAP_MAX);
-	if (max < 1) {
-		pr_fail("%s: sysconf(_SC_MAPPED_FILES) is too low, max = %ld\n",
-			args->name, max);
+	stress_setting_get("msyncmany-mappings", &msyncmany_mappings);
+
+	if (sc_mapped_files < 1) {
+		pr_inf_skip("%s: sysconf(_SC_MAPPED_FILES) is %ld, this is too low, skipping stressor\n",
+			args->name, sc_mapped_files);
 		return EXIT_NO_RESOURCE;
 	}
-	mappings = (uint64_t **)calloc((size_t)max, sizeof(*mappings));
+	if (msyncmany_mappings > (size_t)sc_mapped_files) {
+		msyncmany_mappings = (size_t)sc_mapped_files;
+		if (stress_instance_zero(args))
+			pr_inf("%s: limiting mappings to %zu pages based on sysconf(_SC_MAPPED_FILES)\n",
+				args->name, msyncmany_mappings);
+	}
+	mappings = (uint64_t **)calloc(msyncmany_mappings, sizeof(*mappings));
 	if (!mappings) {
 		pr_fail("%s: calloc of %zu bytes failed%s, out of memory\n",
-			args->name, (size_t)max * sizeof(*mappings),
+			args->name, msyncmany_mappings * sizeof(*mappings),
 			stress_memory_free_get());
 		return EXIT_NO_RESOURCE;
 	}
 
-	for (n = 0; LIKELY(stress_continue_flag() && (n < (size_t)max)); n++) {
+	for (n = 0; LIKELY(stress_continue_flag() && (n < msyncmany_mappings)); n++) {
 		uint64_t *ptr;
 
 		if (UNLIKELY(!stress_continue(args)))
@@ -90,6 +109,7 @@ static int stress_msyncmany_child(stress_args_t *args, void *context)
 
 		*mapped = pattern;
 
+		t_start = stress_time_now();
 		ret = msync((void *)mapped, args->page_size, MS_SYNC | MS_INVALIDATE);
 		if (UNLIKELY(ret < 0)) {
 			pr_fail("%s: msync failed, errno=%d (%s)\n",
@@ -97,6 +117,7 @@ static int stress_msyncmany_child(stress_args_t *args, void *context)
 			rc = EXIT_FAILURE;
 			break;
 		}
+		duration += stress_time_now() - t_start;
 		for (i = 0; i < n; i++) {
 			const uint64_t *ptr = (uint64_t *)mappings[i];
 
@@ -114,6 +135,9 @@ static int stress_msyncmany_child(stress_args_t *args, void *context)
 		}
 		stress_bogo_inc(args);
 	} while (stress_continue(args));
+
+	rate = duration > 0.0 ? (double)stress_bogo_get(args) / duration : 0.0;
+	stress_metrics_set(args, "msync() calls per sec", rate, STRESS_METRIC_HARMONIC_MEAN);
 
 finish:
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
@@ -178,6 +202,7 @@ const stressor_info_t stress_msyncmany_info = {
 	.classifier = CLASS_VM | CLASS_OS,
 	.verify = VERIFY_ALWAYS,
 	.help = help,
+	.opts = opts,
 	.exercises = exercises,
 };
 #else
@@ -186,6 +211,7 @@ const stressor_info_t stress_msyncmany_info = {
 	.classifier = CLASS_VM | CLASS_OS,
 	.verify = VERIFY_ALWAYS,
 	.help = help,
+	.opts = opts,
 	.unimplemented_reason = "built without msync() system call support"
 };
 #endif

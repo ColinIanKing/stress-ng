@@ -1107,6 +1107,7 @@ typedef enum {
 	OPT_msync_ops,
 
 	OPT_msyncmany,
+	OPT_msyncmany_mappings,
 	OPT_msyncmany_ops,
 
 	OPT_mtx,
