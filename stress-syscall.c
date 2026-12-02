@@ -4280,12 +4280,15 @@ static int syscall_nanosleep(void)
 #define HAVE_SYSCALL_NICE
 static int syscall_nice(void)
 {
+	int saved_errno;
+
 	t1 = syscall_time_now();
 	errno = 0;
 	VOID_RET(int, nice(0));
+	saved_errno = errno;
 	t2 = syscall_time_now();
 
-	return errno ? -errno : 0;
+	return saved_errno ? -saved_errno : 0;
 }
 #endif
 
