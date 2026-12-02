@@ -829,7 +829,9 @@ static inline void ALWAYS_INLINE stress_bogo_stop(stress_args_t *args)
  *	the counter in a child and the child is force KILL'd then indicate
  *	so with the stress_force_killed_bogo() call from the parent.
  */
-static inline void ALWAYS_INLINE stress_bogo_add(stress_args_t *args, const uint64_t inc)
+static inline void ALWAYS_INLINE stress_bogo_add(
+	stress_args_t *args,
+	const uint64_t inc)
 {
 	args->bogo.count.counter_ready = false;
 	stress_asm_mb();
@@ -881,7 +883,9 @@ static inline void ALWAYS_INLINE stress_bogo_ready(stress_args_t *args)
  *	the counter in a child and the child is force KILL'd then indicate
  *	so with the stress_force_killed_bogo() call from the parent.
  */
-static inline void ALWAYS_INLINE stress_bogo_set(stress_args_t *args, const uint64_t val)
+static inline void ALWAYS_INLINE stress_bogo_set(
+	stress_args_t *args,
+	const uint64_t val)
 {
 	args->bogo.count.counter_ready = false;
 	stress_asm_mb();
@@ -912,7 +916,10 @@ static inline void ALWAYS_INLINE stress_force_killed_bogo(stress_args_t *args)
  *	add val to the stressor bogo ops counter with lock, return true
  *	if stress_continue is true
  */
-static inline void stress_bogo_add_lock(stress_args_t *args, void *bogo_lock, const uint64_t val)
+static inline void stress_bogo_add_lock(
+	stress_args_t *args,
+	void *bogo_lock,
+	const uint64_t val)
 {
 	/*
 	 *  Failure in lock acquire, don't bump counter
@@ -930,7 +937,10 @@ static inline void stress_bogo_add_lock(stress_args_t *args, void *bogo_lock, co
  *	increment the stressor bogo ops counter with lock, return true
  *	if stress_continue is true
  */
-static inline bool stress_bogo_inc_lock(stress_args_t *args, void *bogo_lock, const bool inc)
+static inline bool stress_bogo_inc_lock(
+	stress_args_t *args,
+	void *bogo_lock,
+	const bool inc)
 {
 	bool ret;
 
