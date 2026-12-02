@@ -22,6 +22,9 @@
 #if defined(HAVE_PTHREAD_H)
 #include <pthread.h>
 #endif
+#if defined(HAVE_PTHREAD_NP_H)
+#include <pthread_np.h>
+#endif
 
 /* pthread wrapped stress_args_t */
 typedef struct {
