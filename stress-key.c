@@ -166,7 +166,7 @@ static int stress_key(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 
-	huge_desc_size = MAX_KEY_SIZE + 1024;
+	huge_desc_size = max_key_size + 1024;
 	huge_description = (char *)malloc(huge_desc_size);
 	if (!huge_description) {
 		pr_inf_skip("%s: allocate %zu byte description string failed%s, skipping stressor\n",
