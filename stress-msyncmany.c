@@ -52,7 +52,7 @@ static int stress_msyncmany_child(stress_args_t *args, void *context)
 	double duration = 0.0;
 	double rate;
 
-	stress_setting_get("msyncmany-mappings", &msyncmany_mappings);
+	(void)stress_setting_get("msyncmany-mappings", &msyncmany_mappings);
 
 	if (sc_mapped_files < 1) {
 		pr_inf_skip("%s: sysconf(_SC_MAPPED_FILES) is %ld, this is too low, skipping stressor\n",
