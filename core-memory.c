@@ -451,7 +451,13 @@ uint64_t stress_memory_phys_size_get(void)
 
 	errno = 0;
 	ret = sysconf(STRESS_SC_PAGES);
-	if (UNLIKELY((ret < 0) && (errno != 0)))
+	/*
+	 *  while negative sysconf returns are valid when errno == 0, a value
+	 *  when cast to a uint64_t will overflow when multiplied by a page
+	 *  size more than 2 bytes, so we deem negative returns as invalid
+	 *  (as well as errno !=0 returns as invalid too).
+	 */
+	if (UNLIKELY((ret < 0) || (errno != 0)))
 		return 0ULL;
 
 	phys_pages = (uint64_t)ret;
