@@ -195,8 +195,10 @@ static void stress_msg_get_procinfo(bool *get_procinfo)
 	}
 	for (;;) {
 		char buffer[4096] ALIGN64;
+		ssize_t ret;
 
-		if (read(fd, buffer, sizeof(buffer)) <= 0)
+		ret = read(fd, buffer, sizeof(buffer));
+		if (ret <= 0)
 			break;
 	}
 	(void)close(fd);
