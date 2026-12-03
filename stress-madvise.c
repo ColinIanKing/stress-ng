@@ -549,15 +549,24 @@ static int stress_madvise(stress_args_t *args)
 #endif
 
 #if defined(MADV_NORMAL)
-		/* Exercise no-op madvise on 0 size */
-		(void)madvise((void *)buf, 0, MADV_NORMAL);
+		{
+			size_t invalid_size;
 
-		/* Invalid size, ENOMEM */
-		(void)madvise((void *)buf, 0xffff0000, MADV_NORMAL);
+			/* Exercise no-op madvise on 0 size */
+			invalid_size = (size_t)stress_uint64_zero_get();
+			(void)madvise((void *)buf, invalid_size, MADV_NORMAL);
 
-		/* Invalid advice option, EINVAL */
-		(void)madvise((void *)buf, ctxt.madvise_bytes, stress_invalid_int());
+			/* Invalid sizes, EINVAL */
+			invalid_size = stress_invalid_size_t() & ~(page_size - 1);
+			(void)madvise((void *)buf, invalid_size, MADV_NORMAL);
 
+			/* Invalid sizes, ENOMEM */
+			invalid_size = stress_invalid_size_t() & ~(page_size - 1) & 0xffffffff;
+			(void)madvise((void *)buf, invalid_size, MADV_NORMAL);
+
+			/* Invalid advice option, EINVAL */
+			(void)madvise((void *)buf, ctxt.madvise_bytes, stress_invalid_int());
+		}
 #endif
 
 #if defined(MADV_FREE)
