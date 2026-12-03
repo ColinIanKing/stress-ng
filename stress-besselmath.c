@@ -595,7 +595,7 @@ static int stress_besselmath(stress_args_t *args)
 
 	(void)stress_setting_get("besselmath-method", &besselmath_method);
 
-	stress_zero_metrics(stress_besselmath_metrics, SIZEOF_ARRAY(stress_besselmath_methods));
+	stress_metrics_init(stress_besselmath_metrics, SIZEOF_ARRAY(stress_besselmath_methods));
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

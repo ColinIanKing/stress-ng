@@ -624,7 +624,7 @@ static int stress_clone(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(shared, sizeof(*shared), "clone-state");
-	stress_zero_metrics(&shared->metrics, 1);
+	stress_metrics_init(&shared->metrics, 1);
 	shared->metrics.lock = stress_lock_create("metrics");
 
 	flag_count = stress_flag_permutation((int)all_flags, &flag_perms);

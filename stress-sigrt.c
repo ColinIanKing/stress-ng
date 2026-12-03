@@ -72,7 +72,7 @@ static int stress_sigrt(stress_args_t *args)
 	}
 	stress_sync_init_pids(s_pids, MAX_RTSIGS);
 
-	stress_zero_metrics(stress_sigrt_metrics, MAX_RTSIGS);
+	stress_metrics_init(stress_sigrt_metrics, MAX_RTSIGS);
 	for (i = 0; i < MAX_RTSIGS; i++) {
 		if (stress_signal_handler(args->name, i + SIGRTMIN, stress_signal_ignore_handler, NULL) < 0) {
 			free(s_pids);

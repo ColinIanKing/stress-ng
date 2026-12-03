@@ -366,7 +366,7 @@ static int stress_trig(stress_args_t *args)
 
 	(void)stress_setting_get("trig-method", &trig_method);
 
-	stress_zero_metrics(stress_trig_metrics, SIZEOF_ARRAY(stress_trig_metrics));
+	stress_metrics_init(stress_trig_metrics, SIZEOF_ARRAY(stress_trig_metrics));
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

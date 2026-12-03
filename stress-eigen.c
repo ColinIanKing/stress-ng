@@ -123,7 +123,7 @@ static inline int stress_eigen_exercise(
 	register size_t j;
 	method_all_index = 1;
 
-	stress_zero_metrics(eigen_metrics, NUM_EIGEN_METHODS);
+	stress_metrics_init(eigen_metrics, NUM_EIGEN_METHODS);
 
 	current_method = eigen_methods[eigen_method].name;
 

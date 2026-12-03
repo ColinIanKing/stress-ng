@@ -689,7 +689,7 @@ static int stress_funcret(stress_args_t *args)
 
 	(void)stress_setting_get("funcret-method", &funcret_method);
 
-	stress_zero_metrics(stress_funcret_metrics, NUM_STRESS_FUNCRET_METHODS);
+	stress_metrics_init(stress_funcret_metrics, NUM_STRESS_FUNCRET_METHODS);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

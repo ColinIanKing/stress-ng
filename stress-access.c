@@ -338,7 +338,7 @@ static int stress_access(stress_args_t *args)
 		goto tidy;
 	}
 	stress_memory_anon_name_set(metrics, metrics_size, "metrics");
-	stress_zero_metrics(metrics, 2);
+	stress_metrics_init(metrics, 2);
 
 	stress_sync_start_init(&s_pids[0]);
 	stress_sync_start_init(&s_pids[1]);

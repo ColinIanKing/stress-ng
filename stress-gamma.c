@@ -230,7 +230,7 @@ static int stress_gamma(stress_args_t *args)
 
 	(void)stress_setting_get("gamma-method", &gamma_method);
 
-	stress_zero_metrics(stress_gamma_metrics, SIZEOF_ARRAY(stress_gamma_metrics));
+	stress_metrics_init(stress_gamma_metrics, SIZEOF_ARRAY(stress_gamma_metrics));
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

@@ -209,7 +209,7 @@ static int stress_unlink(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(metrics, metrics_sz, "metrics");
-	stress_zero_metrics(metrics, UNLINK_PROCS);
+	stress_metrics_init(metrics, UNLINK_PROCS);
 
 	stress_fs_temp_dir_args(args, pathname, sizeof(pathname));
 	ret = stress_fs_temp_dir_make_args(args);

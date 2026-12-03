@@ -525,7 +525,7 @@ static int stress_logmath(stress_args_t *args)
 
 	(void)stress_setting_get("logmath-method", &logmath_method);
 
-	stress_zero_metrics(stress_logmath_metrics, SIZEOF_ARRAY(stress_logmath_metrics));
+	stress_metrics_init(stress_logmath_metrics, SIZEOF_ARRAY(stress_logmath_metrics));
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

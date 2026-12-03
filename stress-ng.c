@@ -1564,10 +1564,10 @@ static void NORETURN stress_child_atexit(void)
 }
 
 /*
- *  stress_zero_metrics()
+ *  stress_metrics_init()
  *	initialize metrics array 0..n-1 items
  */
-void stress_zero_metrics(stress_metrics_t *metrics, const size_t n)
+void stress_metrics_init(stress_metrics_t *metrics, const size_t n)
 {
 	size_t i;
 

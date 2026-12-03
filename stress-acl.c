@@ -464,7 +464,7 @@ static int stress_acl(stress_args_t *args)
 	}
 	(void)close(fd);
 
-	stress_zero_metrics(metrics, SIZEOF_ARRAY(metrics));
+	stress_metrics_init(metrics, SIZEOF_ARRAY(metrics));
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

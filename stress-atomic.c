@@ -489,7 +489,7 @@ static int stress_atomic(stress_args_t *args)
 
 	for (i = 0; i < n_atomic_procs; i++) {
 		stress_sync_start_init(&atomic_info[i].s_pid);
-		stress_zero_metrics(atomic_info[i].metrics, STRESS_ATOMIC_MAX_FUNCS);
+		stress_metrics_init(atomic_info[i].metrics, STRESS_ATOMIC_MAX_FUNCS);
 	}
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);

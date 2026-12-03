@@ -212,8 +212,8 @@ static int stress_dekker(stress_args_t *args)
 	}
 
 	stress_memory_anon_name_set(dekker, sz, "dekker-mutex");
-	stress_zero_metrics(&dekker->p0, 1);
-	stress_zero_metrics(&dekker->p1, 1);
+	stress_metrics_init(&dekker->p0, 1);
+	stress_metrics_init(&dekker->p1, 1);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

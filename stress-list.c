@@ -533,7 +533,7 @@ static int stress_list(stress_args_t *args)
 	int ret;
 #endif
 
-	stress_zero_metrics(list_metrics, SIZEOF_ARRAY(list_metrics));
+	stress_metrics_init(list_metrics, SIZEOF_ARRAY(list_metrics));
 
 	(void)stress_setting_get("list-method", &list_method);
 	func = list_methods[list_method].func;

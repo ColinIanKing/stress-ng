@@ -1493,7 +1493,7 @@ static bool stress_af_alg_add_crypto(
 	if (!ci)
 		return false;
 	*ci = *info;
-	stress_zero_metrics(&ci->metrics, 1);
+	stress_metrics_init(&ci->metrics, 1);
 	ci->next = crypto_info_list;
 	crypto_info_list = ci;
 

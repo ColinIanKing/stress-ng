@@ -1223,7 +1223,7 @@ static int stress_bitops(stress_args_t *args)
 	int rc = EXIT_SUCCESS;
 	size_t i;
 
-	stress_zero_metrics(metrics, SIZEOF_ARRAY(metrics));
+	stress_metrics_init(metrics, SIZEOF_ARRAY(metrics));
 
 	(void)stress_setting_get("bitops-method", &bitops_method);
 

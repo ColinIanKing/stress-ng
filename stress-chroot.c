@@ -481,7 +481,7 @@ static int stress_chroot(stress_args_t *args)
 		return EXIT_FAILURE;
 	}
 	stress_memory_anon_name_set(data, sizeof(*data), "metrics");
-	stress_zero_metrics(&data->metrics, 1);
+	stress_metrics_init(&data->metrics, 1);
 	data->args = args;
 	data->rootpath_inode = stress_chroot_inode("/");
 	data->cwd_fd = -1;

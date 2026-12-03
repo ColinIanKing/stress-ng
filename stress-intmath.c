@@ -636,7 +636,7 @@ static int stress_intmath(stress_args_t *args)
 
 	(void)shim_memset(stress_intmath_initialized, 0, sizeof(stress_intmath_initialized));
 
-	stress_zero_metrics(stress_intmath_metrics, STRESS_INTMATH_MAX_METHODS);
+	stress_metrics_init(stress_intmath_metrics, STRESS_INTMATH_MAX_METHODS);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

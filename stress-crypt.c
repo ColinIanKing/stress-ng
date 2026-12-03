@@ -148,7 +148,7 @@ static int stress_crypt(stress_args_t *args)
 			args->name, stress_memory_free_get());
 		return EXIT_NO_RESOURCE;
 	}
-	stress_zero_metrics(crypt_metrics, SIZEOF_ARRAY(crypt_methods));
+	stress_metrics_init(crypt_metrics, SIZEOF_ARRAY(crypt_methods));
 #if defined(HAVE_CRYPT_R)
 	(void)shim_memset(&data, 0, sizeof(data));
 #endif

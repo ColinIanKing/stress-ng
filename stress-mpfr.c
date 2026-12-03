@@ -394,7 +394,7 @@ static int stress_mpfr(stress_args_t *args)
 	static stress_metrics_t metrics[SIZEOF_ARRAY(stress_mpfr_methods)];
 	int rc = EXIT_SUCCESS;
 
-	stress_zero_metrics(metrics, SIZEOF_ARRAY(metrics));
+	stress_metrics_init(metrics, SIZEOF_ARRAY(metrics));
 
 	if (!stress_setting_get("mpfr-precision", &mpfr_precision)) {
 		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)

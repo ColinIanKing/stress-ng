@@ -1101,7 +1101,7 @@ static int stress_cache(stress_args_t *args)
 		"shared cache writes per second",
 	};
 
-	stress_zero_metrics(metrics, SIZEOF_ARRAY(metrics));
+	stress_metrics_init(metrics, SIZEOF_ARRAY(metrics));
 
 	caught_signum = -1;
 	disabled_flags = 0;

@@ -629,7 +629,7 @@ static int stress_powmath(stress_args_t *args)
 
 	(void)stress_setting_get("powmath-method", &powmath_method);
 
-	stress_zero_metrics(stress_powmath_metrics, SIZEOF_ARRAY(stress_powmath_metrics));
+	stress_metrics_init(stress_powmath_metrics, SIZEOF_ARRAY(stress_powmath_metrics));
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

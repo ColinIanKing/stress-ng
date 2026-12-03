@@ -277,7 +277,7 @@ static int stress_forkheavy(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(metrics, sizeof(*metrics), "metrics");
-	stress_zero_metrics(metrics, 1);
+	stress_metrics_init(metrics, 1);
 	metrics->lock = stress_lock_create("metrics");
 
 	forkheavy_args.metrics = metrics;

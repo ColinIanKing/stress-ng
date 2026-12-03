@@ -128,7 +128,7 @@ static void stress_pci_info_get_by_name(stress_pci_info_t **pci_info_list, const
 			return;
 		}
 
-		stress_zero_metrics(pci_info->metrics, PCI_METRICS_MAX);
+		stress_metrics_init(pci_info->metrics, PCI_METRICS_MAX);
 		pci_info->ignore = false;
 		pci_info->next = *pci_info_list;
 		*pci_info_list = pci_info;

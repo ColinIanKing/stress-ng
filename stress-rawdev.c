@@ -393,7 +393,7 @@ static int stress_rawdev(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 
-	stress_zero_metrics(metrics, SIZEOF_ARRAY(rawdev_methods));
+	stress_metrics_init(metrics, SIZEOF_ARRAY(rawdev_methods));
 
 	if (!path) {
 		pr_inf("%s: cannot determine temporary path\n",

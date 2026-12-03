@@ -438,7 +438,7 @@ static int stress_expmath(stress_args_t *args)
 
 	(void)stress_setting_get("expmath-method", &expmath_method);
 
-	stress_zero_metrics(stress_expmath_metrics, NUM_EXPMATH_METHODS);
+	stress_metrics_init(stress_expmath_metrics, NUM_EXPMATH_METHODS);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

@@ -318,7 +318,7 @@ static int stress_rotate(stress_args_t *args)
 	bool rotate_random = false;
 	const bool verify = !!(g_opt_flags & OPT_FLAGS_VERIFY);
 
-	stress_zero_metrics(stress_rotate_metrics, SIZEOF_ARRAY(stress_rotate_metrics));
+	stress_metrics_init(stress_rotate_metrics, SIZEOF_ARRAY(stress_rotate_metrics));
 
 	(void)stress_setting_get("rotate-method", &rotate_method);
 	(void)stress_setting_get("rotate-random", &rotate_random);

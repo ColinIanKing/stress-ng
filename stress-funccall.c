@@ -1246,7 +1246,7 @@ static int stress_funccall(stress_args_t *args)
 	size_t i;
 	bool success;
 
-	stress_zero_metrics(stress_funccall_metrics, NUM_STRESS_FUNCCALL_METHODS);
+	stress_metrics_init(stress_funccall_metrics, NUM_STRESS_FUNCCALL_METHODS);
 
 	(void)stress_setting_get("funccall-method", &funccall_method);
 

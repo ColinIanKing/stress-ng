@@ -201,8 +201,8 @@ static int stress_peterson(stress_args_t *args)
 	}
 	stress_memory_anon_name_set(peterson, sz, "peterson-lock");
 
-	stress_zero_metrics(&peterson->p0, 1);
-	stress_zero_metrics(&peterson->p1, 1);
+	stress_metrics_init(&peterson->p0, 1);
+	stress_metrics_init(&peterson->p1, 1);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

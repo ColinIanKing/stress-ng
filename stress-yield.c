@@ -287,7 +287,7 @@ static int stress_yield(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(metrics, metrics_size, "metrics");
-	stress_zero_metrics(metrics, yielders);
+	stress_metrics_init(metrics, yielders);
 	stress_sync_init_pids(s_pids, yielders);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
