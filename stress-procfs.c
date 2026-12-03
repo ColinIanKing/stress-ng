@@ -900,7 +900,7 @@ static int stress_procfs(stress_args_t *args)
 	struct dirent **dlist = NULL;
 	int i;
 	int n;
-	int rc;
+	int rc = EXIT_SUCCESS;
 	int ret[MAX_PROCFS_THREADS];
 
 	n = stress_proc_scandir("/proc", &dlist, NULL, mixup_sort);
@@ -918,7 +918,8 @@ static int stress_procfs(stress_args_t *args)
 	if (rc) {
 		pr_err("%s: pthread_spin_init failed, errno=%d (%s)\n",
 			args->name, rc, strerror(rc));
-		return EXIT_NO_RESOURCE;
+		rc = EXIT_NO_RESOURCE;
+		goto err_dlist_free;
 	}
 
 	(void)shim_memset(ret, 0, sizeof(ret));
@@ -987,9 +988,10 @@ static int stress_procfs(stress_args_t *args)
 	}
 	(void)shim_pthread_spin_destroy(&proc_path_lock);
 
+err_dlist_free:
 	stress_fs_dirent_list_free(dlist, n);
 
-	return EXIT_SUCCESS;
+	return rc;
 }
 
 static const stress_exercises_t exercises[] = {
