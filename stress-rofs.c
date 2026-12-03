@@ -165,30 +165,23 @@ static int stress_rofs_file_statx(
 #endif
 
 /*
- *  stress_rofs_file_access()
- *	exercise access() on a file
+ *  stress_rofs_file_write_access()
+ *	exercise write access on a file
  */
-static int stress_rofs_file_access(
+static int stress_rofs_file_write_access(
 	stress_args_t *args,
 	const char *path,
 	double *count,
 	stress_rofs_info_t *info)
 {
-	if ((access(path, W_OK) == 0) &&
-	    ((info->statbuf.st_mode & S_IFMT) != S_IFLNK)) {
+	if ((info->statbuf.st_mode & S_IFMT) != S_IFLNK) {
 		int fd;
 
-		/*
-		 *  Potential Time of check time of use
-		 *  issue here, but we're now trying to
-		 *  try and write-only open a read-only
-		 *  file, so lets let that slide
-		 */
 		fd = open(path, O_WRONLY | O_APPEND);
 		if (fd != -1) {
 			(void)close(fd);
 			info->writable = true;
-			pr_fail("%s: access W_OK on '%s' unexpectedly succeeded\n",
+			pr_fail("%s: write open on '%s' expectedly succeeded\n",
 				args->name, path);
 			return -1;
 		}
@@ -749,7 +742,7 @@ static const stress_rofs_method_t  stress_rofs_methods[] = {
 	{ "mmap read", 	 	stress_rofs_file_mmap },
 	{ "512-byte read", 	stress_rofs_file_read },
 	{ "lseek",      	stress_rofs_file_lseek },
-	{ "access",		stress_rofs_file_access },
+	{ "access",		stress_rofs_file_write_access },
 #if (defined(HAVE_SYS_XATTR_H) ||	\
      defined(HAVE_ATTR_XATTR_H)) &&	\
     defined(HAVE_GETXATTR)
