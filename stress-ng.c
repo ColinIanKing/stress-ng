@@ -1564,6 +1564,22 @@ static void NORETURN stress_child_atexit(void)
 }
 
 /*
+ *  stress_zero_metrics()
+ *	initialize metrics array 0..n-1 items
+ */
+void stress_zero_metrics(stress_metrics_t *metrics, const size_t n)
+{
+	size_t i;
+
+	for (i = 0; i < n; i++) {
+		metrics[i].lock = NULL;
+		metrics[i].duration = 0.0;
+		metrics[i].count = 0.0;
+		metrics[i].t_start = 0.0;
+	}
+}
+
+/*
  *  stress_metrics_find()
  *	search for metrics name description of type mean_type, if it
  *	matches return the index into the metrics_desc array, otherwise

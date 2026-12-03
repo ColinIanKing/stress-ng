@@ -2019,22 +2019,6 @@ uint64_t stress_machine_id_get(void)
 }
 
 /*
- *  stress_zero_metrics()
- *	initialize metrics array 0..n-1 items
- */
-void stress_zero_metrics(stress_metrics_t *metrics, const size_t n)
-{
-	size_t i;
-
-	for (i = 0; i < n; i++) {
-		metrics[i].lock = NULL;
-		metrics[i].duration = 0.0;
-		metrics[i].count = 0.0;
-		metrics[i].t_start = 0.0;
-	}
-}
-
-/*
  *  stress_data_is_not_zero()
  *	checks if buffer is zero, buffer must be 128 bit aligned
  */

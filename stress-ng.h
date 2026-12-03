@@ -279,6 +279,7 @@ typedef struct stress_list_item {
 #include "core-version.h"
 #include "core-attribute.h"
 #include "core-asm-generic.h"
+#include "core-helper.h"
 #include "core-opts.h"
 #include "core-parse-opts.h"
 #include "core-perf.h"
@@ -296,7 +297,6 @@ typedef struct stress_list_item {
 #include "core-shim.h"
 #include "core-time.h"
 #include "core-thermal-zone.h"
-
 #include "core-filesystem.h"
 
 /* Per stressor information */
@@ -964,8 +964,6 @@ static inline bool ALWAYS_INLINE stress_instance_zero(stress_args_t *args)
 	return args->instance == 0;
 }
 
-#include "core-helper.h"
-
 #define STRESS_METRIC_GEOMETRIC_MEAN	(0x1)
 #define STRESS_METRIC_HARMONIC_MEAN	(0x2)
 #define STRESS_METRIC_TOTAL		(0x3)
@@ -977,6 +975,7 @@ extern void stress_shared_unmap(void);
 extern void stress_system_memory_info_log(void);
 extern void stress_metrics_set(stress_args_t *args, const char *description,
 	const double value, const int mean_type);
+extern void stress_zero_metrics(stress_metrics_t *metrics, const size_t n);
 extern WARN_UNUSED ssize_t stress_stressor_find(const char *name);
 
 #if !defined(STRESS_CORE_SHIM) &&	\
