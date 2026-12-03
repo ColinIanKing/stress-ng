@@ -1420,7 +1420,7 @@ static void stress_filerace_child(
 			(void)shim_unlink(filename);
 			(void)shim_rmdir(filename);
 			fds[fd_idx] = creat(filename, S_IRUSR | S_IWUSR);
-			if (fds[fd_idx] != -1) {
+			if (fds[fd_idx] >= 0) {
 				if (stress_continue(args))
 					stress_filerace_file(fds[fd_idx], filename);
 				fd_idx++;
@@ -1435,7 +1435,7 @@ static void stress_filerace_child(
 			stress_filerace_filename(pathname, filename, sizeof(filename), filerace_files);
 			flag = open_wr_flags[stress_mwc8modn((uint8_t)SIZEOF_ARRAY(open_wr_flags))];
 			fds[fd_idx] = open(filename, O_CREAT | O_RDWR | O_APPEND | flag, S_IRUSR | S_IWUSR);
-			if (fds[fd_idx] != -1) {
+			if (fds[fd_idx] >= 0) {
 				if (stress_continue(args))
 					stress_filerace_file(fds[fd_idx], filename);
 				fd_idx++;
@@ -1445,7 +1445,7 @@ static void stress_filerace_child(
 			stress_filerace_filename(pathname, filename, sizeof(filename), filerace_files);
 			flag = open_wr_flags[stress_mwc8modn((uint8_t)SIZEOF_ARRAY(open_wr_flags))];
 			fds[fd_idx] = open(filename, O_CREAT | O_RDWR | flag, S_IRUSR | S_IWUSR);
-			if (fds[fd_idx] != -1) {
+			if (fds[fd_idx] >= 0) {
 				if (stress_continue(args))
 					stress_filerace_file(fds[fd_idx], filename);
 				fd_idx++;
@@ -1474,7 +1474,7 @@ static void stress_filerace_child(
 			} else {
 #if defined(O_DIRECTORY)
 				fd = open(pathname, O_DIRECTORY);
-				if (fd != -1)
+				if (fd >= 0)
 					(void)close(fd);
 #endif
 				VOID_RET(int, stat(pathname, &buf));
@@ -1520,7 +1520,7 @@ static void stress_filerace_child(
 
 				(void)snprintf(filename, sizeof(filename), "%s/%2.2" PRIx8, pathname, n);
 				tmp_fd = open(filename, O_CREAT | O_RDWR | O_APPEND, S_IRUSR | S_IWUSR);
-				if (tmp_fd != -1)
+				if (tmp_fd >= 0)
 					(void)close(tmp_fd);
 			}
 			break;
@@ -1532,7 +1532,7 @@ static void stress_filerace_child(
 
 				flag = open_wr_flags[stress_mwc8modn((uint8_t)SIZEOF_ARRAY(open_wr_flags))];
 				tmp_fd = open(filename, O_CREAT | O_RDWR | flag, S_IRUSR | S_IWUSR);
-				if (tmp_fd != 1)
+				if (tmp_fd >= 0)
 					(void)close(tmp_fd);
 				(void)unlink(filename);
 				(void)rmdir(filename);
@@ -1547,7 +1547,7 @@ static void stress_filerace_child(
 			int tmp_fd;
 
 			tmp_fd = open(pathname, O_RDONLY | O_DIRECTORY);
-			if (tmp_fd != -1) {
+			if (tmp_fd >= 0) {
 				size_t j;
 				char dirbuf[1024];
 
@@ -1576,7 +1576,7 @@ static void stress_filerace_child(
 			stress_proc_state_set(args->name, STRESS_STATE_RUN);
 
 			for (i = 0; i < SIZEOF_ARRAY(fds); i++) {
-				if (fds[i] != -1) {
+				if (fds[i] >= 0) {
 					if (stress_continue(args))
 						stress_filerace_file(fds[i], filename);
 					(void)close(fds[i]);
@@ -1599,7 +1599,7 @@ static void stress_filerace_child(
 	} while (stress_continue(args));
 
 	for (i = 0; i < SIZEOF_ARRAY(fds); i++) {
-		if (fds[i] != -1)
+		if (fds[i] >= 0)
 			(void)close(fds[i]);
 	}
 }
