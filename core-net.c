@@ -499,7 +499,7 @@ uint16_t CONST OPTIMIZE3 stress_net_ipv4_checksum(uint16_t *ptr, const size_t sz
 	sum = (sum >> 16) + (sum & 0xffff);
 	sum += (sum >> 16);
 
-	return (uint16_t)~sum;
+	return (uint16_t)((~sum) & 0xffff);
 }
 
 /*
