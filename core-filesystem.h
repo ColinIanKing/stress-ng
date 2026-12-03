@@ -21,11 +21,16 @@
 
 #include "stress-ng.h"
 
+/* Per stressor instance I/O read/write stats */
+typedef struct {
+	uint64_t read_bytes;		/* bytes read */
+	uint64_t write_bytes;		/* bytes written */
+} stress_io_stats_t;
+
 #define STRESS_DROP_CACHE_PAGE_CACHE	(0x01)
 #define STRESS_DROP_CACHE_SLAB_OBJECTS	(0x02)
 #define STRESS_DROP_CACHE_ALL		(STRESS_DROP_CACHE_PAGE_CACHE | \
 					 STRESS_DROP_CACHE_SLAB_OBJECTS)
-
 /*
  *  https://www.kernel.org/doc/html/v6.6/admin-guide/sysctl/fs.html
  */

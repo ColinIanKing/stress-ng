@@ -297,6 +297,8 @@ typedef struct stress_list_item {
 #include "core-time.h"
 #include "core-thermal-zone.h"
 
+#include "core-filesystem.h"
+
 /* Per stressor information */
 
 #if defined(CHECK_UNEXPECTED) && 	\
@@ -616,12 +618,6 @@ typedef struct {
 	double time[STRESS_CSTATES_MAX];
 	double residency[STRESS_CSTATES_MAX];
 } stress_cstate_stats_t;
-
-/* Per stressor instance I/O read/write stats */
-typedef struct {
-	uint64_t read_bytes;		/* bytes read */
-	uint64_t write_bytes;		/* bytes written */
-} stress_io_stats_t;
 
 /* Per stressor statistics and accounting info */
 typedef struct stress_stats {
@@ -969,7 +965,6 @@ static inline bool ALWAYS_INLINE stress_instance_zero(stress_args_t *args)
 }
 
 #include "core-helper.h"
-#include "core-filesystem.h"
 
 #define STRESS_METRIC_GEOMETRIC_MEAN	(0x1)
 #define STRESS_METRIC_HARMONIC_MEAN	(0x2)
