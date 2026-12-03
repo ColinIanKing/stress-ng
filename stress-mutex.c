@@ -169,6 +169,7 @@ static int stress_mutex(stress_args_t *args)
 	bool created = false;
 	int prio_min;
 	int prio_max;
+	int rc = EXIT_SUCCESS;
 	pthread_info_t pthread_info[MAX_MUTEX_PROCS];
 	uint64_t mutex_procs = DEFAULT_MUTEX_PROCS;
 	bool mutex_affinity = false;
@@ -210,9 +211,8 @@ static int stress_mutex(stress_args_t *args)
 			"(%s)\n", errno, strerror(errno));
 		return EXIT_FAILURE;
 	}
-	if (mutexattr_ret == 0) {
+	if (mutexattr_ret == 0)
 		(void)pthread_mutexattr_destroy(&mutexattr);
-	}
 #else
 	if (pthread_mutex_init(&mutex, NULL) != 0) {
 		pr_fail("pthread_mutex_init failed, errno=%d: "
@@ -225,20 +225,21 @@ static int stress_mutex(stress_args_t *args)
 	n_cpus = stress_affinity_cpus_get(&cpus, true);
 #endif
 
+	for (i = 0; i < mutex_procs; i++) {
+		pthread_info[i].ret = -1;
+		pthread_info[i].lock_duration = 0.0;
+		pthread_info[i].lock_count = 0.0;
+		pthread_info[i].args = args;
+		pthread_info[i].prio_min = prio_min;
+		pthread_info[i].prio_max = prio_max;
+		pthread_info[i].mutex_affinity = mutex_affinity;
+	}
+
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);
 	stress_proc_state_set(args->name, STRESS_STATE_RUN);
 
-	for (i = 0; i < mutex_procs; i++)
-		pthread_info[i].ret = -1;
-
 	for (n = 0; n < mutex_procs; n++) {
-		pthread_info[n].args = args;
-		pthread_info[n].prio_min = prio_min;
-		pthread_info[n].prio_max = prio_max;
-		pthread_info[n].mutex_affinity = mutex_affinity;
-		pthread_info[n].lock_duration = 0.0;
-		pthread_info[n].lock_count = 0.0;
 		pthread_info[n].ret = pthread_create(&pthread_info[n].pthread, NULL,
                                 stress_mutex_exercise, (void *)&pthread_info[n]);
 		if ((pthread_info[n].ret) && (pthread_info[n].ret != EAGAIN)) {
@@ -253,11 +254,9 @@ static int stress_mutex(stress_args_t *args)
 	}
 
 	if (!created) {
-		pr_inf("%s: could not create any pthreads\n", args->name);
-#if defined(HAVE_PTHREAD_SETAFFINITY_NP)
-		stress_affinity_cpus_free(&cpus);
-#endif
-		return EXIT_NO_RESOURCE;
+		pr_inf_skip("%s: could not create any pthreads, skipping stressor\n", args->name);
+		rc = EXIT_NO_RESOURCE;
+		goto err_cleanup;
 	}
 
 	/* Wait for termination */
@@ -268,22 +267,27 @@ static int stress_mutex(stress_args_t *args)
 
 	for (i = 0; i < n; i++) {
 		if (pthread_info[i].ret == 0) {
+			VOID_RET(int, pthread_cancel(pthread_info[i].pthread));
 			VOID_RET(int, pthread_join(pthread_info[i].pthread, NULL));
-
-			duration += pthread_info[i].lock_duration;
-			count += pthread_info[i].lock_count;
 		}
 	}
-	(void)pthread_mutex_destroy(&mutex);
+
+
+	for (i = 0; i < n; i++) {
+		duration += pthread_info[i].lock_duration;
+		count += pthread_info[i].lock_count;
+	}
 
 	rate = (count > 0.0) ? (duration / count) : 0.0;
 	stress_metrics_set(args, "nanosecs per mutex",
 		rate * STRESS_DBL_NANOSECOND, STRESS_METRIC_HARMONIC_MEAN);
 
+err_cleanup:
 #if defined(HAVE_PTHREAD_SETAFFINITY_NP)
 	stress_affinity_cpus_free(&cpus);
 #endif
-	return EXIT_SUCCESS;
+	(void)pthread_mutex_destroy(&mutex);
+	return rc;
 }
 
 static const stress_exercises_t exercises[] = {
