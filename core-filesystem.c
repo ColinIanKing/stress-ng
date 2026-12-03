@@ -1427,7 +1427,7 @@ ssize_t stress_fs_read(
 {
 	ssize_t todo = size;
 	ssize_t ret;
-	const char *ptr = (const char *)buffer;
+	char *ptr = (char *)buffer;
 
 	if (UNLIKELY(!buffer || (size < 1)))
 		return -1;
