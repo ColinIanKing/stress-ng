@@ -69,8 +69,6 @@ static int stress_env_child(stress_args_t *args, void *context)
 #endif
 	if (arg_max > arg_huge)	/* cppcheck-suppress knownConditionTrueFalse */
 		arg_max = arg_huge;
-	if (arg_max < 1)	/* cppcheck-suppress knownConditionTrueFalse */
-		arg_max = 1;
 
 	/*
 	 *  Try and allocate a large enough buffer
