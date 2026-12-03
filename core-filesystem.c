@@ -1425,22 +1425,25 @@ ssize_t stress_fs_read(
 	const ssize_t size,
 	const bool ignore_sig_eintr)
 {
-	ssize_t rbytes = 0;
+	ssize_t todo = size;
 	ssize_t ret;
+	const char *ptr = (const char *)buffer;
 
 	if (UNLIKELY(!buffer || (size < 1)))
 		return -1;
 	do {
-		char *ptr = ((char *)buffer) + rbytes;
-
 		do {
-			ret = read(fd, (void *)ptr, (size_t)(size - rbytes));
+			ret = read(fd, (void *)ptr, todo);
 		} while (ignore_sig_eintr && (ret < 0) && (errno == EINTR));
-		if (ret > 0)
-			rbytes += ret;
-	} while ((ret > 0) && (rbytes < size));
+		if (ret > 0) {
+			ptr += ret;
+			todo -= ret;
+		} else {
+			return (ret < 0) ? -1 : 0;
+		}
+	} while (todo > 0);
 
-	return (ret <= 0) ? ret : rbytes;
+	return size - todo;
 }
 
 /*
@@ -1455,27 +1458,29 @@ ssize_t stress_fs_write(
 	const ssize_t size,
 	const bool ignore_sig_eintr)
 {
-	ssize_t wbytes = 0;
+	ssize_t todo = size;
 	ssize_t ret;
-	ssize_t max_sz = STRESS_MB;
+	ssize_t max_size = STRESS_MB;
+	const char *ptr = (const char *)buffer;
 
 	if (UNLIKELY(!buffer || (size < 1)))
 		return -1;
 
 	do {
-		const char *ptr = ((const char *)buffer) + wbytes;
-
 		do {
-			ssize_t sz = size - wbytes;
+			const size_t sz = (todo > max_size) ? max_size : todo;
 
-			sz = (sz > max_sz) ? max_sz : sz;
 			ret = write(fd, (const void *)ptr, (size_t)sz);
 		} while (ignore_sig_eintr && (ret < 0) && (errno == EINTR));
-		if (ret > 0)
-			wbytes += ret;
-	} while ((ret > 0) && (wbytes < size));
+		if (ret > 0) {
+			ptr += ret;
+			todo -= ret;
+		} else {
+			return (ret < 0) ? -1 : 0;
+		}
+	} while (todo > 0);
 
-	return (ret <= 0) ? ret : wbytes;
+	return size - todo;
 }
 
 /*
