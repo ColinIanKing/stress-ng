@@ -444,10 +444,10 @@ static int OPTIMIZE3 stress_cpu_rand48(const char *name)
 
 	(void)name;
 
-	srand48(0x0defaced);
+	shim_srand48(0x0defaced);
 	for (i = 0; LIKELY(i < 16384); i++) {
-		d += drand48();
-		l += lrand48();
+		d += shim_drand48();
+		l += shim_lrand48();
 	}
 
 #if defined(STRESS_CPU_RAND48_VERIFY)

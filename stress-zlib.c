@@ -1120,10 +1120,10 @@ static void stress_rand_data_lrand48(
 	(void)args;
 
 	while (ptr < end) {
-		*(ptr++) = (uint32_t)lrand48();
-		*(ptr++) = (uint32_t)lrand48();
-		*(ptr++) = (uint32_t)lrand48();
-		*(ptr++) = (uint32_t)lrand48();
+		*(ptr++) = (uint32_t)shim_lrand48();
+		*(ptr++) = (uint32_t)shim_lrand48();
+		*(ptr++) = (uint32_t)shim_lrand48();
+		*(ptr++) = (uint32_t)shim_lrand48();
 	}
 }
 #endif

@@ -832,5 +832,8 @@ extern int shim_getpwuid_r(uid_t uid, struct passwd *pwd, char *buf,
         size_t size, struct passwd **result);
 extern int shim_chroot(const char *path);
 extern int shim_fchroot(int fd, unsigned int flags);
+extern void shim_srand48(long seedval);
+extern long int shim_lrand48(void);
+extern double shim_drand48(void);
 
 #endif

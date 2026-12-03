@@ -3381,3 +3381,51 @@ int shim_fchroot(int fd, unsigned int flags)
 	return (int)shim_enosys(0, fd, flags);
 #endif
 }
+
+/*
+ *  shim_srand48()
+ *	shim wrapper for srand48()
+ */
+void shim_srand48(long seedval)
+{
+#if defined(HAVE_SRAND48)
+	srand48(seedval);
+#else
+	const uint32_t w = (uint32_t)seedval & 0xffffffff;
+	const uint32_t z = (uint32_t)(((uint64_t)seedval) >> 32);
+
+	stress_mwc_seed_set(w, z);
+#endif
+}
+
+/*
+ *  shim_lrand48()
+ *	shim wrapper for lrand48()
+ */
+long int shim_lrand48(void)
+{
+#if defined(HAVE_LRAND48) &&	\
+    defined(HAVE_SRAND48)
+	return lrand48();
+#else
+	/* Dirty hack */
+	return (long int)(stress_mwc32() & 0x7ffffffff);
+#endif
+}
+
+/*
+ *  shim_drand48()
+ *	shim wrapper for drand48()
+ */
+double shim_drand48(void)
+{
+#if defined(HAVE_DRAND48) &&	\
+    defined(HAVE_SRAND48)
+	return drand48();
+#else
+	/* Dirty hack */
+	const uint64_t u64max = ~(uint64_t)0;
+
+	return (double)stress_mwc64() / (double)u64max;
+#endif
+}
