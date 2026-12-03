@@ -492,6 +492,7 @@ static void stress_fanotify_read_events(
 #endif
 			stress_bogo_inc(args);
 			(void)close(metadata->fd);
+			metadata->fd = -1;
 		}
 		metadata = FAN_EVENT_NEXT(metadata, len);
 	}
