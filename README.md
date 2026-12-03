@@ -72,6 +72,14 @@ sudo apt update
 sudo apt install stress-ng
 ```
 
+## RHEL packages
+
+stress-ing is available in RHEL:
+
+```
+sudo dnf install stress-ng
+```
+
 ## openSUSE packages
 
 stress-ng is available in the openSUSE repositories:
