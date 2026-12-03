@@ -95,7 +95,7 @@ static inline void OPTIMIZE3 stress_brk_page_resident(
 
 	(void)brk_touch;
 
-	if (UNLIKELY(new_addr == 0))
+	if (UNLIKELY(new_addr == NULL))
 		return;
 
 #if !defined(__APPLE__)
