@@ -1534,6 +1534,13 @@ static int stress_zlib_inflate(
 				}
 			}
 
+			if (UNLIKELY(sz > (ssize_t)sizeof(in))) {
+				pr_fail("%s: zlib input chunk size %zd larger than input buffer size %zu\n",
+					args->name, sz, sizeof(in));
+				(void)inflateEnd(&stream_inf);
+				goto finish;
+			}
+
 			stream_inf.avail_in = (unsigned int)sz;
 			stream_inf.next_in = in;
 			do {
