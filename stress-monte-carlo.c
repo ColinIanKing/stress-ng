@@ -162,19 +162,14 @@ static void stress_mc_random_seed(void)
     defined(HAVE_SEED48)
 static double stress_mc_drand48_rand(void)
 {
-	return drand48();
+	return shim_drand48();
 }
 
 static void OPTIMIZE3 stress_mc_drand48_seed(void)
 {
-	register const uint64_t seed64 = (shim_time(NULL) + 1) * getpid();
-	unsigned short int seed[3];
+	const unsigned int seed = (shim_time(NULL) + 1) + getpid();
 
-	seed[0] = seed64 & 0xffff;
-	seed[1] = (seed64 >> 16) & 0xffff;
-	seed[2] = (seed64 >> 32) & 0xffff;
-
-	seed48(seed);
+	shim_srand48(seed);
 }
 #endif
 
