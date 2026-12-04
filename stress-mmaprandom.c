@@ -672,11 +672,11 @@ static void OPTIMIZE3 stress_mmaprandom_mmap_invalid(mr_ctxt_t *ctxt, const int 
 	int mask;
 
 	hint = (state &  0x0001) ? MAP_FAILED : NULL;
-	len = (state & 0x0002) ? 0 : ~(size_t)0;
+	len = (state & 0x0002) ? 0 : SIZE_MAX;
 	prot = (state & 0x0004) ? 0 : PROT_READ;
 	prot |= (state & 0x0008) ? 0 : PROT_WRITE;
 	prot |= (state & 0x0010) ? 0 : PROT_EXEC;
-	offset = (state & 0x0020) ? 0 : ~(size_t)0;
+	offset = (state & 0x0020) ? 0 : SIZE_MAX;
 	flags = (state & 0x0040) ? MAP_SHARED : MAP_PRIVATE;
 	flags |= (state & 0x0080) ? MAP_ANONYMOUS : 0;
 	mask = 0x100;
