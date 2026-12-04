@@ -124,6 +124,8 @@ static int stress_mmapfork(stress_args_t *args)
 #if defined(MADV_WIPEONFORK)
 	uint8_t *wipe_ptr;
 	const size_t wipe_size = args->page_size;
+	const size_t max_size = SIZE_MAX - (args->page_size - 1);
+
 	bool wipe_ok = false;
 #endif
 	bool report_size = (stress_instance_zero(args));
@@ -208,11 +210,13 @@ static int stress_mmapfork(stress_args_t *args)
 					len_total = args->page_size;
 
 				len = len_total / (args->instances * mmapfork_procs);
-				if (len < args->page_size)
+				if (UNLIKELY(len < args->page_size))
 					len = args->page_size;
-				if ((i == 0) && report_size) {
+				if (UNLIKELY(len > max_size))
+					len = max_size;
+
+				if ((i == 0) && report_size)
 					stress_memory_usage_get(args, len, len_total);
-				}
 
 				segv_ret = MMAPFORK_SEGV_MMAP;
 				ptr = stress_mmap_populate(NULL, len, PROT_READ | PROT_WRITE,
