@@ -1435,7 +1435,9 @@ ssize_t stress_fs_read(
 		do {
 			ret = read(fd, (void *)ptr, todo);
 		} while (ignore_sig_eintr && (ret < 0) && (errno == EINTR));
-		if (ret > 0) {
+		if (UNLIKELY(ret > todo)) {
+			return size;
+		} else if (UNLIKELY(ret > 0)) {
 			ptr += ret;
 			todo -= ret;
 		} else {
@@ -1472,7 +1474,10 @@ ssize_t stress_fs_write(
 
 			ret = write(fd, (const void *)ptr, (size_t)sz);
 		} while (ignore_sig_eintr && (ret < 0) && (errno == EINTR));
-		if (ret > 0) {
+		if (UNLIKELY(ret > todo)) {
+			return size;
+		}
+		else if (LIKELY(ret > 0)) {
 			ptr += ret;
 			todo -= ret;
 		} else {
