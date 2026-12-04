@@ -1658,11 +1658,15 @@ static int stress_zlib_deflate(
 			uint64_t ALIGN64 in[DATA_SIZE / sizeof(uint64_t)];
 			uint64_t *in_end = (uint64_t *)((uintptr_t)&in + sizeof(in));
 			const unsigned char *zlib_checksum_in = (unsigned char *)in;
-			const uint64_t diff = zlib_args.stream_bytes - stream_bytes_out;
+			const int64_t diff = (int64_t)zlib_args.stream_bytes - (int64_t)stream_bytes_out;
+			int gen_sz;
 
-			int gen_sz = (int)((diff >= DATA_SIZE)
-					|| (diff == 0) /* cppcheck-suppress knownConditionTrueFalse */
-					|| (zlib_args.stream_bytes == 0)) ? (int)DATA_SIZE : (int)diff;
+			if (LIKELY(((diff == 0) || (diff > (int64_t)DATA_SIZE) || (zlib_args.stream_bytes == 0))))
+				gen_sz = DATA_SIZE;
+			else if (UNLIKELY(diff < 0))
+				gen_sz = 0;
+			else
+				gen_sz = (int)diff;
 
 			if (zlib_args.stream_bytes > 0) {
 				flush = (stream_bytes_out + (uint64_t)gen_sz < zlib_args.stream_bytes)
