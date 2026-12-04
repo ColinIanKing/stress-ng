@@ -2331,6 +2331,11 @@ int shim_clock_settime(clockid_t clk_id, struct timespec *tp)
 #endif
 }
 
+/*
+ *  shim_nice_autogroup()
+ *	set Linux autogroup niceness setting for
+ *	the current PID
+ */
 static int shim_nice_autogroup(int niceness)
 {
 #if defined(__linux__)
