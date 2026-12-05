@@ -1514,6 +1514,16 @@ static int stress_zlib_inflate(
 					goto finish;
 				}
 			}
+
+			if (UNLIKELY((def_size < 0) || (def_size > (int)sizeof(in)))) {
+				pr_fail("%s: zlib pipe read size error, def_size=%d (out of range)\n",
+					args->name, def_size);
+				(void)inflateEnd(&stream_inf);
+				zlib_checksum->error = true;
+				goto zlib_checksum_error;
+			}
+
+
 			/* read deflated buffer */
 			sz = stress_fs_read(fd, in, def_size, false);
 			if (sz == 0) {
