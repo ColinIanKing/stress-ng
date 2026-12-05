@@ -332,6 +332,7 @@ static const stress_exercises_t exercises[] = {
 	STRESS_EX_FEATURE("atomic"),
 	STRESS_EX_FEATURE("d-cache"),
 	STRESS_EX_FEATURE("d-cache-read-miss"),
+	STRESS_EX_FEATURE("memory-bound"),
 
 #if defined(__linux__)
 	STRESS_EX_SYSCALL("clone"),
