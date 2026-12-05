@@ -390,7 +390,7 @@ static void OPTIMIZE3 stress_ftrace_child(FILE *fp)
 			new_node->time_enter = time_stamp;
 			new_node->time_total = 0.0;
 			if (RB_INSERT(rb_tree, &rb_root, new_node) != NULL) {
-				free(tn);
+				free(new_node);
 				continue;
 			}
 		}
