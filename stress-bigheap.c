@@ -239,6 +239,8 @@ static int stress_bigheap_child(stress_args_t *args, void *context)
 		size += (size_t)bigheap_growth;
 		if (size > max_size)
 			max_size = size;
+		if (size < (size_t)MIN_BIGHEAP_BYTES)
+			size = MIN_BIGHEAP_BYTES;
 
 		t = stress_time_now();
 		if (old_ptr) {
