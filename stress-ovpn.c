@@ -1540,7 +1540,9 @@ static void ovpn_rand_addr_port(
 	const size_t plen)
 {
 	(void)snprintf(addr, alen, "10.%u.%u.%u",
-		stress_mwc8() + 1, stress_mwc8(), stress_mwc8() + 1);
+		(uint8_t)(stress_mwc8() + 1),
+		stress_mwc8(),
+		(uint8_t)stress_mwc8() + 1);
 	(void)snprintf(port, plen, "%u",
 		(stress_mwc16() % 64511) + 1024);
 }
