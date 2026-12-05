@@ -520,10 +520,12 @@ void OPTIMIZE3 HOT stress_uint8rnd4(uint8_t *data, const size_t len)
 	register uint32_t *ptr32;
 	register const uint32_t *ptr32end;
 	register uint8_t *ptr8 = data;
-	register const uint8_t *ptr8end = data + len;
+	register const uint8_t *ptr8end;
 
 	if (UNLIKELY(!data))
 		return;
+
+	ptr8end = data + len;
 
 	/* fill unaligned bytes to 32 bit boundary */
 	while (((uintptr_t)ptr8 & 3) && (ptr8 < ptr8end))
