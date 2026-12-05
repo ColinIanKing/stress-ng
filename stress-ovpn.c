@@ -1350,7 +1350,6 @@ static int ovpn_get_peer(ovpn_ctx_t *ovpn)
 {
 	int flags = 0;
 	int ret = -1;
-	struct nlattr *attr;
 	nl_ctx_t *ctx;
 
 	if (ovpn->peer_id == PEER_ID_UNDEF)
@@ -1361,6 +1360,8 @@ static int ovpn_get_peer(ovpn_ctx_t *ovpn)
 		return -ENOMEM;
 
 	if (ovpn->peer_id != PEER_ID_UNDEF) {
+		struct nlattr *attr;
+
 		attr = nla_nest_start(ctx->nl_msg, OVPN_A_PEER);
 		NLA_PUT_U32(ctx->nl_msg, OVPN_A_PEER_ID, ovpn->peer_id);
 		nla_nest_end(ctx->nl_msg, attr);
