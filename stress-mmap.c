@@ -460,6 +460,9 @@ static int stress_mmap_child(stress_args_t *args, void *ctxt)
 	const size_t page_size = args->page_size;
 	const size_t sz = context->sz;
 	const size_t pages = sz / page_size;
+	const size_t invalid_size_zero = (size_t)stress_uint64_zero_get();
+	const size_t invalid_size_t = stress_invalid_size_t();
+	void * const invalid_ptr = stress_invalid_ptr();
 	const bool mmap_file = context->mmap_file;
 	const int fd = context->fd;
 	CLOBBERED int no_mem_retries = 0;
@@ -784,13 +787,13 @@ cleanup:
 		/*
 		 *  Step #5, invalid mappings
 		 */
-		stress_mmap_invalid(NULL, 0, PROT_READ | PROT_WRITE,
+		stress_mmap_invalid(NULL, invalid_size_zero, PROT_READ | PROT_WRITE,
 				MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
-		stress_mmap_invalid(stress_invalid_ptr(), 0, PROT_READ | PROT_WRITE,
+		stress_mmap_invalid(invalid_ptr, 0, PROT_READ | PROT_WRITE,
 				MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
-		stress_mmap_invalid(NULL, stress_invalid_size_t(), PROT_READ | PROT_WRITE,
+		stress_mmap_invalid(NULL, invalid_size_t, PROT_READ | PROT_WRITE,
 				MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
-		stress_mmap_invalid(stress_invalid_ptr(), stress_invalid_size_t(), PROT_READ | PROT_WRITE,
+		stress_mmap_invalid(invalid_ptr, invalid_size_t, PROT_READ | PROT_WRITE,
 				MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
 		stress_mmap_invalid(NULL, args->page_size, PROT_READ | PROT_WRITE,
 				MAP_PRIVATE, bad_fd, 0);
@@ -805,7 +808,7 @@ cleanup:
 		 *  Step #6, invalid unmappings
 		 */
 		(void)munmap(stress_null_get(), 0);
-		(void)munmap(stress_null_get(), stress_invalid_size_t());
+		(void)munmap(stress_null_get(), invalid_size_t);
 
 		/*
 		 *  Step #7, random choice from any of the valid/invalid
