@@ -856,7 +856,12 @@ int stress_mmaps_get(
 		(void)fclose(fp);
 		return -1;
 	}
-	rewind(fp);
+	if (fseek(fp, 0L, SEEK_SET) < 0) {
+		free(mmaps->mmaps);
+		mmaps->mmaps = NULL;
+		(void)fclose(fp);
+		return -1;
+	}
 	for (i = 0; ((i < n_mmaps) && fgets(buffer, sizeof(buffer), fp));) {
 		if (stress_mmap_get(buffer, page_size, prot_mask, alloc_addrs, alloc_paths, &mmaps->mmaps[i]) == 0)
 			i++;
