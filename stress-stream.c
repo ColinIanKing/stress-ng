@@ -74,17 +74,17 @@ static const stress_stream_madvise_info_t stream_madvise_info[] = {
 	/* No MADVISE, default to normal, ignored */
 	{ "normal",	0 },
 #else
-#if defined(MADV_HUGEPAGE)
-	{ "hugepage",	MADV_HUGEPAGE },
+#if defined(SHIM_MADV_HUGEPAGE)
+	{ "hugepage",	SHIM_MADV_HUGEPAGE },
 #endif
-#if defined(MADV_NOHUGEPAGE)
-	{ "nohugepage",	MADV_NOHUGEPAGE },
+#if defined(SHIM_MADV_NOHUGEPAGE)
+	{ "nohugepage",	SHIM_MADV_NOHUGEPAGE },
 #endif
-#if defined(MADV_COLLAPSE)
-	{ "collapse",	MADV_COLLAPSE },
+#if defined(SHIM_MADV_COLLAPSE)
+	{ "collapse",	SHIM_MADV_COLLAPSE },
 #endif
-#if defined(MADV_NORMAL)
-	{ "normal",	MADV_NORMAL },
+#if defined(SHIM_MADV_NORMAL)
+	{ "normal",	SHIM_MADV_NORMAL },
 #endif
 #endif
 };
@@ -1092,15 +1092,16 @@ static inline void *stress_stream_mmap(
 		stress_memory_anon_name_set(ptr, sz, "stream-buffer");
 		if (stream_mlock)
 			(void)shim_mlock(ptr, (size_t)sz);
-#if defined(HAVE_MADVISE)
+#if defined(HAVE_MADVISE) &&	\
+    defined(SHIM_MADV_NORMAL)
 		{
 			size_t stream_madvise;
-			int advice = MADV_NORMAL;
+			int advice = SHIM_MADV_NORMAL;
 
 			if (stress_setting_get("stream-madvise", &stream_madvise))
 				advice = stream_madvise_info[stream_madvise].advice;
 
-			VOID_RET(int, madvise(ptr, (size_t)sz, advice));
+			VOID_RET(int, shim_madvise(ptr, (size_t)sz, advice));
 		}
 #else
 		UNEXPECTED
