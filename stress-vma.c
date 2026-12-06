@@ -374,40 +374,40 @@ static void *stress_vma_madvise(void *ptr)
 	const bool aggressive = !!(g_opt_flags & OPT_FLAGS_AGGRESSIVE);
 
 	static const int advice[] = {
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 		MADV_NORMAL,
 #endif
-#if defined(MADV_RANDOM)
+#if defined(SHIM_MADV_RANDOM)
 		MADV_RANDOM,
 #endif
-#if defined(MADV_SEQUENTIAL)
+#if defined(SHIM_MADV_SEQUENTIAL)
 		MADV_SEQUENTIAL,
 #endif
-#if defined(MADV_WILLNEED)
+#if defined(SHIM_MADV_WILLNEED)
 		MADV_WILLNEED,
 #endif
-#if defined(MADV_DONTNEED)
+#if defined(SHIM_MADV_DONTNEED)
 		MADV_DONTNEED,
 #endif
-#if defined(MADV_MERGEABLE)
+#if defined(SHIM_MADV_MERGEABLE)
 		MADV_MERGEABLE,
 #endif
-#if defined(MADV_UNMERGEABLE)
+#if defined(SHIM_MADV_UNMERGEABLE)
 		MADV_UNMERGEABLE,
 #endif
-#if defined(MADV_DONTDUMP)
+#if defined(SHIM_MADV_DONTDUMP)
 		MADV_DONTDUMP,
 #endif
-#if defined(MADV_DODUMP)
+#if defined(SHIM_MADV_DODUMP)
 		MADV_DODUMP,
 #endif
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 		MADV_PAGEOUT,
 #endif
-#if defined(MADV_POPULATE_READ)
+#if defined(SHIM_MADV_POPULATE_READ)
 		MADV_POPULATE_READ,
 #endif
-#if defined(MADV_POPULATE_WRITE)
+#if defined(SHIM_MADV_POPULATE_WRITE)
 		MADV_POPULATE_WRITE,
 #endif
 	};
@@ -417,7 +417,7 @@ static void *stress_vma_madvise(void *ptr)
 		const size_t offset = page_size * stress_mwc8modn(STRESS_VMA_PAGES);
 		const size_t len = page_size * stress_mwc8modn(STRESS_VMA_PAGES);
 
-		if (madvise((void *)(data + offset), len, advice[i]) == 0)
+		if (shim_madvise((void *)(data + offset), len, advice[i]) == 0)
 			stress_vma_metrics->s.metrics[STRESS_VMA_MADVISE]++;
 		if (aggressive)
 			stress_cpu_cache_data_flush((void *)ptr, page_size);
