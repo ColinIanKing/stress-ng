@@ -86,7 +86,9 @@ static void stress_pageswap_unmap(
 		page_info_t *next = pi->next;
 		const size_t size = pi->size;
 
-		(void)madvise(pi, size, MADV_PAGEOUT);
+#if defined(SHIM_MADV_PAGEOUT)
+		(void)shim_madvise(pi, size, SHIM_MADV_PAGEOUT);
+#endif
 		stress_pageswap_count_paged_out(pi, size, count);
 		if (UNLIKELY(verify && (pi->self != pi))) {
 			pr_fail("%s: page at %p does not contain expected data\n",
