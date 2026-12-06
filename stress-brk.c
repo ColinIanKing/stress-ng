@@ -109,8 +109,8 @@ static inline void OPTIMIZE3 stress_brk_page_resident(
 	}
 #endif
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_MERGEABLE)
-	(void)madvise((void *)new_addr, page_size, MADV_MERGEABLE);
+    defined(SHIM_MADV_MERGEABLE)
+	(void)shim_madvise((void *)new_addr, page_size, SHIM_MADV_MERGEABLE);
 #else
 	UNEXPECTED
 #endif
@@ -373,7 +373,7 @@ static const stress_exercises_t exercises[] = {
 	STRESS_EX_SYSCALL("brk"),
 	STRESS_EX_SYSCALL("sbrk"),
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_MERGEABLE)
+    defined(SHIM_MADV_MERGEABLE)
 	STRESS_EX_SYSCALL("madvise"),
 #endif
 	STRESS_EX_END,
