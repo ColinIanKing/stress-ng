@@ -93,7 +93,7 @@ static inline bool should_terminate(stress_args_t *args, const pid_t ppid)
 	return !stress_continue(args);
 }
 
-#if defined(MADV_WIPEONFORK)
+#if defined(SHIM_MADV_WIPEONFORK)
 /*
  *  stress_memory_is_not_zero()
  *	return true if memory is non-zero
@@ -121,7 +121,7 @@ static int stress_mmapfork(stress_args_t *args)
 	void *ptr;
 	uint64_t segv_count = 0;
 	int8_t segv_reasons = 0;
-#if defined(MADV_WIPEONFORK)
+#if defined(SHIM_MADV_WIPEONFORK)
 	uint8_t *wipe_ptr;
 	const size_t wipe_size = args->page_size;
 	const size_t max_size = SIZE_MAX - (args->page_size - 1);
@@ -137,7 +137,7 @@ static int stress_mmapfork(stress_args_t *args)
 			mmapfork_procs = MIN_MMAPFORK_PROCS;
 	}
 
-#if defined(MADV_WIPEONFORK)
+#if defined(SHIM_MADV_WIPEONFORK)
 	/*
 	 *  Setup a page that should be wiped if MADV_WIPEONFORK works
 	 */
@@ -189,7 +189,7 @@ static int stress_mmapfork(stress_args_t *args)
 					_exit(MMAPFORK_FAILURE);
 				}
 
-#if defined(MADV_WIPEONFORK)
+#if defined(SHIM_MADV_WIPEONFORK)
 				if (wipe_ok && (wipe_ptr != MAP_FAILED) &&
 				    stress_memory_is_not_zero(wipe_ptr, wipe_size)) {
 					pr_fail("%s: madvise MADV_WIPEONFORK didn't wipe page %p\n",
@@ -222,7 +222,7 @@ static int stress_mmapfork(stress_args_t *args)
 				ptr = stress_mmap_populate(NULL, len, PROT_READ | PROT_WRITE,
 					MAP_SHARED | MAP_ANONYMOUS, -1, 0);
 				if (ptr != MAP_FAILED) {
-#if defined(MADV_WILLNEED)
+#if defined(SHIM_MADV_WILLNEED)
 					if (should_terminate(args, ppid))
 						_exit(EXIT_SUCCESS);
 					segv_ret = MMAPFORK_SEGV_MADV_WILLNEED;
@@ -233,7 +233,7 @@ static int stress_mmapfork(stress_args_t *args)
 					segv_ret = MMAPFORK_SEGV_MEMSET;
 					(void)shim_memset(ptr, 0, len);
 
-#if defined(MADV_DONTNEED)
+#if defined(SHIM_MADV_DONTNEED)
 					if (should_terminate(args, ppid))
 						_exit(EXIT_SUCCESS);
 					segv_ret = MMAPFORK_SEGV_MADV_DONTNEED;
@@ -286,7 +286,7 @@ reap:
 
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 
-#if defined(MADV_WIPEONFORK)
+#if defined(SHIM_MADV_WIPEONFORK)
 	if (wipe_ptr != MAP_FAILED)
 		(void)munmap((void *)wipe_ptr, wipe_size);
 #endif
