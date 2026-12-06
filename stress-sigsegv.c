@@ -274,8 +274,8 @@ static int stress_sigsegv(stress_args_t *args)
 	uint8_t *ro_ptr;
 	uint8_t *none_ptr;
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_GUARD_INSTALL)
-	uint8_t *guard_ptr = NULL;
+    defined(SHIM_MADV_GUARD_INSTALL)
+	uint8_t *guard_ptr;
 #endif
 	static uint32_t mask_shift;
 	static uintptr_t mask;
@@ -519,7 +519,7 @@ retry:
 				goto retry;
 			case 9:
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_GUARD_INSTALL)
+    defined(SHIM_MADV_GUARD_INSTALL)
 				/* Access to guard pages is not allowed */
 				if (guard_ptr)
 					*guard_ptr = 0;
@@ -577,7 +577,7 @@ tidy:
 #endif
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_GUARD_INSTALL)
+    defined(SHIM_MADV_GUARD_INSTALL)
 	if (guard_ptr)
 		(void)munmap((void *)guard_ptr, args->page_size);
 #endif
