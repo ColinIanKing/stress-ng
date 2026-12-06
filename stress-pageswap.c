@@ -43,7 +43,7 @@ typedef struct page_info {
 
 static int stress_pageswap_supported(const char *name)
 {
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 	(void)name;
 
 	return 0;
@@ -54,7 +54,7 @@ static int stress_pageswap_supported(const char *name)
 #endif
 }
 
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 
 static void stress_pageswap_count_paged_out(void *page, const size_t page_size, double *count)
 {
@@ -86,9 +86,7 @@ static void stress_pageswap_unmap(
 		page_info_t *next = pi->next;
 		const size_t size = pi->size;
 
-#if defined(SHIM_MADV_PAGEOUT)
 		(void)shim_madvise(pi, size, SHIM_MADV_PAGEOUT);
-#endif
 		stress_pageswap_count_paged_out(pi, size, count);
 		if (UNLIKELY(verify && (pi->self != pi))) {
 			pr_fail("%s: page at %p does not contain expected data\n",
@@ -142,13 +140,13 @@ static int stress_pageswap_child(stress_args_t *args, void *context)
 			pi->self = pi;
 			head = pi;
 
-			(void)madvise(pi, pi->size, MADV_PAGEOUT);
+			(void)shim_madvise(pi, pi->size, SHIM_MADV_PAGEOUT);
 			if (oldhead)
-				(void)madvise(oldhead, oldhead->size, MADV_PAGEOUT);
+				(void)shim_madvise(oldhead, oldhead->size, SHIM_MADV_PAGEOUT);
 
-#if defined(MADV_POPULATE_READ)
+#if defined(SHIM_MADV_POPULATE_READ)
 			if (g_opt_flags & OPT_FLAGS_AGGRESSIVE)
-				(void)madvise(pi, pi->size, MADV_POPULATE_READ);
+				(void)shim_madvise(pi, pi->size, SHIM_MADV_POPULATE_READ);
 #endif
 
 			if (UNLIKELY(max++ >= pageswap_pages)) {
