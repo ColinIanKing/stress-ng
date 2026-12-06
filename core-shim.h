@@ -267,6 +267,10 @@ typedef int64_t		shim_off64_t;
 #define SHIM_MADV_ACCESS_MANY	MADV_ACCESS_MANY
 #endif
 
+#if defined(MADV_GUARD_INSTALL)
+#define SHIM_MADV_GUARD_INSTALL	MADV_GUARD_INSTALL
+#endif
+
 #if defined(POSIX_MADV_NORMAL)
 #define SHIM_POSIX_MADV_NORMAL	POSIX_MADV_NORMAL
 #endif

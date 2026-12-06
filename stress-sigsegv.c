@@ -275,7 +275,7 @@ static int stress_sigsegv(stress_args_t *args)
 	uint8_t *none_ptr;
 #if defined(HAVE_MADVISE) &&	\
     defined(MADV_GUARD_INSTALL)
-	uint8_t *guard_ptr;
+	uint8_t *guard_ptr = NULL;
 #endif
 	static uint32_t mask_shift;
 	static uintptr_t mask;
@@ -319,7 +319,7 @@ static int stress_sigsegv(stress_args_t *args)
 	stress_memory_anon_name_set(none_ptr, args->page_size, "no-page");
 
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_GUARD_INSTALL)
+    defined(SHIM_MADV_GUARD_INSTALL)
 	/* Allocate guard page */
 	guard_ptr = (uint8_t *)mmap(NULL, args->page_size, PROT_READ | PROT_WRITE,
 		MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -333,7 +333,7 @@ static int stress_sigsegv(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(guard_ptr, args->page_size, "guard-page");
-	if (madvise(guard_ptr, args->page_size, MADV_GUARD_INSTALL) < 0) {
+	if (shim_madvise(guard_ptr, args->page_size, SHIM_MADV_GUARD_INSTALL) < 0) {
 		/*
 		 * older kernels may not have MADV_GUARD_INSTALL, so
 		 * unmap and indicate it's not usable by setting guard_ptr
