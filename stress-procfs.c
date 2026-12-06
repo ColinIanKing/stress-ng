@@ -904,8 +904,10 @@ static int stress_procfs(stress_args_t *args)
 	int ret[MAX_PROCFS_THREADS];
 
 	n = stress_proc_scandir("/proc", &dlist, NULL, mixup_sort);
-	if (n <= 0)
+	if (n <= 0) {
+		stress_fs_dirent_list_free(dlist, n);
 		return stress_procfs_no_entries(args);
+	}
 
 	(void)sigfillset(&set);
 
