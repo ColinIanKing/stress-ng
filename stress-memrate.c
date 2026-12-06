@@ -1057,9 +1057,9 @@ static inline void *stress_memrate_mmap(stress_args_t *args, uint64_t sz)
 		ptr = MAP_FAILED;
 	} else {
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_HUGEPAGE)
+    defined(SHIM_MADV_HUGEPAGE)
 
-		VOID_RET(int, madvise(ptr, sz, MADV_HUGEPAGE));
+		VOID_RET(int, shim_madvise(ptr, sz, SHIM_MADV_HUGEPAGE));
 #endif
 		(void)stress_madvise_mergeable(ptr, sz);
 	}
