@@ -191,8 +191,8 @@ static const int madvise_options[] = {
 #if defined(SHIM_MADV_ACCESS_MANY)
 	SHIM_MADV_ACCESS_MANY,
 #endif
-#if !defined(MADV_NORMAL) || \
-    (MADV_NORMAL != 0)
+#if !defined(SHIM_MADV_NORMAL) || \
+    (SHIM_MADV_NORMAL != 0)
 	/* ensure we always have at least one item in array */
 	0,
 #endif
@@ -814,7 +814,7 @@ mappings_unmap:
 						if (stress_mwc1()) {
 							if (shim_madvise((void *)(ptr + j), page_size, SHIM_MADV_REMOVE) == 0)
 								mmap_stats->madvise_pages += 1;
-#if defined(MADV_RANDOM)
+#if defined(SHIM_MADV_RANDOM)
 							else if (shim_madvise((void *)(ptr + j), 0, SHIM_MADV_RANDOM) == 0)
 								mmap_stats->madvise_pages += 1;
 #endif
@@ -923,7 +923,7 @@ static int stress_mmaptorture(stress_args_t *args)
 static const stress_exercises_t exercises[] = {
 	STRESS_EX_FEATURE("chaotic-load"),
 	STRESS_EX_FEATURE("d-tlb-read-miss"),
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 	STRESS_EX_FEATURE("swap"),
 #endif
 	STRESS_EX_FEATURE("tlb"),
