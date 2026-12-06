@@ -55,7 +55,7 @@ static int icache_madvise_nohugepage(
 	void *addr,
 	size_t size)
 {
-#if defined(MADV_NOHUGEPAGE)
+#if defined(SHIM_MADV_NOHUGEPAGE)
 	if (shim_madvise((void *)addr, size, SHIM_MADV_NOHUGEPAGE) < 0) {
 		/*
 		 * We may get EINVAL on kernels that don't support this
@@ -218,7 +218,7 @@ static const stress_exercises_t exercises[] = {
 	STRESS_EX_FEATURE("i-cache"),
 	STRESS_EX_FEATURE("tlb-flush"),
 
-#if defined(MADV_NOHUGEPAGE)
+#if defined(SHIM_MADV_NOHUGEPAGE)
 	STRESS_EX_SYSCALL("madvise"),
 #endif
 	STRESS_EX_SYSCALL("mprotect"),
