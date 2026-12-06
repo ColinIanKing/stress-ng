@@ -49,7 +49,7 @@ static const stress_opt_t opts[] = {
 #define NUM_MEM_RETRIES_MAX	(256)
 #define NUM_HWPOISON_MAX	(2)
 #define NUM_PTHREADS		(8)
-#if defined(MADV_SOFT_OFFLINE)
+#if defined(SHIM_MADV_SOFT_OFFLINE)
 #define NUM_SOFT_OFFLINE_MAX	(2)
 #endif
 
@@ -130,10 +130,10 @@ static int stress_random_advise(
 	const bool hwpoison)
 {
 	int advice = madvise_options[stress_mwcsizemodn(madvise_options_elements)];
-#if defined(MADV_HWPOISON) || defined(MADV_SOFT_OFFLINE)
+#if defined(SHIM_MADV_HWPOISON) || defined(SHIM_MADV_SOFT_OFFLINE)
 	static int hwpoison_count = 0;
-#if defined(MADV_NORMAL)
-	const int madv_normal = MADV_NORMAL;
+#if defined(SHIM_MADV_NORMAL)
+	const int madv_normal = SHIM_MADV_NORMAL;
 #else
 	const int madv_normal = 0;
 #endif
@@ -141,8 +141,8 @@ static int stress_random_advise(
 
 	advice = stress_advice_check(advice);
 
-#if defined(MADV_HWPOISON)
-	if (advice == MADV_HWPOISON) {
+#if defined(SHIM_MADV_HWPOISON)
+	if (advice == SHIM_MADV_HWPOISON) {
 		if (hwpoison) {
 			const size_t page_size = args->page_size;
 			const size_t vec_size = (size + page_size - 1) / page_size;
@@ -209,8 +209,8 @@ static int stress_random_advise(
 	(void)size;
 #endif
 
-#if defined(MADV_SOFT_OFFLINE)
-	if (advice == MADV_SOFT_OFFLINE) {
+#if defined(SHIM_MADV_SOFT_OFFLINE)
+	if (advice == SHIM_MADV_SOFT_OFFLINE) {
 		static int soft_offline_count = 0;
 
 		/* ..and minimize number of soft offline pages */
@@ -255,9 +255,9 @@ static void *stress_madvise_pages(void *arg)
 			stress_read_proc_smaps(ctxt->smaps);
 		if (stress_mwc8() < 16)
 			stress_read_proc_maps(ctxt->maps);
-#if defined(MADV_GUARD_INSTALL) && defined(MADV_NORMAL)
+#if defined(SHIM_MADV_GUARD_INSTALL) && defined(SHIM_MADV_NORMAL)
 		/* avoid segfaults by setting back to normal */
-		if (advice == MADV_GUARD_INSTALL)
+		if (advice == SHIM_MADV_GUARD_INSTALL)
 			(void)shim_madvise(ptr, page_size, SHIM_MADV_NORMAL);
 #endif
 		(void)shim_msync(ptr, page_size, MS_ASYNC);
@@ -268,18 +268,18 @@ static void *stress_madvise_pages(void *arg)
 		const int advice = stress_random_advise(args, ptr, page_size, ctxt->hwpoison);
 
 		(void)shim_madvise(ptr, page_size, advice);
-#if defined(MADV_GUARD_INSTALL) && defined(MADV_NORMAL)
+#if defined(SHIM_MADV_GUARD_INSTALL) && defined(SHIM_MADV_NORMAL)
 		/* avoid segfaults by setting back to normal */
-		if (advice == MADV_GUARD_INSTALL)
+		if (advice == SHIM_MADV_GUARD_INSTALL)
 			(void)shim_madvise(ptr, page_size, SHIM_MADV_NORMAL);
 #endif
 		(void)shim_msync(ptr, page_size, MS_ASYNC);
 	}
-#if defined(MADV_PAGEOUT) && defined(MS_SYNC)
+#if defined(SHIM_MADV_PAGEOUT) && defined(MS_SYNC)
 	if (g_opt_flags & OPT_FLAGS_AGGRESSIVE) {
 		(void)shim_madvise(buf, madvise_bytes, SHIM_MADV_PAGEOUT);
 		(void)shim_msync(buf, madvise_bytes, MS_SYNC);
-#if defined(MADV_POPULATE_WRITE)
+#if defined(SHIM_MADV_POPULATE_WRITE)
 		(void)shim_madvise(buf, madvise_bytes, SHIM_MADV_POPULATE_WRITE);
 		(void)shim_msync(buf, madvise_bytes, MS_SYNC);
 #endif
@@ -291,7 +291,7 @@ static void *stress_madvise_pages(void *arg)
 	 */
 	(void)shim_madvise(buf, page_size, stress_invalid_int());
 
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 	/*
 	 *  Exercise with non-page aligned address
 	 */
@@ -299,7 +299,7 @@ static void *stress_madvise_pages(void *arg)
 #endif
 #if defined(_POSIX_MEMLOCK_RANGE) &&	\
     defined(HAVE_MLOCK) &&		\
-    (defined(MADV_REMOVE) || defined(MADV_DONTNEED))
+    (defined(SHIM_MADV_REMOVE) || defined(SHIM_MADV_DONTNEED))
 	{
 		int ret;
 
@@ -309,10 +309,10 @@ static void *stress_madvise_pages(void *arg)
 		 */
 		ret = shim_mlock(buf, page_size);
 		if (ret == 0) {
-#if defined(MADV_REMOVE)
+#if defined(SHIM_MADV_REMOVE)
 			(void)shim_madvise(buf, page_size, SHIM_MADV_REMOVE);
 #endif
-#if defined(MADV_DONTNEED)
+#if defined(SHIM_MADV_DONTNEED)
 			(void)shim_madvise(buf, page_size, SHIM_MADV_DONTNEED);
 #endif
 			shim_munlock(buf, page_size);
@@ -320,7 +320,7 @@ static void *stress_madvise_pages(void *arg)
 	}
 #endif
 
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 	{
 		void *unmapped;
 
@@ -352,27 +352,27 @@ static void stress_process_madvise(const pid_t pid, void *buf, const size_t madv
 
 	pidfd = shim_pidfd_open(pid, 0);
 	if (pidfd >= 0) {
-#if defined(MADV_PAGEOUT)
-		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, MADV_PAGEOUT, 0));
+#if defined(SHIM_MADV_PAGEOUT)
+		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, SHIM_MADV_PAGEOUT, 0));
 #endif
-#if defined(MADV_COLD)
-		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, MADV_COLD, 0));
+#if defined(SHIM_MADV_COLD)
+		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, SHIM_MADV_COLD, 0));
 #endif
 
 		/* exercise invalid behaviour */
 		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, stress_invalid_int(), 0));
 
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 		/* exercise invalid flags */
-		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, MADV_PAGEOUT, ~0U));
+		VOID_RET(ssize_t, shim_process_madvise(pidfd, &vec, 1, SHIM_MADV_PAGEOUT, ~0U));
 #endif
 
 		(void)close(pidfd);
 	}
 
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 	/* exercise invalid pidfd */
-	VOID_RET(ssize_t, shim_process_madvise(stress_invalid_int(), &vec, 1, MADV_PAGEOUT, 0));
+	VOID_RET(ssize_t, shim_process_madvise(stress_invalid_int(), &vec, 1, SHIM_MADV_PAGEOUT, 0));
 #endif
 }
 #endif
@@ -393,7 +393,7 @@ static int stress_madvise(stress_args_t *args)
 	char *page;
 	size_t n;
 	madvise_ctxt_t ctxt;
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 	CLOBBERED uint64_t madv_frees_raced;
 	CLOBBERED uint64_t madv_frees;
 	CLOBBERED uint8_t madv_tries;
@@ -406,7 +406,7 @@ static int stress_madvise(stress_args_t *args)
 	(void)stress_setting_get("madvise-hwpoison", &ctxt.hwpoison);
 
 	num_mem_retries = 0;
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 	madv_frees_raced = 0;
 	madv_frees = 0;
 	madv_tries = 0;
@@ -548,28 +548,28 @@ static int stress_madvise(stress_args_t *args)
 		}
 #endif
 
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 		{
 			size_t invalid_size;
 
 			/* Exercise no-op madvise on 0 size */
 			invalid_size = (size_t)stress_uint64_zero_get();
-			(void)madvise((void *)buf, invalid_size, MADV_NORMAL);
+			(void)madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
 
 			/* Invalid sizes, EINVAL */
 			invalid_size = stress_invalid_size_t() & ~(page_size - 1);
-			(void)madvise((void *)buf, invalid_size, MADV_NORMAL);
+			(void)madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
 
 			/* Invalid sizes, ENOMEM */
 			invalid_size = stress_invalid_size_t() & ~(page_size - 1) & 0xffffffff;
-			(void)madvise((void *)buf, invalid_size, MADV_NORMAL);
+			(void)madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
 
 			/* Invalid advice option, EINVAL */
 			(void)madvise((void *)buf, ctxt.madvise_bytes, stress_invalid_int());
 		}
 #endif
 
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 		if (file_mapped) {
 			register uint8_t val;
 
@@ -585,7 +585,7 @@ static int stress_madvise(stress_args_t *args)
 
 				buf[n] = v;
 			}
-			if (madvise((void *)buf, ctxt.madvise_bytes, MADV_FREE) != 0)
+			if (madvise((void *)buf, ctxt.madvise_bytes, SHIM_MADV_FREE) != 0)
 				goto madv_free_out;
 			if (lseek(fd, 0, SEEK_SET) != 0)
 				goto madv_free_out;
@@ -604,15 +604,15 @@ madv_free_out:
 #endif
 		(void)munmap((void *)buf, ctxt.madvise_bytes);
 
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 		{
 			void *bad_addr = (void *)(~(uintptr_t)0 & ~(page_size -1));
 
 			/* Invalid madvise on unmapped pages */
-			(void)madvise((void *)buf, ctxt.madvise_bytes, MADV_NORMAL);
+			(void)madvise((void *)buf, ctxt.madvise_bytes, SHIM_MADV_NORMAL);
 
 			/* Invalid madvise on wrapped address */
-			(void)madvise(bad_addr, page_size * 2, MADV_NORMAL);
+			(void)madvise(bad_addr, page_size * 2, SHIM_MADV_NORMAL);
 		}
 #endif
 
@@ -633,7 +633,7 @@ madv_free_out:
 	(void)stress_fs_temp_dir_rm_args(args);
 	(void)munmap((void *)page, page_size);
 
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 	if (madv_frees_raced)
 		pr_inf("%s: MADV_FREE: %" PRIu64" of %" PRIu64 " were racy\n",
 			args->name, madv_frees_raced, madv_frees);
@@ -646,7 +646,7 @@ madv_free_out:
 }
 
 static const stress_exercises_t exercises[] = {
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 	STRESS_EX_FEATURE("swap"),
 #endif
 
@@ -654,7 +654,7 @@ static const stress_exercises_t exercises[] = {
 	STRESS_EX_SYSCALL("mincore"),
 #if defined(_POSIX_MEMLOCK_RANGE) &&	\
     defined(HAVE_MLOCK) &&		\
-    (defined(MADV_REMOVE) || defined(MADV_DONTNEED))
+    (defined(SHIM_MADV_REMOVE) || defined(SHIM_MADV_DONTNEED))
 	STRESS_EX_SYSCALL("mlock"),
 	STRESS_EX_SYSCALL("munlock"),
 #endif
