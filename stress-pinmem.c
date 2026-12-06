@@ -39,7 +39,8 @@
 #define USE_IO_URING
 #endif
 
-#if defined(MADV_POPULATE_WRITE) &&		\
+#if (defined(SHIM_MADV_POPULATE_WRITE) ||	\
+     defined(SHIM_MADV_NORMAL)) &&	\
     defined(RLIMIT_MEMLOCK)
 #define USE_MADVISE
 #endif
@@ -197,10 +198,11 @@ static int stress_pinmem_pin(stress_args_t *args, stress_pinmem_context_t *conte
 		}
 	}
 #endif
-#if defined(USE_MADVISE)
+#if defined(USE_MADVISE) &&		\
+    defined(SHIM_MADV_POPULATE_WRITE)
 	if ((context->pinmem_method == PINMEM_METHOD_ALL) ||
 	    (context->pinmem_method == PINMEM_METHOD_MADVISE)) {
-		if (madvise(context->buf, context->buf_size, MADV_POPULATE_WRITE) < 0) {
+		if (shim_madvise(context->buf, context->buf_size, SHIM_MADV_POPULATE_WRITE) < 0) {
 			pr_inf("%s: madvise MADV_POPULATE_WRITE failed, errno=%d %s\n",
 				args->name, errno, strerror(errno));
 			rc = -1;
@@ -264,10 +266,11 @@ static int stress_pinmem_unpin(stress_args_t *args, stress_pinmem_context_t *con
 		}
 	}
 #endif
-#if defined(USE_MADVISE)
+#if defined(USE_MADVISE) &&	\
+    defined(SHIM_MADV_NORMAL)
 	if ((context->pinmem_method == PINMEM_METHOD_ALL) ||
 	    (context->pinmem_method == PINMEM_METHOD_MADVISE)) {
-		if (madvise(context->buf, context->buf_size, MADV_NORMAL) < 0) {
+		if (shim_madvise(context->buf, context->buf_size, SHIM_MADV_NORMAL) < 0) {
 			pr_inf("%s: madvise MADV_NORMAL failed, errno=%d %s\n",
 				args->name, errno, strerror(errno));
 			rc = -1;
