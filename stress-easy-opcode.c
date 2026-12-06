@@ -402,7 +402,7 @@ static int stress_easy_opcode(stress_args_t *args)
 			stress_make_it_fail_set();
 			(void)stress_sched_settings_apply(true);
 
-#if defined(MADV_HUGEPAGE)
+#if defined(SHIM_MADV_HUGEPAGE)
 			(void)shim_madvise((void*)opcodes, page_size * (PAGES + 2), SHIM_MADV_HUGEPAGE);
 #endif
 			(void)mprotect((void *)opcodes, ops_size, PROT_NONE);
