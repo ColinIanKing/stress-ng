@@ -204,16 +204,17 @@ static void stress_fork_maps_reduce(const size_t page_size, const int reduce_mod
 		if (mmap->path[0] == '\0')
 			continue;
 
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 		if (reduce_mode & STRESS_MODE_PAGEOUT)
-			(void)madvise((void *)mmap->mmap_begin, mmap->size, MADV_PAGEOUT);
+			(void)shim_madvise((void *)mmap->mmap_begin, mmap->size, SHIM_MADV_PAGEOUT);
 #endif
 
 		for (j = 0; j < SIZEOF_ARRAY(stress_fork_shlibs); j++) {
 			if (shim_strstr(mmap->path, stress_fork_shlibs[j])) {
-				if (reduce_mode & STRESS_MODE_DONTNEED) {
-					(void)madvise((void *)mmap->mmap_begin, mmap->size, MADV_DONTNEED);
-				}
+#if defined(SHIM_MADV_DONTNEED)
+				if (reduce_mode & STRESS_MODE_DONTNEED)
+					(void)shim_madvise((void *)mmap->mmap_begin, mmap->size, SHIM_MADV_DONTNEED);
+#endif
 				if (reduce_mode & STRESS_MODE_UNMAP) {
 					unsigned char *vec;
 					uint8_t *ptr;
@@ -351,60 +352,60 @@ static int stress_fork_fn(
 
 					switch (j & 7) {
 					case 0:
-#if defined(MADV_MERGEABLE)
-						advice[n_advice++] = MADV_MERGEABLE;
+#if defined(SHIM_MADV_MERGEABLE)
+						advice[n_advice++] = SHIM_MADV_MERGEABLE;
 #endif
-#if defined(MADV_UNMERGEABLE)
-						advice[n_advice++] = MADV_UNMERGEABLE;
+#if defined(SHIM_MADV_UNMERGEABLE)
+						advice[n_advice++] = SHIM_MADV_UNMERGEABLE;
 #endif
-#if defined(MADV_WILLNEED)
-						advice[n_advice++] = MADV_WILLNEED;
+#if defined(SHIM_MADV_WILLNEED)
+						advice[n_advice++] = SHIM_MADV_WILLNEED;
 #endif
-#if defined(MADV_NOHUGEPAGE)
-						advice[n_advice++] = MADV_NOHUGEPAGE;
+#if defined(SHIM_MADV_NOHUGEPAGE)
+						advice[n_advice++] = SHIM_MADV_NOHUGEPAGE;
 #endif
-#if defined(MADV_HUGEPAGE)
-						advice[n_advice++] = MADV_HUGEPAGE;
+#if defined(SHIM_MADV_HUGEPAGE)
+						advice[n_advice++] = SHIM_MADV_HUGEPAGE;
 #endif
-#if defined(MADV_RANDOM)
-						advice[n_advice++] = MADV_RANDOM;
+#if defined(SHIM_MADV_RANDOM)
+						advice[n_advice++] = SHIM_MADV_RANDOM;
 #endif
 						break;
 					case 1:
-#if defined(MADV_COLD)
-						advice[n_advice++] = MADV_COLD;
+#if defined(SHIM_MADV_COLD)
+						advice[n_advice++] = SHIM_MADV_COLD;
 #endif
 						break;
 					case 2:
-#if defined(MADV_PAGEOUT)
-						advice[n_advice++] = MADV_PAGEOUT;
+#if defined(SHIM_MADV_PAGEOUT)
+						advice[n_advice++] = SHIM_MADV_PAGEOUT;
 #endif
-#if defined(MADV_POPULATE_READ)
-						advice[n_advice++] = MADV_POPULATE_READ;
+#if defined(SHIM_MADV_POPULATE_READ)
+						advice[n_advice++] = SHIM_MADV_POPULATE_READ;
 #endif
 						break;
 					case 3:
-#if defined(MADV_WILLNEED)
-						advice[n_advice++] = MADV_WILLNEED;
+#if defined(SHIM_MADV_WILLNEED)
+						advice[n_advice++] = SHIM_MADV_WILLNEED;
 #endif
-#if defined(MADV_SOFT_OFFLINE)
-						advice[n_advice++] = MADV_SOFT_OFFLINE;
+#if defined(SHIM_MADV_SOFT_OFFLINE)
+						advice[n_advice++] = SHIM_MADV_SOFT_OFFLINE;
 #endif
 						break;
 					case 4:
-#if defined(MADV_NOHUGEPAGE)
-						advice[n_advice++] = MADV_NOHUGEPAGE;
+#if defined(SHIM_MADV_NOHUGEPAGE)
+						advice[n_advice++] = SHIM_MADV_NOHUGEPAGE;
 #endif
-#if defined(MADV_HUGEPAGE)
-						advice[n_advice++] = MADV_HUGEPAGE;
+#if defined(SHIM_MADV_HUGEPAGE)
+						advice[n_advice++] = SHIM_MADV_HUGEPAGE;
 #endif
 						break;
 					case 5:
-#if defined(MADV_MERGEABLE)
-						advice[n_advice++] = MADV_MERGEABLE;
+#if defined(SHIM_MADV_MERGEABLE)
+						advice[n_advice++] = SHIM_MADV_MERGEABLE;
 #endif
-#if defined(MADV_UNMERGEABLE)
-						advice[n_advice++] = MADV_UNMERGEABLE;
+#if defined(SHIM_MADV_UNMERGEABLE)
+						advice[n_advice++] = SHIM_MADV_UNMERGEABLE;
 #endif
 						break;
 
