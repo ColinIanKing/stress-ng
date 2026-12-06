@@ -104,7 +104,7 @@ static bool OPTIMIZE3 stress_stack_alloc(
 		 *  is random and non-zero to avoid
 		 *  kernel same page merging
 		 */
-		for (i = 0; i < STRESS_DATA_SIZE; i += page_size4 / sizeof(data[0])) {
+		for (i = 0; i < STRESS_DATA_SIZE / sizeof(data[0]); i += page_size4 / sizeof(data[0])) {
 			data[i] = stress_mwc32();
 			data[i + 1] = stress_mwc32() | 1;
 		}
@@ -133,12 +133,12 @@ static bool OPTIMIZE3 stress_stack_alloc(
 	UNEXPECTED
 #endif
 
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 	if (stack_pageout) {
 		intptr_t ptr = ((intptr_t)data) + ((intptr_t)page_size - 1);
 		ptr &= ~(page_size - 1);
 
-		(void)madvise((void *)ptr, sizeof(data), MADV_PAGEOUT);
+		(void)shim_madvise((void *)ptr, sizeof(data), SHIM_MADV_PAGEOUT);
 	}
 #endif
 
