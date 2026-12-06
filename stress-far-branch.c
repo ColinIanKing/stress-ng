@@ -341,18 +341,18 @@ static inline void stress_far_branch_shuffle(
 	}
 }
 
-#if defined(MADV_SOFT_OFFLINE) ||	\
-    defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_SOFT_OFFLINE) ||	\
+    defined(SHIM_MADV_PAGEOUT)
 static inline void stress_far_branch_pageout(void *addr, const size_t page_size)
 {
 	(void)addr;
 	(void)page_size;
 
-#if defined(MADV_SOFT_OFFLINE)
-	VOID_RET(int, madvise(addr, page_size, MADV_SOFT_OFFLINE));
+#if defined(SHIM_MADV_SOFT_OFFLINE)
+	VOID_RET(int, shim_madvise(addr, page_size, SHIM_MADV_SOFT_OFFLINE));
 #endif
-#if defined(MADV_PAGEOUT)
-	VOID_RET(int, madvise(addr, page_size, MADV_PAGEOUT));
+#if defined(SHIM_MADV_PAGEOUT)
+	VOID_RET(int, shim_madvise(addr, page_size, SHIM_MADV_PAGEOUT));
 #endif
 }
 #endif
@@ -552,8 +552,8 @@ static int OPTIMIZE3 stress_far_branch(stress_args_t *args)
 	t_start = stress_time_now();
 	t_next = t_start + 3.0;
 	do {
-#if defined(MADV_SOFT_OFFLINE) ||	\
-    defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_SOFT_OFFLINE) ||	\
+    defined(SHIM_MADV_PAGEOUT)
 #if defined(HAVE_LABEL_AS_VALUE)
 l1:
 #endif
@@ -600,8 +600,8 @@ l1:
 				stress_far_branch_page_flush(pages[i], page_size);
 		}
 
-#if defined(MADV_SOFT_OFFLINE) ||	\
-    defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_SOFT_OFFLINE) ||	\
+    defined(SHIM_MADV_PAGEOUT)
 		if (UNLIKELY(far_branch_pageout)) {
 			uintptr_t addr1;
 			uintptr_t addr2;
