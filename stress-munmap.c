@@ -140,21 +140,21 @@ static int stress_munmap_child(stress_args_t *args, void *context)
 	if (stress_mmaps_get(-1, args->page_size, 0, false, true, &mmaps) < 0)
 		return EXIT_NO_RESOURCE;
 
-#if defined(HAVE_MADVISE) &&	\
-    (defined(MADV_DONTDUMP) || 	\
-     defined(MADV_PAGEOUT))
+#if defined(HAVE_MADVISE) &&		\
+    (defined(SHIM_MADV_DONTDUMP) || 	\
+     defined(SHIM_MADV_PAGEOUT))
 	/*
 	 *  Vainly attempt to reduce any potential core dump size
 	 */
 	for (i = 0; i < mmaps.n_mmaps; i++) {
 		const stress_mmap_t *mmap = &mmaps.mmaps[i];
 
-#if defined(MADV_DONTDUMP)
-		(void)madvise((void *)mmap->mmap_begin, mmap->size, MADV_DONTDUMP);
+#if defined(SHIM_MADV_DONTDUMP)
+		(void)shim_madvise((void *)mmap->mmap_begin, mmap->size, SHIM_MADV_DONTDUMP);
 #endif
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 		if (g_opt_flags & OPT_FLAGS_AGGRESSIVE)
-			(void)madvise((void *)mmap->mmap_begin, mmap->size, MADV_PAGEOUT);
+			(void)shim_madvise((void *)mmap->mmap_begin, mmap->size, SHIM_MADV_PAGEOUT);
 #endif
 	}
 #endif
