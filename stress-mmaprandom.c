@@ -287,17 +287,17 @@ static const int mmap_extra_flags[] = {
 #if defined(HAVE_MADVISE)
 static const int madvise_unmap_options[] = {
 	0,
-#if defined(MADV_DONTNEED)
-	MADV_DONTNEED,
+#if defined(SHIM_MADV_DONTNEED)
+	SHIM_MADV_DONTNEED,
 #endif
-#if defined(MADV_SOFT_OFFLINE)
-	MADV_SOFT_OFFLINE,
+#if defined(SHIM_MADV_SOFT_OFFLINE)
+	SHIM_MADV_SOFT_OFFLINE,
 #endif
-#if defined(MADV_FREE)
-	MADV_FREE,
+#if defined(SHIM_MADV_FREE)
+	SHIM_MADV_FREE,
 #endif
-#if defined(MADV_COLD)
-	MADV_COLD,
+#if defined(SHIM_MADV_COLD)
+	SHIM_MADV_COLD,
 #endif
 };
 #endif
@@ -599,14 +599,14 @@ static int stress_mmaprandom_madvise_pages(
 	uint8_t *ptr = (uint8_t *)addr;
 	uint8_t *ptr_end = ptr + length;
 
-#if defined(MADV_HWPOISON)
+#if defined(SHIM_MADV_HWPOISON)
 	/* We really don't want to do this */
-        if (advice == MADV_HWPOISON)
+        if (advice == SHIM_MADV_HWPOISON)
 		return 0;
 #endif
 
 	if (stress_mwc1()) {
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 		if (shim_madvise(addr, length, advice) < 0)
 			return shim_madvise(addr, length, SHIM_MADV_NORMAL);
 
@@ -617,7 +617,7 @@ static int stress_mmaprandom_madvise_pages(
 
 	while (ptr < ptr_end) {
 		if (stress_mwc1()) {
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 			if (shim_madvise(ptr, page_size, advice) < 0)
 				(void)shim_madvise(ptr, page_size, SHIM_MADV_NORMAL);
 #else
@@ -625,7 +625,7 @@ static int stress_mmaprandom_madvise_pages(
 #endif
 			ptr += page_size;
 		} else {
-#if defined(MADV_NORMAL)
+#if defined(SHIM_MADV_NORMAL)
 			(void)shim_madvise(ptr, page_size, SHIM_MADV_NORMAL);
 #endif
 			ptr += page_size;
@@ -1371,12 +1371,12 @@ static void stress_mmaprandom_madvise(mr_ctxt_t *ctxt, const int idx)
 		return;
 
 	advice = madvise_options[stress_mwcsizemodn(madvise_options_elements)];
-#if defined(MADV_HWPOISON)
+#if defined(SHIM_MADV_HWPOISON)
 	/* We really don't want to do this */
-        if (advice == MADV_HWPOISON)
+        if (advice == SHIM_MADV_HWPOISON)
 		return;
 #endif
-	if (LIKELY(madvise(mr_node->mmap_addr, mr_node->mmap_size, advice) == 0))
+	if (LIKELY(shim_madvise(mr_node->mmap_addr, mr_node->mmap_size, advice) == 0))
 		ctxt->count[idx] += 1.0;
 }
 #endif
@@ -1909,17 +1909,17 @@ static void stress_mmaprandom_numa_move(mr_ctxt_t *ctxt, const int idx)
 static void stress_mmaprandom_process_madvise(mr_ctxt_t *ctxt, const int idx)
 {
 	static const int proc_advice[] = {
-#if defined(MADV_COLD)
-		MADV_COLD,
+#if defined(SHIM_MADV_COLD)
+		SHIM_MADV_COLD,
 #endif
-#if defined(MADV_COLLAPSE)
-		MADV_COLLAPSE,
+#if defined(SHIM_MADV_COLLAPSE)
+		SHIM_MADV_COLLAPSE,
 #endif
-#if defined(MADV_PAGEOUT)
-		MADV_PAGEOUT,
+#if defined(SHIM_MADV_PAGEOUT)
+		SHIM_MADV_PAGEOUT,
 #endif
-#if defined(MADV_WILLNEED)
-		MADV_WILLNEED,
+#if defined(SHIM_MADV_WILLNEED)
+		SHIM_MADV_WILLNEED,
 #endif
 		0,
 	};
