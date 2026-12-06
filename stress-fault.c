@@ -197,8 +197,8 @@ redo:
 		stress_memory_anon_name_set(ptr, page_size, "page-fault-major");
 
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
-		if (madvise((void *)ptr, page_size, MADV_DONTNEED) == 0) {
+    defined(SHIM_MADV_DONTNEED)
+		if (shim_madvise((void *)ptr, page_size, SHIM_MADV_DONTNEED) == 0) {
 			t = stress_time_now();
 			*vptr ^= 0xff;	/* Cause the page fault */
 			duration += stress_time_now() - t;
@@ -207,8 +207,8 @@ redo:
 #endif
 
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_PAGEOUT)
-		if (madvise((void *)ptr, page_size, MADV_PAGEOUT) == 0) {
+    defined(SHIM_MADV_PAGEOUT)
+		if (shim_madvise((void *)ptr, page_size, SHIM_MADV_PAGEOUT) == 0) {
 			t = stress_time_now();
 			*vptr ^= 0xff;	/* Cause the page fault */
 			duration += stress_time_now() - t;
@@ -241,8 +241,8 @@ next:
 					stress_put_uint8(*ptr);
 					stress_memory_anon_name_set(ptr, page_size, "page-fault-minor");
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
-					if (madvise((void *)ptr, page_size, MADV_DONTNEED) == 0) {
+    defined(SHIM_MADV_DONTNEED)
+					if (shim_madvise((void *)ptr, page_size, SHIM_MADV_DONTNEED) == 0) {
 						t = stress_time_now();
 						stress_put_uint8(*ptr);
 						duration += stress_time_now() - t;
@@ -304,7 +304,7 @@ static const stress_exercises_t exercises[] = {
 	STRESS_EX_SYSCALL("mmap"),
 	STRESS_EX_SYSCALL("munmap"),
 #if defined(HAVE_MADVISE) &&	\
-    (defined(MADV_DONTNEED) || defined(MADV_PAGEOUT))
+    (defined(SHIM_MADV_DONTNEED) || defined(SHIM_MADV_PAGEOUT))
 	STRESS_EX_SYSCALL("madvise"),
 #endif
 	STRESS_EX_END,
