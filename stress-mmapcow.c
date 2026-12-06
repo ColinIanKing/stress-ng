@@ -69,11 +69,11 @@ static void stress_mmapcow_force_unmap(
 	const size_t buf_size,
 	const size_t page_size)
 {
-#if defined(MADV_DONTNEED)
-	(void)madvise((void *)buf, buf_size, MADV_DONTNEED);
+#if defined(SHIM_MADV_DONTNEED)
+	(void)shim_madvise((void *)buf, buf_size, SHIM_MADV_DONTNEED);
 #endif
-#if defined(MADV_FREE)
-	(void)madvise((void *)buf, buf_size, MADV_FREE);
+#if defined(SHIM_MADV_FREE)
+	(void)shim_madvise((void *)buf, buf_size, SHIM_MADV_FREE);
 #endif
 	if (munmap((void *)buf, buf_size) < 0) {
 		pr_fail("%s: munmap of %zu pages failed, errno=%d (%s)\n",
@@ -105,9 +105,9 @@ static int OPTIMIZE3 stress_mmapcow_modify_unmap(
 
 	(void)flags;
 
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 	if (flags & MMAPCOW_FREE)
-		(void)madvise((void *)page, page_size, MADV_FREE);
+		(void)shim_madvise((void *)page, page_size, SHIM_MADV_FREE);
 #endif
 	/* Time duration of page touch + page fault */
 	t1 = stress_time_now();
@@ -121,9 +121,9 @@ PRAGMA_UNROLL_N(8)
 	(*duration) += (t2 - t1);
 	(*count) += 1;
 
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 	if (flags & MMAPCOW_FREE)
-		(void)madvise((void *)page, page_size, MADV_FREE);
+		(void)shim_madvise((void *)page, page_size, SHIM_MADV_FREE);
 #endif
 	if (UNLIKELY(munmap((void *)page, page_size) < 0)) {
 		if (errno == ENOMEM) {
@@ -190,14 +190,14 @@ static int stress_mmapcow_exercise(
 		}
 	}
 #endif
-#if defined(MADV_COLLAPSE)
-	(void)madvise((void *)buf, *buf_size, MADV_COLLAPSE);
+#if defined(SHIM_MADV_COLLAPSE)
+	(void)shim_madvise((void *)buf, *buf_size, SHIM_MADV_COLLAPSE);
 #endif
-#if defined(MADV_DONTNEED)
-	(void)madvise((void *)buf, *buf_size, MADV_DONTNEED);
+#if defined(SHIM_MADV_DONTNEED)
+	(void)shim_madvise((void *)buf, *buf_size, SHIM_MADV_DONTNEED);
 #endif
-#if defined(MADV_MERGEABLE)
-	(void)madvise((void *)buf, *buf_size, MADV_MERGEABLE);
+#if defined(SHIM_MADV_MERGEABLE)
+	(void)shim_madvise((void *)buf, *buf_size, SHIM_MADV_MERGEABLE);
 #endif
 
 	/* Low memory? Start again.. */
@@ -307,9 +307,9 @@ static int stress_mmapcow_exercise(
 		/* Populate 1 random page, unmap all */
 		offset = stress_mwc64modn(n_pages) * page_size;
 		(void)shim_memset(buf + offset, 0xff, page_size);
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 		if (*flags & MMAPCOW_FREE)
-			(void)madvise((void *)(buf + offset), page_size, MADV_FREE);
+			(void)shim_madvise((void *)(buf + offset), page_size, SHIM_MADV_FREE);
 #endif
 		(void)munmap((void *)buf, *buf_size);
 		stress_bogo_inc(args);
@@ -317,11 +317,11 @@ static int stress_mmapcow_exercise(
 	case 7:
 		for (i = 0, ptr = buf; stress_continue(args) && i < n_pages; i++, ptr += page_size) {
 			offset = stress_mwc64modn((uint64_t)n_pages) * page_size;
-#if defined(MADV_MERGEABLE) &&	\
-    defined(MADV_UNMERGEABLE)
+#if defined(SHIM_MADV_MERGEABLE) &&	\
+    defined(SHIM_MADV_UNMERGEABLE)
 			/* Random mergeable advice */
-			(void)madvise((void *)(buf + offset), page_size,
-					stress_mwc1() ? MADV_MERGEABLE : MADV_UNMERGEABLE);
+			(void)shim_madvise((void *)(buf + offset), page_size,
+					stress_mwc1() ? SHIM_MADV_MERGEABLE : SHIM_MADV_UNMERGEABLE);
 #endif
 			/* Sequential page unmapping */
 			if (UNLIKELY(stress_mmapcow_modify_unmap(args, buf, *buf_size,
@@ -421,7 +421,7 @@ static int stress_mmapcow(stress_args_t *args)
 		flags |= MMAPCOW_FORK;
 
 	if (mmapcow_free) {
-#if defined(MADV_FREE)
+#if defined(SHIM_MADV_FREE)
 		flags |= MMAPCOW_FREE;
 #else
 		if (stress_instance_zero(args))
