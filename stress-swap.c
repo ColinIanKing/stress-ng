@@ -115,9 +115,8 @@ static const stress_opt_t opts[] = {
 #if defined(HAVE_SYS_SWAP_H) &&	\
     defined(HAVE_SWAP)
 
-#if defined(MADV_PAGEOUT) &&	\
+#if defined(SHIM_MADV_PAGEOUT) &&	\
     defined(__linux__)
-
 /*
  *  stress_swap_self()
  *	swap pages out of process
@@ -137,7 +136,7 @@ static void stress_swap_self(const size_t page_size)
 		if (shim_strncmp("[v", mmap->path, 2) == 0)
 			continue;
 
-		(void)madvise((void *)mmap->mmap_begin, mmap->size, MADV_PAGEOUT);
+		(void)shim_madvise((void *)mmap->mmap_begin, mmap->size, SHIM_MADV_PAGEOUT);
 	}
 
 	stress_mmaps_free(&mmaps);
@@ -455,7 +454,7 @@ static int stress_swap_child(stress_args_t *args, void *context)
 			const char *p_end = ptr + mmap_size;
 			char *p;
 
-#if defined(MADV_WILLNEED)
+#if defined(SHIM_MADV_WILLNEED)
 			(void)shim_madvise(ptr, mmap_size, SHIM_MADV_WILLNEED);
 #endif
 			/* Add simple check value to start of each page */
@@ -465,10 +464,10 @@ static int stress_swap_child(stress_args_t *args, void *context)
 				(void)shim_memset(p, (int)i, page_size);
 				*up = (uintptr_t)p;
 			}
-#if defined(MADV_PAGEOUT)
+#if defined(SHIM_MADV_PAGEOUT)
 			(void)shim_madvise(ptr, mmap_size, SHIM_MADV_PAGEOUT);
 #endif
-#if defined(MADV_PAGEOUT) &&	\
+#if defined(SHIM_MADV_PAGEOUT) &&	\
     defined(__linux__)
 			if (swap_self)
 				stress_swap_self(args->page_size);
