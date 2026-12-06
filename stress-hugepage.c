@@ -262,8 +262,8 @@ static OPTIMIZE3 void *stress_hugepage_pthread(void *arg)
 	const bool madv_remove = hugepage_info->remove;
 	uint64_t counter = stress_mwc64();
 
-#if defined(MADV_RANDOM)
-	(void)madvise((void *)addr64, hugepage_info->size, MADV_RANDOM);
+#if defined(SHIM_MADV_RANDOM)
+	(void)shim_madvise((void *)addr64, hugepage_info->size, SHIM_MADV_RANDOM);
 #endif
 	do {
 		register const size_t offset = func(n_normal_pages) * page_scale;
@@ -274,20 +274,20 @@ static OPTIMIZE3 void *stress_hugepage_pthread(void *arg)
 		/* ensure page has some non-zero data in it */
 		page64[0] = counter++;
 		page64[1] = counter++;
-#if defined(MADV_DONTNEED)
+#if defined(SHIM_MADV_DONTNEED)
 		if (madv_dontneed)
-			madv_count += (madvise((void *)page64, page_size, MADV_DONTNEED) == 0);
+			madv_count += (shim_madvise((void *)page64, page_size, SHIM_MADV_DONTNEED) == 0);
 #endif
-#if defined(MADV_REMOVE)
+#if defined(SHIM_MADV_REMOVE)
 		if (madv_remove)
-			madv_count += (madvise((void *)page64, page_size, MADV_REMOVE) == 0);
+			madv_count += (shim_madvise((void *)page64, page_size, SHIM_MADV_REMOVE) == 0);
 #endif
 		mprt_count += (mprotect((void *)page64, page_size, PROT_READ) == 0);
 		mprt_count += (mprotect((void *)page64, page_size, PROT_READ | PROT_WRITE) == 0);
 		hugepage_info->pthread_mprt_count += mprt_count;
-#if defined(MADV_WILLNEED)
+#if defined(SHIM_MADV_WILLNEED)
 		if (madv_dontneed)
-			madv_count += (madvise((void *)page64, page_size, MADV_WILLNEED) == 0);
+			madv_count += (shim_madvise((void *)page64, page_size, SHIM_MADV_WILLNEED) == 0);
 #endif
 		page64[0] = counter++;
 		page64[1] = counter++;
@@ -386,13 +386,13 @@ static int stress_hugepage(stress_args_t *args)
 	}
 
 	/* ensure pages are populated */
-#if defined(MADV_POPULATE_WRITE)
-	(void)madvise((void *)hugepage_info.addr64, hugepage_info.size, MADV_POPULATE_WRITE);
+#if defined(SHIM_MADV_POPULATE_WRITE)
+	(void)shim_madvise((void *)hugepage_info.addr64, hugepage_info.size, SHIM_MADV_POPULATE_WRITE);
 #endif
 	stress_mmap_set_light((void *)hugepage_info.addr64, hugepage_info.size, args->page_size);
 
-#if defined(MADV_HUGEPAGE)
-	if (madvise((void *)hugepage_info.addr64, hugepage_info.size, MADV_HUGEPAGE) < 0) {
+#if defined(SHIM_MADV_HUGEPAGE)
+	if (shim_madvise((void *)hugepage_info.addr64, hugepage_info.size, SHIM_MADV_HUGEPAGE) < 0) {
 		pr_inf_skip("%s: madvise MADV_HUGEPAGE failed, errno=%d (%s), skipping stressor\n",
 			args->name, errno, strerror(errno));
 		rc = EXIT_NO_RESOURCE;
@@ -417,16 +417,16 @@ static int stress_hugepage(stress_args_t *args)
 		register int madv_count = 0;
 
 		/* try to force mapping into huge pages */
-#if defined(MADV_HUGEPAGE)
-		madv_count += (madvise((void *)hugepage_info.addr64, hugepage_info.size, MADV_HUGEPAGE) == 0);
+#if defined(SHIM_MADV_HUGEPAGE)
+		madv_count += (shim_madvise((void *)hugepage_info.addr64, hugepage_info.size, SHIM_MADV_HUGEPAGE) == 0);
 #endif
 		/* try to collapse pages into huge pages */
-#if defined(MADV_COLLAPSE)
-		madv_count += (madvise((void *)hugepage_info.addr64, hugepage_info.size, MADV_COLLAPSE) == 0);
+#if defined(SHIM_MADV_COLLAPSE)
+		madv_count += (shim_madvise((void *)hugepage_info.addr64, hugepage_info.size, SHIM_MADV_COLLAPSE) == 0);
 #endif
 		/* try to keep pages in core */
-#if defined(MADV_WILLNEED)
-		madv_count += (madvise((void *)hugepage_info.addr64, hugepage_info.size, MADV_WILLNEED) == 0);
+#if defined(SHIM_MADV_WILLNEED)
+		madv_count += (shim_madvise((void *)hugepage_info.addr64, hugepage_info.size, SHIM_MADV_WILLNEED) == 0);
 #endif
 		hugepage_info.main_madv_count += madv_count;
 		if ((counter++ & 0xfff) == 0)
