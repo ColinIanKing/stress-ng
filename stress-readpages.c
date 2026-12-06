@@ -380,14 +380,14 @@ static int stress_readpages(stress_args_t *args)
 	}
 
 	idx = 0;
-#if defined(MADV_HUGEPAGE)
-	advice[idx++] = MADV_HUGEPAGE;
+#if defined(SHIM_MADV_HUGEPAGE)
+	advice[idx++] = SHIM_MADV_HUGEPAGE;
 #endif
-#if defined(MADV_COLLAPSE)
-	advice[idx++] = MADV_COLLAPSE;
+#if defined(SHIM_MADV_COLLAPSE)
+	advice[idx++] = SHIM_MADV_COLLAPSE;
 #endif
-#if defined(MADV_POPULATE_READ)
-	advice[idx++] = MADV_POPULATE_READ;
+#if defined(SHIM_MADV_POPULATE_READ)
+	advice[idx++] = SHIM_MADV_POPULATE_READ;
 #endif
 	for (i = 0; i < idx; i++)
 		stress_madvise_pid_all_pages(pid, &advice[i], 1);
