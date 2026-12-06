@@ -83,10 +83,10 @@ static int stress_mseal_expect_error(
 }
 
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
+    defined(SHIM_MADV_DONTNEED)
 static int stress_mseal_madvise_dontneed(stress_args_t *args)
 {
-	return stress_mseal_expect_error(args, madvise(mapping, mapping_size, MADV_DONTNEED),
+	return stress_mseal_expect_error(args, shim_madvise(mapping, mapping_size, SHIM_MADV_DONTNEED),
 		"madvise() using MADV_DONTNEED", -1, EPERM);
 }
 #endif
@@ -272,7 +272,7 @@ static int stress_mseal_supported(const char *name)
 
 static const mseal_func_t mseal_funcs[] = {
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
+    defined(SHIM_MADV_DONTNEED)
 	stress_mseal_madvise_dontneed,
 #endif
 #if defined(HAVE_MREMAP) &&	\
