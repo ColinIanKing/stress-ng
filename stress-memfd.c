@@ -127,7 +127,7 @@ static void stress_memfd_fill_pages_generic(const uint64_t val, void *ptr, const
 }
 
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_PAGEOUT)
+    defined(SHIM_MADV_PAGEOUT)
 /*
  *  stress_memfd_check()
  *	check if buffer buf contains uint64_t values val, return true if OK, false if not
@@ -217,7 +217,7 @@ static int stress_memfd_child(stress_args_t *args, void *context)
 #endif
 
 #if !defined(HAVE_MADVISE) ||	\
-    !defined(MADV_PAGEOUT)
+    !defined(SHIM_MADV_PAGEOUT)
 	if (memfd_zap_pte) {
 		if (stress_instance_zero(args)) {
 			pr_inf("%s: disabling --memfd-zap-pte, madvise() "
@@ -467,7 +467,7 @@ memfd_unmap:
 				(void)munmap(maps[i], size);
 		}
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_PAGEOUT)
+    defined(SHIM_MADV_PAGEOUT)
 		if (UNLIKELY(memfd_zap_pte)) {
 			/*
 			 *  Check for zap_pte bug, see Linux commit
@@ -489,7 +489,7 @@ memfd_unmap:
 				val = stress_mwc64();
 				stress_memfd_fill_pages_generic(val, buf, test_size);
 
-				if (UNLIKELY(madvise(buf, test_size, MADV_PAGEOUT) < 0))
+				if (UNLIKELY(shim_madvise(buf, test_size, SHIM_MADV_PAGEOUT) < 0))
 					goto buf_unmap;
 				if (UNLIKELY(ftruncate(fds[i], (off_t)page_size) < 0))
 					goto buf_unmap;
