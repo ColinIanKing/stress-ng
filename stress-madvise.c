@@ -554,18 +554,18 @@ static int stress_madvise(stress_args_t *args)
 
 			/* Exercise no-op madvise on 0 size */
 			invalid_size = (size_t)stress_uint64_zero_get();
-			(void)madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
+			(void)shim_madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
 
 			/* Invalid sizes, EINVAL */
 			invalid_size = stress_invalid_size_t() & ~(page_size - 1);
-			(void)madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
+			(void)shim_madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
 
 			/* Invalid sizes, ENOMEM */
 			invalid_size = stress_invalid_size_t() & ~(page_size - 1) & 0xffffffff;
-			(void)madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
+			(void)shim_madvise((void *)buf, invalid_size, SHIM_MADV_NORMAL);
 
 			/* Invalid advice option, EINVAL */
-			(void)madvise((void *)buf, ctxt.madvise_bytes, stress_invalid_int());
+			(void)shim_madvise((void *)buf, ctxt.madvise_bytes, stress_invalid_int());
 		}
 #endif
 
@@ -585,7 +585,7 @@ static int stress_madvise(stress_args_t *args)
 
 				buf[n] = v;
 			}
-			if (madvise((void *)buf, ctxt.madvise_bytes, SHIM_MADV_FREE) != 0)
+			if (shim_madvise((void *)buf, ctxt.madvise_bytes, SHIM_MADV_FREE) != 0)
 				goto madv_free_out;
 			if (lseek(fd, 0, SEEK_SET) != 0)
 				goto madv_free_out;
@@ -609,10 +609,10 @@ madv_free_out:
 			void *bad_addr = (void *)(~(uintptr_t)0 & ~(page_size -1));
 
 			/* Invalid madvise on unmapped pages */
-			(void)madvise((void *)buf, ctxt.madvise_bytes, SHIM_MADV_NORMAL);
+			(void)shim_madvise((void *)buf, ctxt.madvise_bytes, SHIM_MADV_NORMAL);
 
 			/* Invalid madvise on wrapped address */
-			(void)madvise(bad_addr, page_size * 2, SHIM_MADV_NORMAL);
+			(void)shim_madvise(bad_addr, page_size * 2, SHIM_MADV_NORMAL);
 		}
 #endif
 
@@ -620,7 +620,7 @@ madv_free_out:
 		 * Some systems allow zero sized page zero madvise
 		 * to see if that madvice is implemented, so try this
 		 */
-		(void)madvise(NULL, 0, stress_advice_check(madvise_options[advice]));
+		(void)shim_madvise(NULL, 0, stress_advice_check(madvise_options[advice]));
 		advice++;
 		advice = (advice >= madvise_options_elements) ? 0: advice;
 
