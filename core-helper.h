@@ -114,6 +114,8 @@ extern WARN_UNUSED uid_t stress_invalid_uid(void);
 extern WARN_UNUSED size_t stress_invalid_size_t(void);
 extern WARN_UNUSED off_t stress_invalid_off_t(void);
 extern WARN_UNUSED clockid_t stress_invalid_clockid_t(void);
+#if defined(HAVE_TIMER_T)
 extern WARN_UNUSED timer_t stress_invalid_timer_t(void);
+#endif
 
 #endif

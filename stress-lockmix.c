@@ -80,6 +80,7 @@ static const stress_help_t help[] = {
 #define LOCKMIX_TYPE_LOCKOFD	(3)	/* lockofd */
 
 #if defined(HAVE_LIB_RT) &&		\
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE)
 #define LOCKMIX_USE_TIMER

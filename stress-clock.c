@@ -463,7 +463,8 @@ static int stress_clock(stress_args_t *args)
 #endif
 
 
-#if defined(HAVE_TIMER_CREATE) &&	\
+#if defined(HAVE_TIMER_T) &&		\
+    defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_GETTIME) &&	\
     defined(HAVE_TIMER_GETOVERRUN) &&	\
@@ -628,7 +629,8 @@ static const stress_exercises_t exercises[] = {
     defined(ADJ_SETOFFSET)
 	STRESS_EX_SYSCALL("clock_adjtime"),
 #endif
-#if defined(HAVE_TIMER_CREATE) &&	\
+#if defined(HAVE_TIMER_T) &&		\
+    defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_GETTIME) &&	\
     defined(HAVE_TIMER_GETOVERRUN) &&	\

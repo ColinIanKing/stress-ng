@@ -1964,6 +1964,7 @@ static void bad_time(stress_bad_addr_t *ba, volatile uint64_t *counter)
 }
 
 #if defined(HAVE_LIB_RT) &&	\
+    defined(HAVE_TIMER_T) &&	\
     defined(HAVE_TIMER_CREATE)
 static void bad_timer_create(stress_bad_addr_t *ba, volatile uint64_t *counter)
 {
@@ -2412,6 +2413,7 @@ static const stress_bad_syscall_t bad_syscalls[] = {
 #endif
 	bad_time,
 #if defined(HAVE_LIB_RT) &&	\
+    defined(HAVE_TIMER_T) &&	\
     defined(HAVE_TIMER_CREATE)
 	bad_timer_create,
 #endif

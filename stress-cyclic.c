@@ -342,6 +342,7 @@ static int stress_cyclic_pselect(
 #endif
 
 #if defined(HAVE_CLOCK_GETTIME) &&	\
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_SETTIME)
@@ -542,6 +543,7 @@ static const stress_cyclic_method_info_t cyclic_methods[] = {
 #endif
 
 #if defined(HAVE_CLOCK_GETTIME) &&	\
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_SETTIME)

@@ -39,6 +39,7 @@ static const stress_opt_t opts[] = {
 };
 
 #if defined(HAVE_LIB_RT) &&		\
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_SETTIME)

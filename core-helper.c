@@ -2209,6 +2209,7 @@ clockid_t stress_invalid_clockid_t(void)
 	return (clockid_t)~stress_uint64_zero_get();
 }
 
+#if defined(HAVE_TIMER_T)
 /*
  *  stress_invalid_timer_t()
  *  	return invalid timer_t
@@ -2217,3 +2218,4 @@ timer_t stress_invalid_timer_t(void)
 {
 	return (timer_t)(uintptr_t)~stress_uint64_zero_get();
 }
+#endif

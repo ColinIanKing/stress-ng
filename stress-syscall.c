@@ -6907,6 +6907,7 @@ static int syscall_time(void)
 }
 
 #if defined(HAVE_LIB_RT) &&             \
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&       \
     defined(HAVE_TIMER_DELETE)
 #define HAVE_SYSCALL_TIMER_CREATE
@@ -6932,6 +6933,7 @@ static int syscall_timer_create(void)
 #endif
 
 #if defined(HAVE_LIB_RT) &&             \
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&       \
     defined(HAVE_TIMER_DELETE)
 #define HAVE_SYSCALL_TIMER_DELETE
@@ -7030,6 +7032,7 @@ static int syscall_timerfd_settime(void)
 #endif
 
 #if defined(HAVE_LIB_RT) &&             \
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&       \
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_GETTIME)
@@ -7061,6 +7064,7 @@ static int syscall_timer_gettime(void)
 #endif
 
 #if defined(HAVE_LIB_RT) &&             \
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&       \
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_GETOVERRUN)
@@ -7091,6 +7095,7 @@ static int syscall_timer_getoverrun(void)
 #endif
 
 #if defined(HAVE_LIB_RT) &&             \
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&       \
     defined(HAVE_TIMER_DELETE) &&	\
     defined(HAVE_TIMER_SETTIME) &&	\

@@ -125,6 +125,7 @@ typedef struct {
 	int pty;
 #endif
 #if defined(HAVE_LIB_RT) &&		\
+    defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(SIGUNUSED)
