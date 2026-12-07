@@ -163,7 +163,7 @@ static int stress_userfaultfd_clone(void *arg)
 		register uint8_t *ptr;
 		register const uint8_t *end = c->data + c->sz;
 
-#if defined(MADV_DONTNEED)
+#if defined(SHIM_MADV_DONTNEED)
 		/* hint we don't need these pages */
 		if (UNLIKELY(shim_madvise(c->data, c->sz, SHIM_MADV_DONTNEED) < 0)) {
 			pr_fail("%s: madvise failed, errno=%d (%s)\n",
