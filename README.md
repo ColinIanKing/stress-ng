@@ -762,16 +762,17 @@ Julee, Jules Maselbas, Julien Olivain, Kenny Gong, Khalid Elmously, Khem Raj,
 Kito Cheng, Liew Rui Yan, Luca Pizzamiglio, Luis Chamberlain,
 Luis Henriques, Lukas Durfina, Mark Zhuang, Matteo Italia, Matthew Tippett,
 Mauricio Faria de Oliveira, Maxime Chevallier, Max Kellermann, Maya Rashish,
-Mayuresh Chitale, Mehmet Basaran, Meysam Azad, Michael Liebert, Michael Newman,
-Mike Christie, Mike Koreneff, Minkwind, Munehisa Kamata, Myd Xia, Nick Hanley,
-Nicolas Bouton, Nikolas Kyx, Nysal Jan K.A, Pablo Ridolfi, Paul Menzel,
-Pierre Ducroquet, Piyush Goyal, Po-Hsi Lin, Pranav P, Qiao Zhao,
-Ralf Ramsauer, Rosen Penev, Rulin Huang, Sascha Hauer, Sergey Fedorov,
-Sergey Matyukevich, Shifrin Dmitry, Shoily Rahman, Siddhesh Poyarekar,
-Steven Hahn, Stian Onarheim, Thadeu Lima de Souza Cascardo, Thia Wyrod,
-Thinh Tran, Thomas Weißschuh, Tim Gardner, Tim Gates, Tim Orling,
-Tommi Rantala, Witold Baryluk, Woodrow Shen, Yiwei Lin, Yong-Xuan Wang,
-Zhang Yi, Zhao Qiao, Zhaolong Zhang, Zhiyi Sun, Zong Li.
+Mayuresh Chitale, Mehmet Basaran, Meiyou Hr, Meysam Azad, Michael Liebert,
+Michael Newman, Mike Christie, Mike Koreneff, Minkwind, Munehisa Kamata,
+Myd Xia, Nick Hanley, Nicolas Bouton, Nikolas Kyx, Nysal Jan K.A,
+Pablo Ridolfi, Paul Menzel, Pierre Ducroquet, Piyush Goyal, Po-Hsi Lin,
+Pranav P, Qiao Zhao, Ralf Ramsauer, Rosen Penev, Rulin Huang, Sascha Hauer,
+Sergey Fedorov, Sergey Matyukevich, Shifrin Dmitry, Shoily Rahman,
+Siddhesh Poyarekar, Steven Hahn, Stian Onarheim,
+Thadeu Lima de Souza Cascardo, Thia Wyrod, Thinh Tran, Thomas Weißschuh,
+Tim Gardner, Tim Gates, Tim Orling, Tommi Rantala, Witold Baryluk,
+Woodrow Shen, Yiwei Lin, Yong-Xuan Wang, Zhang Yi, Zhao Qiao,
+Zhaolong Zhang, Zhiyi Sun, Zong Li.
 
 ## Static Analysis
 
