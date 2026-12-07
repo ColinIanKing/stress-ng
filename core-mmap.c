@@ -280,6 +280,17 @@ void *stress_mmap_anon_shared(const size_t length, const int prot)
 #endif
 }
 
+/*
+ *  MAP_HUGE_2MB and MAP_HUGE_1GB are defined in <linux/mman.h> which
+ *  is not included here, so provide fallbacks from MAP_HUGE_SHIFT
+ */
+#if !defined(MAP_HUGE_2MB) && defined(MAP_HUGE_SHIFT)
+#define MAP_HUGE_2MB	(21 << MAP_HUGE_SHIFT)
+#endif
+#if !defined(MAP_HUGE_1GB) && defined(MAP_HUGE_SHIFT)
+#define MAP_HUGE_1GB	(30 << MAP_HUGE_SHIFT)
+#endif
+
 #if defined(MAP_HUGETLB) &&	\
     (defined(MAP_HUGE_2MB) ||	\
      defined(MAP_HUGE_1GB))
