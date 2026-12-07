@@ -223,6 +223,10 @@ typedef int64_t		shim_off64_t;
 #define SHIM_MADV_DONTNEED_LOCKED MADV_DONTNEED_LOCKED
 #endif
 
+#if defined(MADV_HWPOISON)
+#define SHIM_MADV_HWPOISON	MADV_HWPOISON
+#endif
+
 #if defined(MADV_COLLAPSE)
 #define SHIM_MADV_COLLAPSE	MADV_COLLAPSE
 #endif
