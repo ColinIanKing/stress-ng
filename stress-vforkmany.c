@@ -194,14 +194,14 @@ static int stress_vforkmany(stress_args_t *args)
 			size_t n_advice = 0;
 
 			(void)shim_memset(advice, 0, sizeof(advice));
-#if defined(MADV_NORMAL)
-			advice[n_advice++] = MADV_NORMAL;
+#if defined(SHIM_MADV_NORMAL)
+			advice[n_advice++] = SHIM_MADV_NORMAL;
 #endif
-#if defined(MADV_HUGEPAGE)
-			advice[n_advice++] = MADV_HUGEPAGE;
+#if defined(SHIM_MADV_HUGEPAGE)
+			advice[n_advice++] = SHIM_MADV_HUGEPAGE;
 #endif
-#if defined(MADV_SEQUENTIAL)
-			advice[n_advice++] = MADV_SEQUENTIAL;
+#if defined(SHIM_MADV_SEQUENTIAL)
+			advice[n_advice++] = SHIM_MADV_SEQUENTIAL;
 #endif
 			if (n_advice)
 				stress_madvise_pid_all_pages(getpid(), advice, n_advice);
@@ -259,17 +259,17 @@ vfork_again:
 
 					(void)shim_memset(advice, 0, sizeof(advice));
 
-#if defined(MADV_MERGEABLE)
-					advice[n_advice++] = MADV_MERGEABLE;
+#if defined(SHIM_MADV_MERGEABLE)
+					advice[n_advice++] = SHIM_MADV_MERGEABLE;
 #endif
-#if defined(MADV_WILLNEED)
-					advice[n_advice++] = MADV_WILLNEED;
+#if defined(SHIM_MADV_WILLNEED)
+					advice[n_advice++] = SHIM_MADV_WILLNEED;
 #endif
-#if defined(MADV_HUGEPAGE)
-					advice[n_advice++] = MADV_HUGEPAGE;
+#if defined(SHIM_MADV_HUGEPAGE)
+					advice[n_advice++] = SHIM_MADV_HUGEPAGE;
 #endif
-#if defined(MADV_RANDOM)
-					advice[n_advice++] = MADV_RANDOM;
+#if defined(SHIM_MADV_RANDOM)
+					advice[n_advice++] = SHIM_MADV_RANDOM;
 #endif
 					if (n_advice)
 						stress_madvise_pid_all_pages(getpid(), advice, n_advice);
