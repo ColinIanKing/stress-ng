@@ -163,7 +163,7 @@ static void OPTIMIZE3 stress_tlb_shootdown_child(
 	const size_t page_size,
 	const size_t page_mask,
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
+    defined(SHIM_MADV_DONTNEED)
 	const size_t mmapfd_size,
 	const size_t mmapfd_mask,
 	uint8_t *memfd,
@@ -281,7 +281,7 @@ static int stress_tlb_shootdown(stress_args_t *args)
 	uint32_t tlb_procs;
 	uint32_t i;
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
+    defined(SHIM_MADV_DONTNEED)
 	int fd;
 	int ret;
 	uint8_t *memfd;
@@ -299,7 +299,7 @@ static int stress_tlb_shootdown(stress_args_t *args)
 	}
 
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
+    defined(SHIM_MADV_DONTNEED)
 	ret = stress_fs_temp_dir_make_args(args);
 	if (ret < 0) {
 		rc = stress_exit_status(-ret);
@@ -327,7 +327,7 @@ static int stress_tlb_shootdown(stress_args_t *args)
 		rc = EXIT_NO_RESOURCE;
 		goto err_close;
 	}
-#if defined(MADV_NOHUGEPAGE)
+#if defined(SHIM_MADV_NOHUGEPAGE)
 	(void)shim_madvise(memfd, mmapfd_size, SHIM_MADV_NOHUGEPAGE);
 #endif
 #endif
@@ -339,7 +339,7 @@ static int stress_tlb_shootdown(stress_args_t *args)
 		rc = EXIT_NO_RESOURCE;
 		goto err_munmap_memfd;
 	}
-#if defined(MADV_NOHUGEPAGE)
+#if defined(SHIM_MADV_NOHUGEPAGE)
 	(void)shim_madvise(mem, mmap_size, SHIM_MADV_NOHUGEPAGE);
 #endif
 	stress_memory_anon_name_set(mem, mmap_size, "tlb-shootdown-buffer");
@@ -374,7 +374,7 @@ static int stress_tlb_shootdown(stress_args_t *args)
 					mmap_size, mmap_mask,
 					page_size, page_mask,
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_DONTNEED)
+    defined(SHIM_MADV_DONTNEED)
 					mmapfd_size, mmapfd_mask, memfd,
 #endif
 					s_pids, mem, cpus);
@@ -424,8 +424,8 @@ static int stress_tlb_shootdown(stress_args_t *args)
 		}
 #endif
 #if defined(HAVE_MADVISE) &&	\
-    defined(MADV_NOHUGEPAGE) && 	\
-    defined(MADV_COLLAPSE)
+    defined(SHIM_MADV_NOHUGEPAGE) && 	\
+    defined(SHIM_MADV_COLLAPSE)
 		(void)shim_madvise(mem, mmap_size, SHIM_MADV_COLLAPSE);
 		(void)shim_madvise(mem, mmap_size, SHIM_MADV_NOHUGEPAGE);
 
