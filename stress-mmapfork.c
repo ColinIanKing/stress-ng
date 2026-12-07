@@ -117,6 +117,7 @@ static int stress_mmapfork(stress_args_t *args)
 {
 	stress_pid_t s_pids[MAX_MMAPFORK_PROCS];
 	struct sysinfo info;
+	const size_t max_size = SIZE_MAX - (args->page_size - 1);
 	size_t mmapfork_procs = DEFAULT_MMAPFORK_PROCS;
 	void *ptr;
 	uint64_t segv_count = 0;
@@ -124,7 +125,6 @@ static int stress_mmapfork(stress_args_t *args)
 #if defined(SHIM_MADV_WIPEONFORK)
 	uint8_t *wipe_ptr;
 	const size_t wipe_size = args->page_size;
-	const size_t max_size = SIZE_MAX - (args->page_size - 1);
 
 	bool wipe_ok = false;
 #endif
