@@ -170,35 +170,35 @@ static const stress_vm_madvise_info_t vm_madvise_info[] = {
 	/* No MADVISE, default to normal, ignored */
 	{ "normal",	0 },
 #else
-#if defined(MADV_COLLAPSE)
-	{ "collapse",	MADV_COLLAPSE },
+#if defined(SHIM_MADV_COLLAPSE)
+	{ "collapse",	SHIM_MADV_COLLAPSE },
 #endif
-#if defined(MADV_DONTNEED)
-	{ "dontneed",	MADV_DONTNEED },
+#if defined(SHIM_MADV_DONTNEED)
+	{ "dontneed",	SHIM_MADV_DONTNEED },
 #endif
-#if defined(MADV_HUGEPAGE)
-	{ "hugepage",	MADV_HUGEPAGE },
+#if defined(SHIM_MADV_HUGEPAGE)
+	{ "hugepage",	SHIM_MADV_HUGEPAGE },
 #endif
-#if defined(MADV_MERGEABLE)
-	{ "mergeable",	MADV_MERGEABLE },
+#if defined(SHIM_MADV_MERGEABLE)
+	{ "mergeable",	SHIM_MADV_MERGEABLE },
 #endif
-#if defined(MADV_NOHUGEPAGE)
-	{ "nohugepage",	MADV_NOHUGEPAGE },
+#if defined(SHIM_MADV_NOHUGEPAGE)
+	{ "nohugepage",	SHIM_MADV_NOHUGEPAGE },
 #endif
-#if defined(MADV_NORMAL)
-	{ "normal",	MADV_NORMAL },
+#if defined(SHIM_MADV_NORMAL)
+	{ "normal",	SHIM_MADV_NORMAL },
 #endif
-#if defined(MADV_RANDOM)
-	{ "random",	MADV_RANDOM },
+#if defined(SHIM_MADV_RANDOM)
+	{ "random",	SHIM_MADV_RANDOM },
 #endif
-#if defined(MADV_SEQUENTIAL)
-	{ "sequential",	MADV_SEQUENTIAL },
+#if defined(SHIM_MADV_SEQUENTIAL)
+	{ "sequential",	SHIM_MADV_SEQUENTIAL },
 #endif
-#if defined(MADV_UNMERGEABLE)
-	{ "unmergeable",MADV_UNMERGEABLE },
+#if defined(SHIM_MADV_UNMERGEABLE)
+	{ "unmergeable",SHIM_MADV_UNMERGEABLE },
 #endif
-#if defined(MADV_WILLNEED)
-	{ "willneed",	MADV_WILLNEED},
+#if defined(SHIM_MADV_WILLNEED)
+	{ "willneed",	SHIM_MADV_WILLNEED},
 #endif
 #endif
 };
