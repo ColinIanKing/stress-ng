@@ -357,14 +357,20 @@ int stress_munmap_force(void *addr, const size_t length)
 {
 	int ret;
 	int i;
-#if defined(MAP_HUGETLB) && defined(MAP_HUGE_2MB)
+#if defined(MAP_HUGETLB) &&	\
+    defined(MAP_HUGE_2MB)
 	const uintptr_t size2MB = (1ULL << 21);
 #endif
-#if defined(MAP_HUGETLB) && defined(MAP_HUGE_1GB)
+#if defined(MAP_HUGETLB) &&	\
+    defined(MAP_HUGE_1GB)
 	const uintptr_t size1GB = (1ULL << 30);
 #endif
+#if defined(MAP_HUGETLB) &&	\
+    (defined(MAP_HUGE_1GB) ||	\
+     defined(MAP_HUGE_2MB))
 	const size_t page_size = stress_memory_page_size_get();
 	const size_t max_size = SIZE_MAX - (page_size - 1);
+#endif
 
 	for (i = 1; i <= 10; i++) {
 		int saved_errno;
