@@ -357,16 +357,6 @@ static int apparmor_stress_kernel_interface(stress_args_t *args)
 		}
 
 		/*
-		 *  Replacing should always be atomic and not fail when
-		 *  competing against other stressors if I understand the
-		 *  interface correctly.
-		 */
-		ret = aa_kernel_interface_replace_policy(kern_if,
-			(const char *)g_apparmor_data, g_apparmor_data_len);
-		if (ret < 0)
-			aa_kernel_interface_unref(kern_if);
-
-		/*
 		 *  Removal may fail if another stressor has already removed the
 		 *  policy, so we may get ENOENT
 		 */
@@ -623,17 +613,18 @@ static int apparmor_stress_corruption(stress_args_t *args)
 			return EXIT_FAILURE;
 		}
 		/*
-		 *  Expect EPROTO failures
+		 *  Expect various failures
 		 */
-		ret = aa_kernel_interface_replace_policy(kern_if,
+		ret = aa_kernel_interface_load_policy(kern_if,
 			data_copy, g_apparmor_data_len);
 		if (ret < 0) {
 			j++;
 			if ((errno != EPROTO) &&
 			    (errno != EPROTONOSUPPORT) &&
 			    (errno != ENOENT) &&
+			    (errno != EINVAL) &&
 			    (errno != EEXIST)) {
-				pr_inf("%s: aa_kernel_interface_replace_policy() failed, "
+				pr_inf("%s: aa_kernel_interface_load_policy() failed, "
 					"errno=%d (%s)\n", args->name, errno,
 					strerror(errno));
 			}
@@ -641,6 +632,7 @@ static int apparmor_stress_corruption(stress_args_t *args)
 		} else {
 			(void)shim_memcpy(data_prev, data_copy, g_apparmor_data_len);
 		}
+		(void)aa_kernel_interface_remove_policy(kern_if, "stress_ng_example");
 		aa_kernel_interface_unref(kern_if);
 		i++;
 	} while (stress_apparmor_stress_continue_inc(args, true));

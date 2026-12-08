@@ -987,10 +987,10 @@ stress-apparmor.o: apparmor-data.h
 #  generate apparmor data using minimal core utils tools from apparmor
 #  parser output
 #
-apparmor-data.h: usr.bin.pulseaudio.eg config.h
+apparmor-data.h: apparmor.eg config.h
 	$(PRE_V)if [ -n "$(shell grep '^#define HAVE_APPARMOR' config.h)" ]; then \
-		echo "Generating AppArmor profile from usr.bin.pulseaudio.eg"; \
-		$(APPARMOR_PARSER) -Q usr.bin.pulseaudio.eg  -o apparmor-data.bin >/dev/null 2>&1 ; \
+		echo "Generating AppArmor profile from apparmor.eg"; \
+		$(APPARMOR_PARSER) -Q apparmor.eg -o apparmor-data.bin >/dev/null 2>&1 ; \
 	else \
 		echo "Generating empty AppArmor profile"; \
 		touch apparmor-data.bin; \
