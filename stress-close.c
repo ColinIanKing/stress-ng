@@ -217,6 +217,7 @@ static void *stress_close_func(void *arg)
 	const pid_t mypid = getpid();
 #endif
 	int close_fds = DEFAULT_CLOSE_FDS;
+	int *fds;
 
 	if (!stress_setting_get("close-fds", &close_fds)) {
 		if (g_opt_flags & OPT_FLAGS_MINIMIZE)
@@ -224,6 +225,15 @@ static void *stress_close_func(void *arg)
 		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)
 			close_fds = MAX_CLOSE_FDS;
 	}
+
+	/*
+	 *  MAX_CLOSE_FDS ints (256 KiB) do not fit on the stack of a
+	 *  pthread with default attributes on all systems (128 KiB on
+	 *  musl, 256 KiB on Haiku), so allocate the array
+	 */
+	fds = (int *)calloc((size_t)STRESS_MAXIMUM(close_fds, FDS_TO_DUP), sizeof(*fds));
+	if (!fds)
+		return &g_nowt;
 
 	/*
 	 *  Block all signals, let controlling thread
@@ -239,7 +249,6 @@ static void *stress_close_func(void *arg)
 	while (stress_continue(args)) {
 		const uint64_t delay =
 			stress_close_max_delay_us ? stress_mwc64modn(stress_close_max_delay_us) : 0;
-		int fds[MAX_CLOSE_FDS];
 		int i;
 		int ret;
 		int flag;
@@ -331,6 +340,7 @@ static void *stress_close_func(void *arg)
 		if (valid_fd >= 0)
 			VOID_RET(int, close(valid_fd));
 	}
+	free(fds);
 
 	return &g_nowt;
 }
