@@ -66,13 +66,20 @@ static const stress_opt_t opts[] = {
 	END_OPT,
 };
 
-
 #if defined(HAVE_LIB_PTHREAD)
 
 #define MAX_PTHREADS	(3)
 #define SHM_NAME_LEN	(128)
 #define FDS_START	(1024)
 #define FDS_TO_DUP	(8)
+
+typedef struct stress_close_pthread {
+	pthread_t pthread;	/* pthread */
+	stress_args_t *args;	/* stressor args */
+	int *fds;		/* fds[] array */
+	int close_fds;		/* number of fds in array */
+	int ret;		/* pthread create return */
+} stress_close_pthread_t;
 
 static volatile int stress_close_fd;
 static volatile int stress_close_dupfd;
@@ -211,19 +218,11 @@ static int stress_close_check(stress_args_t *args, int fd)
  */
 static void *stress_close_func(void *arg)
 {
-	stress_pthread_args_t *pargs = (stress_pthread_args_t *)arg;
-	stress_args_t *args = pargs->args;
+	stress_close_pthread_t *pthread = (stress_close_pthread_t *)arg;
+	stress_args_t *args = pthread->args;
 #if defined(F_SETLK)
 	const pid_t mypid = getpid();
 #endif
-	int close_fds = DEFAULT_CLOSE_FDS;
-
-	if (!stress_setting_get("close-fds", &close_fds)) {
-		if (g_opt_flags & OPT_FLAGS_MINIMIZE)
-			close_fds = MIN_CLOSE_FDS;
-		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)
-			close_fds = MAX_CLOSE_FDS;
-	}
 
 	/*
 	 *  Block all signals, let controlling thread
@@ -239,19 +238,18 @@ static void *stress_close_func(void *arg)
 	while (stress_continue(args)) {
 		const uint64_t delay =
 			stress_close_max_delay_us ? stress_mwc64modn(stress_close_max_delay_us) : 0;
-		int fds[MAX_CLOSE_FDS];
 		int i;
 		int ret;
 		int flag;
 		int valid_fd = -1;
 
-		for (i = 0; i < close_fds; i++) {
-			fds[i] = dup2(fileno(stderr), i + FDS_START);
-			if ((valid_fd == -1) && (fds[i] > FDS_START))
-				valid_fd = fds[i];
+		for (i = 0; i < pthread->close_fds; i++) {
+			pthread->fds[i] = dup2(fileno(stderr), i + FDS_START);
+			if ((valid_fd == -1) && (pthread->fds[i] > FDS_START))
+				valid_fd = pthread->fds[i];
 		}
 		for (; i < FDS_TO_DUP; i++)
-			fds[i] = -1;
+			pthread->fds[i] = -1;
 
 		(void)shim_usleep_interruptible(delay);
 		if (stress_close_fd != -1)
@@ -313,7 +311,7 @@ static void *stress_close_func(void *arg)
 		if (ret < 0) {
 			/* failed for some reason, redo close to ensure all fds are closed */
 			for (i = 0; i < FDS_TO_DUP; i++)
-				(void)stress_close_check(args, fds[i]);
+				(void)stress_close_check(args, pthread->fds[i]);
 		}
 		/*
 		 *  close an invalid range of fds
@@ -341,9 +339,8 @@ static void *stress_close_func(void *arg)
  */
 static int stress_close(stress_args_t *args)
 {
-	stress_pthread_args_t pargs;
-	pthread_t pthread[MAX_PTHREADS];
-	int rets[MAX_PTHREADS];
+	stress_close_pthread_t pthreads[MAX_PTHREADS];
+	int close_fds = DEFAULT_CLOSE_FDS;
 	int rc = EXIT_NO_RESOURCE;
 	int ret;
 	const int bad_fd = stress_fs_bad_fd_get();
@@ -369,23 +366,42 @@ static int stress_close(stress_args_t *args)
 		"stress-ng-%d-%" PRIx32, (int)getpid(), stress_mwc32());
 #endif
 
+	if (!stress_setting_get("close-fds", &close_fds)) {
+		if (g_opt_flags & OPT_FLAGS_MINIMIZE)
+			close_fds = MIN_CLOSE_FDS;
+		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)
+			close_fds = MAX_CLOSE_FDS;
+	}
+
 	(void)sigfillset(&stress_close_set);
 
 	stress_close_fd = -1;
 	stress_close_dupfd = -1;
 
-	pargs.args = args;
-	pargs.data = NULL;
-
-	for (i = 0; i < MAX_PTHREADS; i++)
-		rets[i] = -1;
-
 	for (i = 0; i < MAX_PTHREADS; i++) {
-		rets[i] = pthread_create(&pthread[i], NULL, stress_close_func, (void *)&pargs);
-		if (rets[i]) {
+		pthreads[i].ret = -1;
+		pthreads[i].close_fds = close_fds;
+		pthreads[i].args = args;
+		pthreads[i].fds = NULL;
+	}
+
+	/* alloc fds per pthread */
+	for (i = 0; i < MAX_PTHREADS; i++) {
+		pthreads[i].fds = calloc((size_t)close_fds, sizeof(*pthreads[i].fds));
+		if (!pthreads[i].fds) {
+			pr_inf_skip("%s: failed to allocate %d file descriptors, skipping stressor\n",
+				args->name, close_fds);
+			goto tidy_fds_free;
+		}
+	}
+
+	/* create pthreads */
+	for (i = 0; i < MAX_PTHREADS; i++) {
+		pthreads[i].ret = pthread_create(&pthreads[i].pthread, NULL, stress_close_func, &pthreads[i]);
+		if (pthreads[i].ret) {
 			pr_inf("%s: failed to create a pthread, error=%d (%s)\n",
-				args->name, rets[i], strerror(rets[i]));
-			goto tidy;
+				args->name, pthreads[i].ret, strerror(pthreads[i].ret));
+			goto tidy_threads;
 		}
 	}
 
@@ -394,14 +410,14 @@ static int stress_close(stress_args_t *args)
 		ret = stress_fs_temp_dir_make_args(args);
 		if (ret < 0) {
 			rc = stress_exit_status(-ret);
-			goto tidy;
+			goto tidy_threads;
 		}
 		(void)stress_fs_temp_filename_args(args, filename, sizeof(filename), stress_mwc32());
 		file_fd = open(filename, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR);
 		if (file_fd < 0) {
 			pr_err("%s: cannot open '%s'\n", args->name, filename);
 			rc = stress_exit_status(errno);
-			goto tidy;
+			goto tidy_dir;
 		}
 		(void)shim_unlink(filename);
 	}
@@ -567,7 +583,7 @@ static int stress_close(stress_args_t *args)
 				if (stress_close_dupfd != -1)
 					(void)stress_close_check(args, stress_close_dupfd);
 				rc = EXIT_FAILURE;
-				goto tidy;
+				goto tidy_fd;
 			}
 #else
 			UNEXPECTED
@@ -617,15 +633,22 @@ static int stress_close(stress_args_t *args)
 	} while (stress_continue(args));
 
 	rc = close_failure ? EXIT_FAILURE : EXIT_SUCCESS;
-tidy:
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 
-	rate = (duration > 0.0) ? count / duration : 0.0;
-	stress_metrics_set(args, "close calls per sec", rate, STRESS_METRIC_HARMONIC_MEAN);
+#if defined(HAVE_FACCESSAT)
+tidy_fd:
+	if (file_fd >= 0)
+		(void)close(file_fd);
+tidy_dir:
+	(void)stress_fs_temp_dir_rm_args(args);
+#else
+	UNEXPECTED
+#endif
 
+tidy_threads:
 	for (i = 0; i < MAX_PTHREADS; i++) {
-		if (rets[i] == 0) {
-			ret = pthread_join(pthread[i], NULL);
+		if (pthreads[i].ret == 0) {
+			ret = pthread_join(pthreads[i].pthread, NULL);
 			if ((ret) && (ret != ESRCH)) {
 				pr_fail("%s: pthread_join failed (parent), errno=%d (%s)\n",
 					args->name, ret, strerror(ret));
@@ -633,13 +656,14 @@ tidy:
 		}
 	}
 
-#if defined(HAVE_FACCESSAT)
-	if (file_fd >= 0)
-		(void)close(file_fd);
-	(void)stress_fs_temp_dir_rm_args(args);
-#else
-	UNEXPECTED
-#endif
+tidy_fds_free:
+	for (i = 0; i < MAX_PTHREADS; i++) {
+		if (pthreads[i].fds)
+			free(pthreads[i].fds);
+	}
+
+	rate = (duration > 0.0) ? count / duration : 0.0;
+	stress_metrics_set(args, "close calls per sec", rate, STRESS_METRIC_HARMONIC_MEAN);
 
 	return rc;
 }
