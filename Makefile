@@ -1067,7 +1067,7 @@ dist:
 		mascot README.md CITATIONS.md QUICKSTART.md \
 		Dockerfile README.Android test \
 		presentations .github TODO core-perf-event.c \
-		usr.bin.pulseaudio.eg stress-eigen-ops.c \
+		apparmor.eg stress-eigen-ops.c \
 		stress-eigen-ops.cpp core-personality.c bash-completion \
 		example-jobs .travis.yml kernel-coverage.sh \
 		code-of-conduct.txt stress-ng-$(VERSION)
