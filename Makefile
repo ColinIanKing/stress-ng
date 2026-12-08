@@ -18,9 +18,9 @@
 #
 
 #
-# Codename "tenacious task thrasher"
+# Codename "sneaky system smasher"
 #
-VERSION=0.22.02
+VERSION=0.22.03
 
 #
 # Determine supported toolchains
