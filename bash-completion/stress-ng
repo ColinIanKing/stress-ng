@@ -266,6 +266,7 @@ _stress_ng()
 	'--change-cpu' | \
 	'--compact-memory' | \
 	'--config' | \
+	'--cpu-old-metrics' | \
 	'--cpu-online-affinity' | \
 	'--cpu-online-all' | \
 	'--daemon-bloat' | \
