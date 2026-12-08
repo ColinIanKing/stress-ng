@@ -1071,9 +1071,14 @@ size_t stress_exec_text_addr(char **start, char **end)
 #elif defined(__CYGWIN__)
 	extern char WinMainCRTStartup;
 	intptr_t text_start = (intptr_t)&WinMainCRTStartup;
-#else
+#elif defined(HAVE___START)
+	extern char __start;
+	intptr_t text_start = (intptr_t)&__start;
+#elif defined(HAVE__START)
 	extern char _start;
 	intptr_t text_start = (intptr_t)&_start;
+#else
+	intptr_t text_start = (intptr_t)0;
 #endif
 
 #if defined(__APPLE__)
@@ -1086,6 +1091,9 @@ size_t stress_exec_text_addr(char **start, char **end)
 	extern char etext;
 	intptr_t text_end = (intptr_t)&etext;
 #endif
+	if (UNLIKELY((text_start == (intptr_t)0) || (text_end == (intptr_t)0)))
+		return 0;
+
 	if (UNLIKELY(text_end <= text_start))
 		return 0;
 
