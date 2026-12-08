@@ -1,3 +1,9 @@
+stress-ng (0.22.03-1) unstable; urgency=medium
+
+  * Sync to upstream version 0.22.02
+
+ -- Colin Ian King <colin.i.king@gmail.com>  Tue, 8 Dec  2026 14:34:27 +0000
+
 stress-ng (0.22.02-1) unstable; urgency=medium
 
   * Sync to upstream version 0.22.02
