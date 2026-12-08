@@ -220,6 +220,7 @@ const struct option stress_long_options[] = {
 	{ "cpu-load",		1,	NULL,	OPT_cpu_load },
 	{ "cpu-load-slice",	1,	NULL,	OPT_cpu_load_slice },
 	{ "cpu-method",		1,	NULL,	OPT_cpu_method },
+	{ "cpu-old-metrics",	0,	NULL,	OPT_cpu_old_metrics },
 	{ "cpu-online",		1,	NULL,	OPT_cpu_online },
 	{ "cpu-online-affinity",0,	NULL,	OPT_cpu_online_affinity },
 	{ "cpu-online-all",	0,	NULL,	OPT_cpu_online_all },
