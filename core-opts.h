@@ -2003,6 +2003,9 @@ typedef enum {
 	OPT_yield_procs,
 	OPT_yield_sched,
 
+	OPT_zawrs,
+	OPT_zawrs_ops,
+
 	OPT_zero,
 	OPT_zero_ops,
 	OPT_zero_read,

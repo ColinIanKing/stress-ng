@@ -12099,6 +12099,28 @@ default is 2, range 1 to 65536.
 select scheduling policy. Note that deadline, fifo and rr require root privilege.
 .RE
 .TP
+.B RISC-V Zawrs wait stressor (RISC-V)
+.RS 5
+.TQ
+.B \-\-zawrs N
+start N workers that exercise the RISC-V WRS.STO wait instruction. Each worker
+needs two usable CPUs: it pins itself to one and forks a peer pinned to
+another from the same allowed set. Per round the peer arms LR.W then WRS.STO
+on a shared 32-bit sequence word, re-reads the word and re-arms on a spurious
+wake or time-out, then acknowledges. The worker stores the next sequence value
+once the peer is ready; a store between the peer's LR.W and WRS.STO is legal
+and simply ends the wait. Every 64 rounds the peer also exercises the time-out
+path on a word that is never written.
+.PP
+One 5 second phase watchdog fails the worker if a round makes no progress,
+reporting the peer phase and sequence values. It cannot identify the wake
+cause: timer interrupts, preemption or emulation can delay or mask a stall.
+The stressor is skipped unless riscv_hwprobe reports ZAWRS.
+.TP
+.B \-\-zawrs\-ops N
+stop after N acknowledged WRS.STO transactions.
+.RE
+.TP
 .B /dev/zero stressor
 .RS 5
 .TQ

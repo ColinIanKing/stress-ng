@@ -1942,6 +1942,9 @@ const struct option stress_long_options[] = {
 	{ "yield-procs",	1,	NULL,	OPT_yield_procs },
 	{ "yield-sched",	1,	NULL,	OPT_yield_sched },
 
+	{ "zawrs",		1,	NULL,	OPT_zawrs },
+	{ "zawrs-ops",	1,	NULL,	OPT_zawrs_ops },
+
 	{ "zero",		1,	NULL,	OPT_zero },
 	{ "zero-ops",		1,	NULL,	OPT_zero_ops },
 	{ "zero-read",		0,	NULL,	OPT_zero_read },
