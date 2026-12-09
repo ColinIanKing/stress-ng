@@ -817,8 +817,10 @@ static int stress_mmap_get(
 	if (alloc_path) {
 		mmap->path = strdup(tmppath);
 		if (!mmap->path) {
-			if (mmap->addrs)
+			if (mmap->addrs) {
 				free(mmap->addrs);
+				mmap->addrs = NULL;
+			}
 			return -1;
 		}
 	}
@@ -889,12 +891,15 @@ int stress_mmaps_get(
 		stress_mmap_t *mmap = &mmaps->mmaps[i];
 		uintptr_t addr;
 
+		if (mmap->addrs)
+			continue;
+
 		mmap->addrs = (uintptr_t *)calloc(mmaps->mmaps[i].n_pages, sizeof(uintptr_t));
 		if (!mmap->addrs) {
-			for (j = 0; j < i; j++)
-				free(mmaps->mmaps[j].addrs);
-			free(mmaps->mmaps);
+			mmaps->n_mmaps = n_mmaps;
+			stress_mmaps_free(mmaps);
 			mmaps->mmaps = NULL;
+			mmaps->n_mmaps = 0;
 			return -1;
 		}
 
