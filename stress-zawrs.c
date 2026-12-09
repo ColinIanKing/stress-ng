@@ -29,8 +29,9 @@
 #endif
 
 static const stress_help_t help[] = {
-	{ NULL,	"zawrs N",	"start N workers exercising RISC-V WRS.STO waits" },
-	{ NULL,	"zawrs-ops N",	"stop after N completed WRS.STO transactions" },
+	{ NULL,	"zawrs N",	"start N workers exercising RISC-V Zawrs waits" },
+	{ NULL,	"zawrs-method M", "Zawrs wait method: sto (default) or nto" },
+	{ NULL,	"zawrs-ops N",	"stop after N completed Zawrs transactions" },
 	{ NULL,	NULL,		NULL }
 };
 
@@ -52,6 +53,23 @@ static const stress_help_t help[] = {
     defined(RISCV_HWPROBE_EXT_ZAWRS)
 #define STRESS_ZAWRS_SUPPORTED
 #endif
+
+typedef enum {
+	ZAWRS_METHOD_STO = 0,
+	ZAWRS_METHOD_NTO,
+} stress_zawrs_method_t;
+
+static const char *stress_zawrs_method(const size_t i)
+{
+	static const char *methods[] = { "sto", "nto" };
+
+	return (i < SIZEOF_ARRAY(methods)) ? methods[i] : NULL;
+}
+
+static const stress_opt_t opts[] = {
+	{ OPT_zawrs_method, "zawrs-method", TYPE_ID_SIZE_T_METHOD, 0, 0, stress_zawrs_method },
+	END_OPT,
+};
 
 #if defined(STRESS_ZAWRS_SUPPORTED)
 
@@ -89,6 +107,7 @@ typedef struct {
 	uint32_t ready ALIGNED(64);	/* waiter -> writer, per round */
 	uint32_t ack ALIGNED(64);	/* waiter -> writer */
 	uint32_t idle ALIGNED(64);	/* never written, STO time-out probe */
+	uint32_t nto_count ALIGNED(64);	/* waiter, retired WRS.NTO count */
 	uint32_t phase ALIGNED(64);	/* diagnostics only */
 } stress_zawrs_shared_t;
 
@@ -110,7 +129,7 @@ static bool stress_zawrs_pin(const int cpu)
 	cpu_set_t mask;
 
 	CPU_ZERO(&mask);
-	CPU_SET(cpu, &mask);
+	CPU_SET((size_t)cpu, &mask);
 	return sched_setaffinity(0, sizeof(mask), &mask) == 0;
 }
 
@@ -130,7 +149,7 @@ static int stress_zawrs_cpus_get(
 	if (sched_getaffinity(0, sizeof(*mask), mask) < 0)
 		return -1;
 	for (i = 0; i < CPU_SETSIZE; i++) {
-		if (CPU_ISSET(i, mask))
+		if (CPU_ISSET((size_t)i, mask))
 			ids[n++] = i;
 	}
 	if (n < 2)
@@ -285,6 +304,7 @@ static int stress_zawrs(stress_args_t *args)
 	stress_zawrs_shared_t *shared;
 	uint32_t seq = 0;
 	bool peer_gone = false;
+	size_t method = ZAWRS_METHOD_STO;
 
 	if (stress_zawrs_cpus_get(args, &mask, cpus) < 0) {
 		pr_inf_skip("%s: skipping stressor, needs 2 usable CPUs\n",
@@ -296,6 +316,7 @@ static int stress_zawrs(stress_args_t *args)
 		pr_inf_skip("%s: skipping stressor, %s\n", args->name, reason);
 		return EXIT_NO_RESOURCE;
 	}
+	(void)stress_setting_get("zawrs-method", &method);
 
 	shared = (stress_zawrs_shared_t *)stress_mmap_populate(NULL,
 		args->page_size, PROT_READ | PROT_WRITE,
@@ -322,6 +343,7 @@ static int stress_zawrs(stress_args_t *args)
 	} else if (pid == 0) {
 		uint32_t seen = 0;
 		uint32_t round = 0;
+		uint32_t nto_count = 0;
 
 		stress_make_it_fail_set();
 		/* Let the writer see the fault in waitpid, not a harness-wide stop. */
@@ -359,7 +381,8 @@ static int stress_zawrs(stress_args_t *args)
 			if (!stress_continue_flag())
 				break;
 
-			if ((round & (ZAWRS_PROBE_RATE - 1)) == 0) {
+			if ((method == ZAWRS_METHOD_STO) &&
+			    ((round & (ZAWRS_PROBE_RATE - 1)) == 0)) {
 				__atomic_store_n(&shared->phase,
 					ZAWRS_PHASE_PROBE, __ATOMIC_RELAXED);
 				/* no store ever follows, exercises STO timeout */
@@ -375,9 +398,39 @@ static int stress_zawrs(stress_args_t *args)
 			__atomic_store_n(&shared->phase,
 				ZAWRS_PHASE_WAIT, __ATOMIC_RELAXED);
 			for (;;) {
-				stress_asm_riscv_lr_wrs_sto(&shared->seq);
+				uint32_t old;
+
+				if (method == ZAWRS_METHOD_NTO) {
+					/*
+					 *  LR.W, compare the sign-extended
+					 *  old value with the expected
+					 *  sequence, WRS.NTO only if still
+					 *  unchanged. Count only a retired
+					 *  NTO, not a bogo handshake.
+					 */
+					old = stress_asm_riscv_lr_w_wrs_nto(
+						&shared->seq, seen);
+					/* seq is only ever seen or round */
+					if ((old != seen) && (old != round))
+						_exit(EXIT_FAILURE);
+					if (old == seen) {
+						/* saturating, one writer */
+						if (nto_count != UINT32_MAX)
+							nto_count++;
+						__atomic_store_n(
+							&shared->nto_count,
+							nto_count,
+							__ATOMIC_RELAXED);
+					}
+				} else {
+					stress_asm_riscv_lr_wrs_sto(
+						&shared->seq);
+				}
 				cur = __atomic_load_n(&shared->seq,
 					__ATOMIC_ACQUIRE);
+				if ((method == ZAWRS_METHOD_NTO) &&
+				    (cur != seen) && (cur != round))
+					_exit(EXIT_FAILURE);
 				if (cur != seen)
 					break;
 				if (!stress_continue_flag())
@@ -415,6 +468,17 @@ child_done:
 			if (ret == ZAWRS_WAIT_FAIL)
 				rc = EXIT_FAILURE;
 			break;
+		}
+		if (method == ZAWRS_METHOD_NTO) {
+			uint32_t i, jitter = expect & 0x3f;
+
+			/*
+			 *  Bounded post-ready busy jitter, it widens the
+			 *  window in which the peer can retire WRS.NTO
+			 *  and is not evidence of a stalled wait.
+			 */
+			for (i = 0; i < jitter; i++)
+				stress_asm_riscv_pause();
 		}
 		__atomic_store_n(&shared->seq, expect, __ATOMIC_RELEASE);
 
@@ -464,6 +528,24 @@ stop:
 			rc = EXIT_FAILURE;
 		}
 	}
+	if (method == ZAWRS_METHOD_NTO) {
+		uint32_t nto = __atomic_load_n(&shared->nto_count,
+			__ATOMIC_RELAXED);
+
+		if ((rc == EXIT_SUCCESS) && (nto == 0)) {
+			pr_inf_skip("%s: skipping, no WRS.NTO retired before "
+				"stop\n", args->name);
+			rc = EXIT_NO_RESOURCE;
+		} else if (nto > 0) {
+			/* A saturated peer contributes a lower bound to the total. */
+			stress_metrics_set(args, "minimum WRS.NTO waits retired",
+				(double)nto, STRESS_METRIC_TOTAL);
+			if (args->instance == 0)
+				pr_inf("%s: at least %" PRIu32 " WRS.NTO waits "
+					"retired by the first worker's peer\n",
+					args->name, nto);
+		}
+	}
 	(void)munmap((void *)shared, args->page_size);
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 
@@ -475,6 +557,7 @@ const stressor_info_t stress_zawrs_info = {
 	.classifier = CLASS_CPU,
 	.verify = VERIFY_ALWAYS,
 	.help = help,
+	.opts = opts,
 };
 #else
 const stressor_info_t stress_zawrs_info = {
@@ -482,6 +565,7 @@ const stressor_info_t stress_zawrs_info = {
 	.classifier = CLASS_CPU,
 	.verify = VERIFY_NONE,
 	.help = help,
+	.opts = opts,
 	.unimplemented_reason = "Linux RISC-V with LR.W, ZAWRS and affinity"
 };
 #endif

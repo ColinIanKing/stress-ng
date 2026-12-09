@@ -2005,6 +2005,7 @@ typedef enum {
 
 	OPT_zawrs,
 	OPT_zawrs_ops,
+	OPT_zawrs_method,
 
 	OPT_zero,
 	OPT_zero_ops,
