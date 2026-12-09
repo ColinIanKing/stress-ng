@@ -897,10 +897,11 @@ static int stress_procfs(stress_args_t *args)
 {
 	pthread_t pthreads[MAX_PROCFS_THREADS];
 	stress_ctxt_t ctxt;
+	pthread_attr_t attr;
 	struct dirent **dlist = NULL;
 	int i;
 	int n;
-	int rc = EXIT_SUCCESS;
+	int rc;
 	int ret[MAX_PROCFS_THREADS];
 
 	n = stress_proc_scandir("/proc", &dlist, NULL, mixup_sort);
@@ -918,7 +919,7 @@ static int stress_procfs(stress_args_t *args)
 
 	rc = shim_pthread_spin_init(&proc_path_lock, PTHREAD_PROCESS_PRIVATE);
 	if (rc) {
-		pr_err("%s: pthread_spin_init failed, errno=%d (%s)\n",
+		pr_inf_skip("%s: pthread_spin_init failed, errno=%d (%s), skipping stressor\n",
 			args->name, rc, strerror(rc));
 		rc = EXIT_NO_RESOURCE;
 		goto err_dlist_free;
@@ -926,8 +927,24 @@ static int stress_procfs(stress_args_t *args)
 
 	(void)shim_memset(ret, 0, sizeof(ret));
 
+	rc = pthread_attr_init(&attr);
+	if (rc) {
+		pr_inf_skip("%s: pthread_attr_init failed, errno=%d (%s), skipping stressor\n",
+			args->name, rc, strerror(rc));
+		rc = EXIT_NO_RESOURCE;
+		goto err_path_lock_destroy;
+	}
+
+	rc = pthread_attr_setstacksize(&attr, 64 * STRESS_KB);
+	if (rc) {
+		pr_inf_skip("%s: pthread_attr_setstacksize failed, errno=%d (%s), skipping stressor\n",
+			args->name, rc, strerror(rc));
+		rc = EXIT_NO_RESOURCE;
+		goto err_path_lock_destroy;
+	}
+
 	for (i = 0; i < MAX_PROCFS_THREADS; i++) {
-		ret[i] = pthread_create(&pthreads[i], NULL,
+		ret[i] = pthread_create(&pthreads[i], &attr,
 				stress_proc_rw_thread, &ctxt);
 	}
 
@@ -988,6 +1005,12 @@ static int stress_procfs(stress_args_t *args)
 			(void)pthread_join(pthreads[i], NULL);
 		}
 	}
+
+	rc = EXIT_SUCCESS;
+
+	(void)pthread_attr_destroy(&attr);
+
+err_path_lock_destroy:
 	(void)shim_pthread_spin_destroy(&proc_path_lock);
 
 err_dlist_free:
