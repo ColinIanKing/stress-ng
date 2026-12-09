@@ -695,6 +695,7 @@ static int stress_sysfs(stress_args_t *args)
 	double t;
 	double duration;
 	double rate;
+	pthread_attr_t attr;
 
 	ctxt = (stress_ctxt_t *)stress_mmap_populate(NULL, sizeof(*ctxt),
 				     PROT_READ | PROT_WRITE,
@@ -768,6 +769,22 @@ static int stress_sysfs(stress_args_t *args)
 		goto exit_destroy_open_lock;
 	}
 
+	ret = pthread_attr_init(&attr);
+	if (ret) {
+		pr_inf_skip("%s: pthread_attr_init failed, errno=%d (%s), skipping stressor\n",
+			args->name, ret, strerror(ret));
+		rc = EXIT_NO_RESOURCE;
+		goto exit_destroy_hash_lock;
+	}
+
+	ret = pthread_attr_setstacksize(&attr, 64 * STRESS_KB);
+	if (ret) {
+		pr_inf_skip("%s: pthread_attr_setstacksize failed, errno=%d (%s), skipping stressor\n",
+			args->name, ret, strerror(ret));
+		rc = EXIT_NO_RESOURCE;
+		goto exit_destroy_attr;
+	}
+
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);
 	stress_proc_state_set(args->name, STRESS_STATE_RUN);
@@ -832,7 +849,7 @@ static int stress_sysfs(stress_args_t *args)
 			stress_parent_died_alarm();
 
 			for (i = 0; i < MAX_SYSFS_THREADS; i++) {
-				pthreads_ret[i] = pthread_create(&pthreads[i], NULL,
+				pthreads_ret[i] = pthread_create(&pthreads[i], &attr,
 								stress_sys_rw_thread, ctxt);
 			}
 
@@ -893,6 +910,9 @@ static int stress_sysfs(stress_args_t *args)
 finish:
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 
+exit_destroy_attr:
+	(void)pthread_attr_destroy(&attr);
+exit_destroy_hash_lock:
 	(void)shim_pthread_spin_destroy(&hash_lock);
 exit_destroy_open_lock:
 	(void)shim_pthread_spin_destroy(&open_lock);
