@@ -23,10 +23,9 @@
 int main(void)
 {
 	uint64_t features;
-	IMB_MGR mgr;
+	IMB_MGR *mgr = alloc_mb_mgr(0);
 
-	(void)memset(&mgr, 0, sizeof(mgr));
-	(void)imb_get_features(&mgr, &features);
+	(void)imb_get_features(mgr, &features);
 
 	return 0;
 }
