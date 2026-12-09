@@ -423,8 +423,7 @@ static uint32_t stress_mmapradom_rand_id(mr_ctxt_t *ctxt, mr_node_t *mr_node)
 
 /*
  *  stress_mmaprandom_get_random_used()
- *	get an randomly selected used mr_node, suboptimal linear scan,
- *	needs improving.
+ *	get a randomly selected used mr_node
  */
 static inline mr_node_t *stress_mmaprandom_get_random_used(void)
 {
