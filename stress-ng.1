@@ -12103,22 +12103,35 @@ select scheduling policy. Note that deadline, fifo and rr require root privilege
 .RS 5
 .TQ
 .B \-\-zawrs N
-start N workers that exercise the RISC-V WRS.STO wait instruction. Each worker
+start N workers that exercise RISC-V Zawrs wait instructions. Each worker
 needs two usable CPUs: it pins itself to one and forks a peer pinned to
-another from the same allowed set. Per round the peer arms LR.W then WRS.STO
-on a shared 32-bit sequence word, re-reads the word and re-arms on a spurious
-wake or time-out, then acknowledges. The worker stores the next sequence value
-once the peer is ready; a store between the peer's LR.W and WRS.STO is legal
-and simply ends the wait. Every 64 rounds the peer also exercises the time-out
-path on a word that is never written.
+another from the same allowed set. Per round the peer arms LR.W then
+WRS.STO, or LR.W then WRS.NTO, on a shared 32-bit sequence word, re-reads
+the word and re-arms if no new sequence arrived, then acknowledges. The
+worker stores the next sequence value once the peer is ready. In STO mode,
+every 64 rounds the peer also runs WRS.STO on a word that is never written.
+This exercises the no-store path but does not establish why the wait ended.
 .PP
-One 5 second phase watchdog fails the worker if a round makes no progress,
-reporting the peer phase and sequence values. It cannot identify the wake
-cause: timer interrupts, preemption or emulation can delay or mask a stall.
-The stressor is skipped unless riscv_hwprobe reports ZAWRS.
+A five-second watchdog for each phase reports lack of progress, with the
+peer phase and sequence values. Timer interrupts, preemption and emulation
+can delay or mask a stall. A requested stop is not a watchdog failure.
+The stressor is skipped unless Linux riscv_hwprobe reports Zawrs.
+.TP
+.B \-\-zawrs\-method M
+select either sto (the default) or nto. The nto method issues WRS.NTO only
+if LR.W still observes the old sequence, so a store that arrives before LR.W
+cannot leave the peer waiting for a later store. WRS.NTO has no instruction
+time-out. Privilege controls such as mstatus.TW may cause a trap if the wait
+does not finish within an implementation-defined interval. A peer trap is
+reported as a failure, not as evidence of a particular hardware defect.
+.PP
+The retired NTO metric is a lower bound: each peer's count saturates at
+2^32 - 1. Retirement shows that WRS.NTO executed, not that it stalled or what
+caused it to resume. A bogo operation counts an acknowledged round. A normal
+nto run with no recorded WRS.NTO retirements is skipped, not passed.
 .TP
 .B \-\-zawrs\-ops N
-stop after N acknowledged WRS.STO transactions.
+stop after N acknowledged Zawrs transactions.
 .RE
 .TP
 .B /dev/zero stressor

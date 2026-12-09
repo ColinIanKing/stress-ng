@@ -126,6 +126,31 @@ static inline void ALWAYS_INLINE stress_asm_riscv_lr_wrs_sto(
 		: "r" (addr)
 		: "memory");
 }
+
+/*
+ *  stress_asm_riscv_lr_w_wrs_nto()
+ *	LR.W into an XLEN-wide register, compare the sign-extended old
+ *	value against the sign-extended expected value, and execute
+ *	WRS.NTO only when they are equal. Returns the loaded value;
+ *	if it equals expect, WRS.NTO ran and returned.
+ */
+static inline uint32_t ALWAYS_INLINE stress_asm_riscv_lr_w_wrs_nto(
+	const uint32_t *addr,
+	const uint32_t expect)
+{
+	long old;
+
+	__asm__ __volatile__(
+		"	lr.w	%[old], (%[p])\n"
+		"	bne	%[old], %[want], 1f\n"
+		"	.4byte	0x00d00073\n"	/* wrs.nto */
+		"1:\n"
+		: [old] "=&r" (old)
+		: [p] "r" (addr), [want] "r" ((long)(int32_t)expect)
+		: "memory");
+	return (uint32_t)old;
+}
+
 #endif
 
 /* cbo.zero instruction */

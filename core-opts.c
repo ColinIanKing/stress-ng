@@ -1944,6 +1944,7 @@ const struct option stress_long_options[] = {
 
 	{ "zawrs",		1,	NULL,	OPT_zawrs },
 	{ "zawrs-ops",	1,	NULL,	OPT_zawrs_ops },
+	{ "zawrs-method",	1,	NULL,	OPT_zawrs_method },
 
 	{ "zero",		1,	NULL,	OPT_zero },
 	{ "zero-ops",		1,	NULL,	OPT_zero_ops },
