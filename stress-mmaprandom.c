@@ -1137,8 +1137,10 @@ static void OPTIMIZE3 stress_mmaprandom_shm_posix(mr_ctxt_t *ctxt, const int idx
 			MAP_SHARED, fd, 0, page_size);
 	VOID_RET(int, shm_unlink(name));
 
-	if (addr == MAP_FAILED)
+	if (addr == MAP_FAILED) {
+		(void)close(fd);
 		return;
+	}
 	ctxt->count[idx] += 1.0;
 
 	(void)snprintf(name, sizeof(name), "mmaprandom-anon-%p", addr);
