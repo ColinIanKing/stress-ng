@@ -444,11 +444,6 @@ typedef enum {
 	OPT_easy_opcode,
 	OPT_easy_opcode_ops,
 
-	OPT_eigen,
-	OPT_eigen_ops,
-	OPT_eigen_method,
-	OPT_eigen_size,
-
 	OPT_efivar,
 	OPT_efivar_ops,
 

@@ -87,7 +87,6 @@
 	MACRO(dynlib)		\
 	MACRO(easy_opcode)	\
 	MACRO(efivar)		\
-	MACRO(eigen)		\
 	MACRO(enosys)		\
 	MACRO(env)		\
 	MACRO(epoll)		\

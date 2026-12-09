@@ -12,7 +12,7 @@ on:
         description: "Additional libraries for Ubuntu or 'none'"
         required: false
         default: >-
-          libacl1-dev libaio-dev libbsd-dev libegl-dev libeigen3-dev libgbm-dev
+          libacl1-dev libaio-dev libbsd-dev libegl-dev libgbm-dev
           libjpeg-dev libjudy-dev libkmod-dev libmd-dev libmpfr-dev libsctp-dev
           libxxhash-dev liblzma-dev
         # libipsec-mb-dev # unavailable for arm64
@@ -21,7 +21,7 @@ on:
         description: "Additional libraries for Cygwin or 'none' (defaults to all available)"
         required: false
         default: >-
-          cygwin-devel eigen3 libbsd-devel libcrypt-devel libgmp-devel libjpeg-devel
+          cygwin-devel libbsd-devel libcrypt-devel libgmp-devel libjpeg-devel
           libmpfr-devel zlib-devel
       make-options:
         description: "'make' options"

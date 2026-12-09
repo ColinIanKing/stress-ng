@@ -1,7 +1,7 @@
 FROM debian:13 AS build
 
 RUN apt-get update && apt-get install -y build-essential libacl1-dev \
-zlib1g-dev libbsd-dev libeigen3-dev libcrypt-dev libjpeg-dev libmpfr-dev \
+zlib1g-dev libbsd-dev libcrypt-dev libjpeg-dev libmpfr-dev \
 libgmp-dev libkeyutils-dev libapparmor-dev apparmor libaio-dev libcap-dev \
 libsctp-dev libjudy-dev libatomic1 libxxhash-dev
 

@@ -128,7 +128,6 @@ _stress_ng()
 	'--cyclic-method' | \
 	'--dentrycache-method' | \
 	'--dfp-method' | \
-	'--eigen-method' | \
 	'--exec-fork-method' | \
 	'--exec-method' | \
 	'--expmath-method' | \

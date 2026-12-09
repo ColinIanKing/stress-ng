@@ -321,11 +321,6 @@ const struct option stress_long_options[] = {
 	{ "easy-opcode",	1,	NULL,	OPT_easy_opcode },
 	{ "easy-opcode-ops",	1,	NULL,	OPT_easy_opcode_ops },
 
-	{ "eigen",		1,	NULL,	OPT_eigen },
-	{ "eigen-ops",		1,	NULL,	OPT_eigen_ops },
-	{ "eigen-method",	1,	NULL,	OPT_eigen_method },
-	{ "eigen-size",		1,	NULL,	OPT_eigen_size },
-
 	{ "efivar",		1,	NULL,	OPT_efivar },
 	{ "efivar-ops",		1,	NULL,	OPT_efivar_ops },
 

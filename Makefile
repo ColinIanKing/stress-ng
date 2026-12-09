@@ -427,7 +427,6 @@ HEADERS = \
 	core-vmstat.h \
 	core-workload.h \
 	stress-af-alg-defconfigs.h \
-	stress-eigen-ops.h \
 	stress-ng.h \
 	stress-ovpn-uapi.h
 
@@ -577,7 +576,6 @@ STRESS_SRC = \
 	stress-dup.c \
 	stress-dynlib.c \
 	stress-easy-opcode.c \
-	stress-eigen.c \
 	stress-efivar.c \
 	stress-enosys.c \
 	stress-env.c \
@@ -913,7 +911,6 @@ STRESS_SRC = \
 	stress-zombie.c \
 
 SRC = $(CORE_SRC) $(CORE_SRC_GEN) $(STRESS_SRC)
-OBJS += stress-eigen-ops.o
 OBJS += $(SRC:.c=.o)
 
 APPARMOR_PARSER=/sbin/apparmor_parser
@@ -951,28 +948,15 @@ stress-vnni.o: stress-vnni.c $(HEADERS) $(HEADERS_GEN)
 	$(PRE_Q)echo "CC $<"
 	$(PRE_V)$(CC) $(VNNI_CFLAGS) -c -o $@ $<
 
-#
-#  Use CC for linking if eigen is not being used, otherwise use CXX
-#
 stress-ng: config.h $(OBJS)
 	$(PRE_Q)echo "LD $@"
-	$(eval LINK_TOOL := $(shell if [ -n "$(shell grep '^#define HAVE_EIGEN' config.h)" ]; then echo $(CXX); else echo $(CC); fi))
 	$(eval LDFLAGS_EXTRA := $(shell grep CONFIG_LDFLAGS config | sed 's/CONFIG_LDFLAGS +=//' | tr '\n' ' '))
 	$(eval LDFLAGS_WRAP := $(shell if [ -n "$(shell grep '^#define HAVE_LD_WRAP_CPU_INDICATOR_INIT' config.h)" ]; then echo -Wl,--wrap=__cpu_indicator_init; fi))
-	$(PRE_V)$(LINK_TOOL) $(OBJS) -lm $(LDFLAGS) $(LDFLAGS_EXTRA) $(LDFLAGS_WRAP) $(CFLAGS) -o $@
+	$(PRE_V)$(CC) $(OBJS) -lm $(LDFLAGS) $(LDFLAGS_EXTRA) $(LDFLAGS_WRAP) $(CFLAGS) -o $@
 
 stress-ovpn.o: stress-ovpn.c $(HEADERS) $(HEADERS_GEN)
 	$(PRE_Q)echo "CC $<"
 	$(PRE_V)$(CC) $(CFLAGS) $(shell pkg-config --cflags libnl-3.0 2>/dev/null) -DHAVE_CFLAGS='"$(CFLAGS)"' -DHAVE_LDFLAGS='"$(LDFLAGS)"' -DHAVE_CXXFLAGS='"$(CXXFLAGS)"' -c -o $@ $<
-
-stress-eigen-ops.o: config.h stress-eigen-ops.cpp stress-eigen-ops.c
-	$(PRE_V)if grep -q '^#define HAVE_EIGEN' config.h; then \
-		echo "CXX stress-eigen-ops.cpp";	\
-		$(CXX) $(CXXFLAGS) -c -o stress-eigen-ops.o stress-eigen-ops.cpp; \
-	else \
-		echo "CC stress-eigen-ops.c";	\
-		$(CC) $(CFLAGS) -c -o stress-eigen-ops.o stress-eigen-ops.c; \
-	fi
 
 config.h config:
 	$(PRE_Q)echo "Generating config.."
@@ -1067,8 +1051,7 @@ dist:
 		mascot README.md CITATIONS.md QUICKSTART.md \
 		Dockerfile README.Android test \
 		presentations .github TODO core-perf-event.c \
-		apparmor.eg stress-eigen-ops.c \
-		stress-eigen-ops.cpp core-personality.c bash-completion \
+		apparmor.eg core-personality.c bash-completion \
 		example-jobs .travis.yml kernel-coverage.sh \
 		code-of-conduct.txt stress-ng-$(VERSION)
 	tar -Jcf stress-ng-$(VERSION).tar.xz stress-ng-$(VERSION)
