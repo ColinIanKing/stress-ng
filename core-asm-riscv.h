@@ -106,6 +106,28 @@ static inline void ALWAYS_INLINE stress_asm_riscv_pause(void)
 #endif
 }
 
+/*
+ *  stress_asm_riscv_lr_wrs_sto()
+ *	LR.W into the zero register so no 64 bit destination is sign
+ *	extended from the 32 bit load, then unconditionally execute
+ *	WRS.STO on the same reservation. The caller reads the watched
+ *	word with an independent atomic load and re-arms if it is
+ *	unchanged (spurious wake or WRS.STO time-out).
+ */
+#if defined(__riscv_atomic) || defined(__riscv_zalrsc)
+#define STRESS_HAVE_RISCV_LR_W
+static inline void ALWAYS_INLINE stress_asm_riscv_lr_wrs_sto(
+	const uint32_t *addr)
+{
+	__asm__ __volatile__(
+		"\tlr.w\tzero, (%0)\n"
+		"\t.4byte\t0x01d00073\n"	/* wrs.sto */
+		:
+		: "r" (addr)
+		: "memory");
+}
+#endif
+
 /* cbo.zero instruction */
 #if defined(HAVE_ASM_RISCV_CBO_ZERO)
 static inline void ALWAYS_INLINE stress_asm_riscv_cbo_zero(char *addr)

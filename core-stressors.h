@@ -418,6 +418,7 @@
 	MACRO(x86syscall)	\
 	MACRO(xattr)		\
 	MACRO(yield)		\
+	MACRO(zawrs)		\
 	MACRO(zero)		\
 	MACRO(zlib)		\
 	MACRO(zombie)

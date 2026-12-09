@@ -906,6 +906,7 @@ STRESS_SRC = \
 	stress-x86syscall.c \
 	stress-xattr.c \
 	stress-yield.c \
+	stress-zawrs.c \
 	stress-zero.c \
 	stress-zlib.c \
 	stress-zombie.c \
