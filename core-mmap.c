@@ -738,17 +738,15 @@ void OPTIMIZE3 stress_mmap_discontiguous(void *addr, const size_t len)
 
 /*
  *  stress_mmap_get()
- *	get mmap mappings
+ *	get mmap mapping information
  */
 static int stress_mmap_get(
 	const char *buffer,
 	const size_t page_size,
 	const int prot_mask,
-	const bool alloc_addrs,
-	const bool alloc_path,
+	char tmppath[1024],
 	stress_mmap_t *mmap)
 {
-	char tmppath[1024];
 	char perms[6];
 	uint64_t offset;
 	const uintmax_t max_addr = UINTMAX_MAX - (UINTMAX_MAX >> 1);
@@ -801,28 +799,6 @@ static int stress_mmap_get(
 	mmap->flags = 0;
 	mmap->size = n_pages * page_size;
 
-	if (alloc_addrs) {
-		size_t i;
-		uintptr_t addr = mmap->mmap_begin;
-
-		mmap->addrs = (uintptr_t *)calloc(mmap->n_pages, sizeof(uintptr_t));
-		if (!mmap->addrs)
-			return -1;
-
-		for (i = 0; i < mmap->n_pages; i++) {
-			mmap->addrs[i] = addr;
-			addr += page_size;
-		}
-	}
-	if (alloc_path) {
-		mmap->path = strdup(tmppath);
-		if (!mmap->path) {
-			if (mmap->addrs)
-				free(mmap->addrs);
-			return -1;
-		}
-	}
-
 	return 0;
 }
 
@@ -840,6 +816,7 @@ int stress_mmaps_get(
 {
 	FILE *fp;
 	char buffer[1024];
+	char tmppath[1024];
 	size_t n_mmaps;
 	size_t i;
 
@@ -858,16 +835,19 @@ int stress_mmaps_get(
 	if (!fp)
 		return -1;
 
+	/* phase 1, find out total number of mappings */
 	for (n_mmaps = 0; fgets(buffer, sizeof(buffer), fp);) {
 		stress_mmap_t mmap;
 
-		if (stress_mmap_get(buffer, page_size, prot_mask, false, false, &mmap) == 0)
+		if (stress_mmap_get(buffer, page_size, prot_mask, tmppath, &mmap) == 0)
 			n_mmaps++;
 	}
 	if (n_mmaps == 0) {
 		(void)fclose(fp);
 		return -1;
 	}
+
+	/* phase 2, allocate and read in mappings */
 	mmaps->mmaps = calloc(n_mmaps, sizeof(*mmaps->mmaps));
 	if (!mmaps->mmaps) {
 		(void)fclose(fp);
@@ -880,32 +860,44 @@ int stress_mmaps_get(
 		return -1;
 	}
 	for (i = 0; ((i < n_mmaps) && fgets(buffer, sizeof(buffer), fp));) {
-		if (stress_mmap_get(buffer, page_size, prot_mask, alloc_addrs, alloc_paths, &mmaps->mmaps[i]) == 0)
+		stress_mmap_t *mmap = &mmaps->mmaps[i];
+
+		if (stress_mmap_get(buffer, page_size, prot_mask, tmppath, mmap) == 0) {
+			size_t j;
+			uintptr_t addr = mmap->mmap_begin;
+
+			/* allocate addrs if required */
+			if (alloc_addrs) {
+				mmap->addrs = (uintptr_t *)calloc(mmap->n_pages, sizeof(uintptr_t));
+				if (!mmap->addrs) {
+					(void)fclose(fp);
+					stress_mmaps_free(mmaps);
+					return -1;
+				}
+				for (j = 0; j < mmap->n_pages; j++) {
+					mmap->addrs[j] = addr;
+					addr += page_size;
+				}
+			}
+
+			/* allocate path if required */
+			if (alloc_paths) {
+				mmap->path = strdup(tmppath);
+				if (!mmap->path) {
+					(void)fclose(fp);
+					stress_mmaps_free(mmaps);
+					return -1;
+				}
+			}
+			/*
+			 *  update n_maps here in case we need to free mmap
+			 *  on calloc failure stress_mmaps_free call
+			 */
 			i++;
+			mmaps->n_mmaps = i;
+		}
 	}
 	(void)fclose(fp);
-	for (i = 0; i < n_mmaps; i++) {
-		register size_t j;
-		stress_mmap_t *mmap = &mmaps->mmaps[i];
-		uintptr_t addr;
-
-		mmap->addrs = (uintptr_t *)calloc(mmaps->mmaps[i].n_pages, sizeof(uintptr_t));
-		if (!mmap->addrs) {
-			for (j = 0; j < i; j++)
-				free(mmaps->mmaps[j].addrs);
-			free(mmaps->mmaps);
-			mmaps->mmaps = NULL;
-			return -1;
-		}
-
-		addr = mmap->mmap_begin;
-		for (j = 0; j < mmap->n_pages; j++) {
-			mmap->addrs[j] = addr;
-			addr += page_size;
-		}
-	}
-
-	mmaps->n_mmaps = i;
 
 	return 0;
 }
@@ -924,10 +916,12 @@ void stress_mmaps_free(stress_mmaps_t *mmaps)
 		return;
 
 	for (i = 0; i < mmaps->n_mmaps; i++) {
-		if (mmaps->mmaps[i].addrs)
-			free(mmaps->mmaps[i].addrs);
-		if (mmaps->mmaps[i].path)
-			free(mmaps->mmaps[i].path);
+		stress_mmap_t *mmap = &mmaps->mmaps[i];
+
+		if (mmap->addrs)
+			free(mmap->addrs);
+		if (mmap->path)
+			free(mmap->path);
 	}
 	free(mmaps->mmaps);
 }
