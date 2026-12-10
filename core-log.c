@@ -106,7 +106,7 @@ static void pr_log_write(const char *buf, const size_t buf_len)
 				pr_log_write_buf(buf, buf_len);
 				return;
 			}
-		} else  {
+		} else {
 			char *new_buf;
 			const size_t len = shim_strlen(pr_msg_buf.buf);
 
