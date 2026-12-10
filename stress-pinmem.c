@@ -63,6 +63,7 @@ typedef struct stress_pinmem_context {
 	size_t pinmem_bytes;
 	size_t pinmem_method;
 	size_t nr_iovecs;
+	size_t max_cycle_bytes;
 	size_t buf_size;
 	double mincore_pages_incore;
 	double mincore_pages_total;
@@ -227,8 +228,16 @@ static int stress_pinmem_unpin(stress_args_t *args, stress_pinmem_context_t *con
 
 		do {
 			/* fast path assumes it succeeds */
-			if (shim_io_uring_register(context->io_uring_fd, IORING_UNREGISTER_BUFFERS, NULL, 0) == 0)
+			if (shim_io_uring_register(context->io_uring_fd, IORING_UNREGISTER_BUFFERS, NULL, 0) == 0) {
+				if (context->pinmem_cycle) {
+					size_t i, bytes = 0;
+
+					for (i = 0; i < context->nr_iovecs; i++)
+						bytes += context->iovecs[i].iov_len;
+					context->max_cycle_bytes = STRESS_MAXIMUM(context->max_cycle_bytes, bytes);
+				}
 				break;
+			}
 
 			switch (errno) {
 			case ENOENT:
@@ -614,6 +623,12 @@ static int stress_pinmem(stress_args_t *args)
 	pc = (context->mincore_pages_total > 0.0) ?
 		(context->mincore_pages_incore * 100.0) / context->mincore_pages_total: 0.0;
 	stress_metrics_set(args, "% pages physically mapped", pc, STRESS_METRIC_GEOMETRIC_MEAN);
+#if defined(USE_IO_URING)
+	if (context->pinmem_cycle && ((context->pinmem_method == PINMEM_METHOD_ALL) ||
+	    (context->pinmem_method == PINMEM_METHOD_IO_URING)))
+		stress_metrics_set(args, "max bytes per io-uring pin cycle",
+			(double)context->max_cycle_bytes, STRESS_METRIC_MAXIMUM);
+#endif
 
 unmap_context:
 	(void)munmap((void *)context, sizeof(*context));
