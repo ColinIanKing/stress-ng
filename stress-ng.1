@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, may be w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH STRESS-NG 1 "2 December 2026"
+.TH STRESS-NG 1 "11 December 2026"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -12111,7 +12111,7 @@ the word and re-arms if no new sequence arrived, then acknowledges. The
 worker stores the next sequence value once the peer is ready. In STO mode,
 every 64 rounds the peer also runs WRS.STO on a word that is never written.
 This exercises the no-store path but does not establish why the wait ended.
-.PP
+.sp 2
 A five-second watchdog for each phase reports lack of progress, with the
 peer phase and sequence values. Timer interrupts, preemption and emulation
 can delay or mask a stall. A requested stop is not a watchdog failure.
@@ -12124,9 +12124,9 @@ cannot leave the peer waiting for a later store. WRS.NTO has no instruction
 time-out. Privilege controls such as mstatus.TW may cause a trap if the wait
 does not finish within an implementation-defined interval. A peer trap is
 reported as a failure, not as evidence of a particular hardware defect.
-.PP
+.sp 2
 The retired NTO metric is a lower bound: each peer's count saturates at
-2^32 - 1. Retirement shows that WRS.NTO executed, not that it stalled or what
+2\[ua]32 - 1. Retirement shows that WRS.NTO executed, not that it stalled or what
 caused it to resume. A bogo operation counts an acknowledged round. A normal
 nto run with no recorded WRS.NTO retirements is skipped, not passed.
 .TP
