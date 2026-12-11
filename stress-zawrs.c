@@ -555,10 +555,18 @@ stop:
 	return rc;
 }
 
+static const stress_exercises_t exercises[] = {
+	STRESS_EX_FEATURE("cpu-opcode"),
+	STRESS_EX_FEATURE("ipc"),
+
+	STRESS_EX_END,
+};
+
 const stressor_info_t stress_zawrs_info = {
 	.stressor = stress_zawrs,
 	.classifier = CLASS_CPU,
 	.verify = VERIFY_ALWAYS,
+	.exercises = exercises,
 	.help = help,
 	.opts = opts,
 };
