@@ -29,10 +29,10 @@
 #endif
 
 static const stress_help_t help[] = {
-	{ NULL,	"zawrs N",	"start N workers exercising RISC-V Zawrs waits" },
+	{ NULL,	"zawrs N",        "start N workers exercising RISC-V Zawrs waits" },
 	{ NULL,	"zawrs-method M", "Zawrs wait method: sto (default) or nto" },
-	{ NULL,	"zawrs-ops N",	"stop after N completed Zawrs transactions" },
-	{ NULL,	NULL,		NULL }
+	{ NULL,	"zawrs-ops N",    "stop after N completed Zawrs transactions" },
+	{ NULL,	NULL,             NULL }
 };
 
 /*
@@ -144,7 +144,9 @@ static int stress_zawrs_cpus_get(
 	int cpus[2])
 {
 	int ids[CPU_SETSIZE];
-	int i, n = 0, idx;
+	int i;
+	int n = 0;
+	int idx;
 
 	if (sched_getaffinity(0, sizeof(*mask), mask) < 0)
 		return -1;
@@ -313,7 +315,7 @@ static int stress_zawrs(stress_args_t *args)
 	}
 	reason = stress_zawrs_supported(&mask);
 	if (reason) {
-		pr_inf_skip("%s: skipping stressor, %s\n", args->name, reason);
+		pr_inf_skip("%s: %s, skipping stressor\n", args->name, reason);
 		return EXIT_NO_RESOURCE;
 	}
 	(void)stress_setting_get("zawrs-method", &method);
@@ -494,7 +496,8 @@ child_done:
 	}
 stop:
 	if (!peer_gone) {
-		int i, status = 0;
+		int i;
+		int status = 0;
 		pid_t ret = 0;
 
 		(void)shim_kill(pid, SIGKILL);
