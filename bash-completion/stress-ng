@@ -225,7 +225,8 @@ _stress_ng()
 	'--vm-madvise' | \
 	'--workload-dist' | \
 	'--workload-sched' | \
-	'--yield-sched')
+	'--yield-sched' | \
+	'--zawrs-method')
                 local options=$($1 $prev which 2>&1 | cut -d':' -f2)
                 COMPREPLY=( $(compgen -W "$options" -- $cur) )
                 return 0
