@@ -589,6 +589,10 @@ const struct option stress_long_options[] = {
 	{ "hyperbolic-method",	1,	NULL,	OPT_hyperbolic_method },
 	{ "hyperbolic-ops",	1,	NULL,	OPT_hyperbolic_ops },
 
+	{ "i2c",		1,	NULL,	OPT_i2c },
+	{ "i2c-focused",	0,	NULL,	OPT_i2c_focused },
+	{ "i2c-ops",		1,	NULL,	OPT_i2c_ops },
+
 	{ "icache",		1,	NULL,	OPT_icache },
 	{ "icache-ops",		1,	NULL,	OPT_icache_ops },
 	{ "icache-pages",	1,	NULL,	OPT_icache_pages },

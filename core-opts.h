@@ -705,6 +705,10 @@ typedef enum {
 	OPT_hyperbolic_method,
 	OPT_hyperbolic_ops,
 
+	OPT_i2c,
+	OPT_i2c_focused,
+	OPT_i2c_ops,
+
 	OPT_icache,
 	OPT_icache_ops,
 	OPT_icache_pages,

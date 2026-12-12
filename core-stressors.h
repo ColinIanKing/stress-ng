@@ -145,6 +145,7 @@
 	MACRO(hsearch)		\
 	MACRO(hugepage)		\
 	MACRO(hyperbolic)	\
+	MACRO(i2c)		\
 	MACRO(icache)		\
 	MACRO(icmp_flood)	\
 	MACRO(idle_page)	\

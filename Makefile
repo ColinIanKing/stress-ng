@@ -635,6 +635,7 @@ STRESS_SRC = \
 	stress-hsearch.c \
 	stress-hugepage.c \
 	stress-hyperbolic.c \
+	stress-i2c.c \
 	stress-icache.c \
 	stress-icmp-flood.c \
 	stress-idle-page.c \

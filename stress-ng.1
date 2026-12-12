@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, may be w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH STRESS-NG 1 "11 December 2026"
+.TH STRESS-NG 1 "12 December 2026"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -4787,6 +4787,26 @@ T}
 .TP
 .B \-\-hyperbolic\-ops N
 stop after N bogo-operations.
+.RE
+.TP
+.B I2C device stressor
+.RS 5
+.TQ
+.B \-\-i2c N
+start N workers that exercise all the available i2c devices by probing each
+driver for i2c target devices (addressed from 0x08 to 0x77). Devices and their
+target devices are probed in a randomized order to mix up the device exercising
+pattern. Normally one needs to be run as root to access the i2c devices. Linux only.
+.TP
+.B \-\-i2c\-focused
+enable focused probing of target devices. The first round of probing
+all the i2c devices and their target devices can take a while to complete. This
+option will subsequently probe only existing target devices after the initial
+round of probing to focus only the successful probing read/write ioctl commands.
+
+.TP
+.B \-\-i2c\-ops N
+stop after N i2c probing operations.
 .RE
 .TP
 .B CPU instruction cache load stressor

@@ -297,6 +297,7 @@ _stress_ng()
 	'--hrtimers-adjust' | \
 	'--hugepage-dontneed' | \
 	'--hugepage-remove' | \
+	'--i2c-focused' | \
 	'--icmp-flood-max-size' | \
 	'--ignite-cpu' | \
 	'--interrupts' | \
