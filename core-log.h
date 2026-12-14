@@ -41,6 +41,7 @@
 				  PR_LOG_FLAGS_WARN  | PR_LOG_FLAGS_METRICS)
 
 extern WARN_UNUSED int pr_fd(void);
+extern void pr_silent(const bool flag);
 extern void pr_block_begin(void);
 extern void pr_block_end(void);
 extern void pr_fail_check(int *const rc);

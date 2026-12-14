@@ -3605,13 +3605,22 @@ static void COLD stress_stressors_random_enable(void)
 		const struct stress_stressor_t *stressor = &stressors[j];
 		const stress_list_item_t *item;
 
+		/* Don't select stressor if it's pathological */
+		if (!(g_opt_flags & OPT_FLAGS_PATHOLOGICAL) &&
+		    (stressor->info->classifier & CLASS_PATHOLOGICAL))
+			continue;
+
 		/* Don't select stressor if it's not implemented */
 		if (stressor->info->stressor == stress_unimplemented)
 			continue;
 
 		/* Don't selecte stressor if it's not supported */
-		if (stressor->info->supported && stressor->info->supported(stressor->name) < 0)
+		pr_silent(true);
+		if (stressor->info->supported && stressor->info->supported(stressor->name) < 0) {
+			pr_silent(false);
 			continue;
+		}
+		pr_silent(false);
 
 		item = stress_stressor_list_item_add(&stressors[j], 1);
 		if (!item) {

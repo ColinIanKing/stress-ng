@@ -33,6 +33,7 @@
 
 static uint16_t	abort_fails;	/* count of failures */
 static bool	abort_msg_emitted;
+static bool	silent;
 static int 	log_fd = -1;
 
 /*
@@ -44,6 +45,15 @@ typedef struct {
 } pr_msg_buf_t;
 
 static pr_msg_buf_t pr_msg_buf;
+
+/*
+ *  pr_silent()
+ *  	set silent flag, true = no pr_* messgaes, false = write pr_* messages
+ */
+void pr_silent(const bool flag)
+{
+	silent = flag;
+}
 
 int pr_fd(void)
 {
@@ -98,6 +108,9 @@ static void pr_log_write_buf(const char *buf, const size_t buf_len)
 static void pr_log_write(const char *buf, const size_t buf_len)
 {
 	const bool buffer_messages = !(g_pr_log_flags & PR_LOG_FLAGS_LOCKLESS);
+
+	if (silent)
+		return;
 
 	if (buffer_messages && (pr_msg_buf.pid == getpid())) {
 		if (!pr_msg_buf.buf) {
