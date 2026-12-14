@@ -3549,55 +3549,6 @@ static inline int COLD stress_stats_buffers_setup(void)
 }
 
 /*
- *  stress_random_stressors_set()
- *	select stressors at random
- */
-static inline void COLD stress_random_stressors_set(void)
-{
-	int32_t opt_random = 0;
-
-	(void)stress_setting_get("random", &opt_random);
-
-	if (g_opt_flags & OPT_FLAGS_RANDOM) {
-		int32_t n = opt_random;
-		stress_list_item_t **items;
-		stress_list_item_t *item;
-		size_t n_items;
-
-		if (g_opt_flags & OPT_FLAGS_SET) {
-			(void)fprintf(stderr, "cannot specify random "
-				"option with other stress processes "
-				"selected\n");
-			exit(EXIT_FAILURE);
-		}
-
-		if (stress_stressor_list.n_items < 1) {
-			(void)fprintf(stderr, "no stressors are available, unable to continue\n");
-			exit(EXIT_FAILURE);
-		}
-
-		items = (stress_list_item_t **)calloc(stress_stressor_list.n_items, sizeof(*items));
-		if (!items) {
-			(void)fprintf(stderr, "allocate %zu stressor items failed\n",
-				stress_stressor_list.n_items);
-			exit(EXIT_FAILURE);
-		}
-
-		for (n_items = 0, item = stress_stressor_list.head;
-		     (n_items < stress_stressor_list.n_items) && item; item = item->next) {
-			items[n_items++] = item;
-		}
-
-		/* create n randomly chosen stressors */
-		while (n > 0) {
-			items[stress_mwcsizemodn(n_items)]->instances++;
-			n--;
-		}
-		free(items);
-	}
-}
-
-/*
  *  stress_with()
  *	parse --with option
  */
@@ -3641,8 +3592,38 @@ static bool COLD stress_with(const int32_t instances)
 }
 
 /*
+ *  stress_stressors_random_enable()
+ *	enable random number of stressors
+ */
+static void COLD stress_stressors_random_enable(void)
+{
+	int32_t i;
+	int32_t opt_random = 0;
+
+	/* Don't enable all if some stressors are set */
+	if (g_opt_flags & OPT_FLAGS_SET) {
+		(void)fprintf(stderr, "cannot specify random option with "
+			"other stress processes selected\n");
+		exit(EXIT_FAILURE);
+	}
+
+	(void)stress_setting_get("random", &opt_random);
+
+	for (i = 0; i < opt_random; i++) {
+		const size_t j = stress_mwcsizemodn(SIZEOF_ARRAY(stressors));
+		const stress_list_item_t *item = stress_stressor_list_item_add(&stressors[j], 1);
+
+		if (!item) {
+			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
+				sizeof(*item), stress_memory_free_get());
+			exit(EXIT_FAILURE);
+		}
+	}
+}
+
+/*
  *  stress_stressors_enable()
- *	enable all the stressors
+ *	enable stressors
  */
 static void COLD stress_stressors_enable(const int32_t instances)
 {
@@ -4194,7 +4175,7 @@ next_opt:
 static COLD void stress_stats_alloc(stress_stats_t ***stats, const int32_t n)
 {
 	if (n < 1) {
-		pr_err("allocation of %d" PRId32 " elements is illegal\n", n);
+		pr_err("allocation of %" PRId32 " elements is illegal\n", n);
 		stress_stressor_list_free();
 		exit(EXIT_FAILURE);
 	}
@@ -4750,7 +4731,7 @@ int main(int argc, char **argv, char **envp)
 
 	/* For random mode the stressors must be available */
 	if (g_opt_flags & OPT_FLAGS_RANDOM)
-		stress_stressors_enable(0);
+		stress_stressors_random_enable();
 	/* These options enable all the stressors */
 	if (g_opt_flags & OPT_FLAGS_SEQUENTIAL)
 		stress_stressors_enable(opt_sequential);
@@ -4780,9 +4761,6 @@ int main(int argc, char **argv, char **envp)
 
 	/* Set timer slack */
 	stress_timer_slack_set(true);
-
-	/* Setup random stressors if requested */
-	stress_random_stressors_set();
 
 	stress_ftrace_start();
 #if defined(STRESS_PERF_STATS) &&	\
