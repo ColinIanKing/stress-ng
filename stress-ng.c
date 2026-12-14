@@ -3386,9 +3386,7 @@ static void COLD stress_max_processes_limit_set(void)
 
 /*
  *  stress_list_item_add()
- *	find stressor item that is associated with a specific
- *	stressor.  If it does not exist, create a new one
- *	and return that. Terminate if out of memory.
+ *	add a stressor to the stressor list, terminate if out of memory.
  */
 static stress_list_item_t *stress_list_item_add(
 	const stress_stressor_t *stressor)
