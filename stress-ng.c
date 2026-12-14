@@ -3597,7 +3597,7 @@ static bool COLD stress_with(const int32_t instances)
  */
 static void COLD stress_stressors_random_enable(void)
 {
-	int32_t i;
+	int32_t i = 0;
 	int32_t opt_random = 0;
 
 	/* Don't enable all if some stressors are set */
@@ -3609,15 +3609,26 @@ static void COLD stress_stressors_random_enable(void)
 
 	(void)stress_setting_get("random", &opt_random);
 
-	for (i = 0; i < opt_random; i++) {
+	while (i < opt_random) {
 		const size_t j = stress_mwcsizemodn(SIZEOF_ARRAY(stressors));
-		const stress_list_item_t *item = stress_stressor_list_item_add(&stressors[j], 1);
+		const struct stress_stressor_t *stressor = &stressors[j];
+		const stress_list_item_t *item;
 
+		/* Don't select stressor if it's not implemented */
+		if (stressor->info->stressor == stress_unimplemented)
+			continue;
+
+		/* Don't selecte stressor if it's not supported */
+		if (stressor->info->supported && stressor->info->supported(stressor->name) < 0)
+			continue;
+
+		item = stress_stressor_list_item_add(&stressors[j], 1);
 		if (!item) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 				sizeof(*item), stress_memory_free_get());
 			exit(EXIT_FAILURE);
 		}
+		i++;
 	}
 }
 
