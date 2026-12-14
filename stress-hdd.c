@@ -490,7 +490,7 @@ static void stress_hdd_invalid_read(const int fd, const int bad_fd, uint8_t *buf
 
 /*
  *  stress_hdd_invalid_write()
- *	exercise invalid writess
+ *	exercise invalid writes
  */
 static void stress_hdd_invalid_write(const int fd, const int bad_fd, uint8_t *buf)
 {
