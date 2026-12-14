@@ -3254,12 +3254,13 @@ void COLD stress_shared_unmap(void)
  *  stress_unimplementd_exclude()
  *	report why an unimplemented stressor will be skipped
  */
-static void COLD stress_unimplementd_exclude(
-	const char *name,
-	const stressor_info_t *info)
+static void COLD stress_unimplementd_exclude(const stress_stressor_t *stressor)
 {
 	static const char msg[] = "stressor will be skipped, it is not implemented on "
 				  "this system";
+	const char *name = stressor->name;
+	const stressor_info_t *info = stressor->info;
+
 #if defined(HAVE_UNAME) &&	\
     defined(HAVE_SYS_UTSNAME_H)
 	struct utsname buf;
@@ -3289,47 +3290,37 @@ static void COLD stress_unimplementd_exclude(
 }
 
 /*
- *  stress_exclude_unsupported()
+ *  stress_unsupported_exclude()
  *	tag stressor proc count to be excluded
  */
-static inline void COLD stress_exclude_unsupported(bool *unsupported)
+static inline void COLD stress_unsupported_exclude(bool *unsupported)
 {
-	size_t i;
+	stress_list_item_t *item;
 
-	for (i = 0; i < SIZEOF_ARRAY(stressors); i++) {
-		const stress_stressor_t *stressor = &stressors[i];
+	item = stress_stressor_list.head;
+	while (item) {
+		stress_list_item_t *next = item->next;
+		const stress_stressor_t *stressor = item->stressor;
 
-		if (!stressor->info)
-			continue;
-
-		if (stressor->info->supported) {
-			stress_list_item_t *item = stress_stressor_list.head;
-
-			while (item) {
-				stress_list_item_t *next = item->next;
-
-				if ((item->stressor == stressor) && item->instances &&
-				    (stressor->info->supported(item->stressor->name) < 0)) {
-					next = stress_stressor_list_item_remove(item);
-					*unsupported = true;
-				}
-				item = next;
-			}
+		if (stressor->info->supported &&
+		    (stressor->info->supported(item->stressor->name) < 0)) {
+			next = stress_stressor_list_item_remove(item);
+			*unsupported = true;
 		}
+		item = next;
+	}
+
+	item = stress_stressor_list.head;
+	while (item) {
+		stress_list_item_t *next = item->next;
+		const stress_stressor_t *stressor = item->stressor;
+
 		if (stressor->info->stressor == stress_unimplemented) {
-			stress_list_item_t *item = stress_stressor_list.head;
-
-			while (item) {
-				stress_list_item_t *next = item->next;
-
-				if ((item->stressor == stressor) && item->instances) {
-					stress_unimplementd_exclude(item->stressor->name, stressor->info);
-					next = stress_stressor_list_item_remove(item);
-					*unsupported = true;
-				}
-				item = next;
-			}
+			stress_unimplementd_exclude(stressor); //->name, stressor->info);
+			next = stress_stressor_list_item_remove(item);
+			*unsupported = true;
 		}
+		item = next;
 	}
 }
 
@@ -4759,7 +4750,7 @@ int main(int argc, char **argv, char **envp)
 	stress_shared_mmap();
 
 	/* Discard stressors that we can't run */
-	stress_exclude_unsupported(&unsupported);
+	stress_unsupported_exclude(&unsupported);
 	stress_pathological_exclude();
 
 	/* Throw away excluded stressors */
@@ -4808,7 +4799,7 @@ int main(int argc, char **argv, char **envp)
 	 *  Seq/parallel modes may have added in
 	 *  excluded stressors, so exclude check again
 	 */
-	stress_exclude_unsupported(&unsupported);
+	stress_unsupported_exclude(&unsupported);
 	stress_pathological_exclude();
 
 	stress_max_processes_limit_set();
