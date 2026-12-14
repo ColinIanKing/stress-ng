@@ -115,6 +115,7 @@ typedef struct {
 	stress_list_item_t *head;	/* list head */
 	stress_list_item_t *tail;	/* list tail */
 	size_t n_items;			/* total number of items in list */
+	size_t n_instances;		/* total number of instances */
 } stress_stressor_list_t;
 
 /* hash table of stats */
@@ -546,9 +547,9 @@ static void stress_ksm_merge(void)
  *	allocate a prime sized stress_stats_t hash table based
  *	on a hint of n elements
  */
-static int COLD stress_stats_hash_table_alloc(const size_t n)
+static int COLD stress_stats_hash_table_alloc(void)
 {
-	stress_stats_hash.size = (size_t)stress_prime64_next_get((uint64_t)n);
+	stress_stats_hash.size = (size_t)stress_prime64_next_get((uint64_t)stress_stressor_list.n_instances);
 	stress_stats_hash.table = (stress_stats_t **)calloc(stress_stats_hash.size, sizeof(*stress_stats_hash.table));
 	if (!stress_stats_hash.table) {
 		pr_err("failed to allocate %zu sized stats hash table\n", stress_stats_hash.size);
@@ -627,10 +628,10 @@ static inline uint32_t stress_hash_checksum(stress_counter_t *count)
 }
 
 /*
- *  stress_list_item_remove()
+ *  stress_stressor_list_item_remove()
  *	remove stressor from stressor list, returns next item in list
  */
-static stress_list_item_t *stress_list_item_remove(stress_list_item_t *item)
+static stress_list_item_t *stress_stressor_list_item_remove(stress_list_item_t *item)
 {
 	stress_list_item_t *next;
 
@@ -645,10 +646,9 @@ static stress_list_item_t *stress_list_item_remove(stress_list_item_t *item)
 	if (next)
 		next->prev = item->prev;
 
-	free(item);
-
 	stress_stressor_list.n_items--;
-
+	stress_stressor_list.n_instances -= item->instances;
+	free(item);
 	return next;
 }
 
@@ -709,7 +709,7 @@ static int COLD stress_exclude(void)
 			stress_list_item_t *next = item->next;
 
 			if (!stress_strcmp_munged(token, item->stressor->name)) {
-				stress_list_item_remove(item);
+				stress_stressor_list_item_remove(item);
 				break;
 			}
 			item = next;
@@ -1515,29 +1515,22 @@ static void MLOCKED_TEXT stress_terminate_handle(int signum)
 }
 
 /*
- *  stress_stressors_number_get()
- *	return number of stressors and instances in stressor list
+ *  stress_stressor_list_init()
+ *	initialize stress_stressor_list
  */
-static inline void stress_stressors_number_get(
-	uint32_t *n_stressors,
-	uint32_t *n_instances)
+static void COLD stress_stressor_list_init(void)
 {
-	stress_list_item_t *item;
-
-	*n_stressors = 0;
-	*n_instances = 0;
-
-	for (item = stress_stressor_list.head; item; item = item->next) {
-		(*n_stressors)++;
-		(*n_instances) += item->instances;
-	}
+	stress_stressor_list.head = NULL;
+	stress_stressor_list.tail = NULL;
+	stress_stressor_list.n_items = 0;
+	stress_stressor_list.n_instances = 0;
 }
 
 /*
- *  stress_stressors_free()
+ *  stress_stressor_list_free()
  *	free stressor info from stressor list
  */
-static void COLD stress_stressors_free(void)
+static void COLD stress_stressor_list_free(void)
 {
 	stress_list_item_t *item = stress_stressor_list.head;
 
@@ -1548,24 +1541,7 @@ static void COLD stress_stressors_free(void)
 		free(item);
 		item = next;
 	}
-
-	stress_stressor_list.head = NULL;
-	stress_stressor_list.tail = NULL;
-}
-
-/*
- *  stress_total_instances_get()
- *	deterimin number of runnable stressors from list
- */
-static inline size_t COLD stress_total_instances_get(void)
-{
-	size_t total_instances = 0;
-	stress_list_item_t *item;
-
-	for (item = stress_stressor_list.head; item; item = item->next)
-		total_instances += item->instances;
-
-	return total_instances;
+	stress_stressor_list_init();
 }
 
 /*
@@ -3123,7 +3099,7 @@ static void * COLD stress_page_mmap(
  */
 static inline void COLD stress_shared_mmap(void)
 {
-	const size_t n_instances = stress_total_instances_get();
+	const size_t n_instances = stress_stressor_list.n_instances;
 	const size_t page_size = stress_memory_page_size_get();
 	size_t len = sizeof(stress_shared_t) +
 		     (sizeof(stress_stats_t) * n_instances);
@@ -3137,7 +3113,7 @@ static inline void COLD stress_shared_mmap(void)
 	if (g_shared == MAP_FAILED) {
 		pr_err("mmap %zu byte shared memory region failed%s, errno=%d (%s)\n",
 			sz, stress_memory_free_get(), errno, strerror(errno));
-		stress_stressors_free();
+		stress_stressor_list_free();
 		exit(EXIT_FAILURE);
 	}
 	stress_memory_anon_name_set(g_shared, sz, "g_shared");
@@ -3243,7 +3219,7 @@ err_unmap_checksums:
 	(void)stress_munmap_anon_shared((void *)g_shared->checksum.checksums, g_shared->checksum.length);
 err_unmap_shared:
 	(void)stress_munmap_anon_shared((void *)g_shared, g_shared->length);
-	stress_stressors_free();
+	stress_stressor_list_free();
 	exit(EXIT_FAILURE);
 }
 
@@ -3334,7 +3310,7 @@ static inline void COLD stress_exclude_unsupported(bool *unsupported)
 
 				if ((item->stressor == stressor) && item->instances &&
 				    (stressor->info->supported(item->stressor->name) < 0)) {
-					next = stress_list_item_remove(item);
+					next = stress_stressor_list_item_remove(item);
 					*unsupported = true;
 				}
 				item = next;
@@ -3348,7 +3324,7 @@ static inline void COLD stress_exclude_unsupported(bool *unsupported)
 
 				if ((item->stressor == stressor) && item->instances) {
 					stress_unimplementd_exclude(item->stressor->name, stressor->info);
-					next = stress_list_item_remove(item);
+					next = stress_stressor_list_item_remove(item);
 					*unsupported = true;
 				}
 				item = next;
@@ -3385,11 +3361,12 @@ static void COLD stress_max_processes_limit_set(void)
 }
 
 /*
- *  stress_list_item_add()
+ *  stress_stressor_list_item_add()
  *	add a stressor to the stressor list, terminate if out of memory.
  */
-static stress_list_item_t *stress_list_item_add(
-	const stress_stressor_t *stressor)
+static stress_list_item_t *stress_stressor_list_item_add(
+	const stress_stressor_t *stressor,
+	const uint32_t instances)
 {
 	stress_list_item_t *item;
 
@@ -3400,6 +3377,7 @@ static stress_list_item_t *stress_list_item_add(
 		exit(EXIT_FAILURE);
 	}
 	item->stressor = stressor;
+	item->instances = instances;
 	item->prev = NULL;
 	item->next = NULL;
 
@@ -3411,6 +3389,7 @@ static stress_list_item_t *stress_list_item_add(
 	item->prev = stress_stressor_list.tail;
 	stress_stressor_list.tail = item;
 	stress_stressor_list.n_items++;
+	stress_stressor_list.n_instances += instances;
 
 	return item;
 }
@@ -3514,7 +3493,7 @@ static inline void COLD stress_pathological_exclude(void)
 						"(enable it with the "
 						"--pathological option)\n", name);
 				}
-				next = stress_list_item_remove(item);
+				next = stress_stressor_list_item_remove(item);
 			}
 			item = next;
 		}
@@ -3651,14 +3630,13 @@ static bool COLD stress_with(const int32_t instances)
 			free(dup_with);
 			exit(EXIT_FAILURE);
 		}
-		item = stress_list_item_add(&stressors[i]);
+		item = stress_stressor_list_item_add(&stressors[i], instances);
 		if (!item) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 				sizeof(*item), stress_memory_free_get());
 			free(dup_with);
 			exit(EXIT_FAILURE);
 		}
-		item->instances = instances;
 	}
 	free(dup_with);
 	return true;
@@ -3681,14 +3659,13 @@ static void COLD stress_stressors_enable(const int32_t instances)
 		return;
 
 	for (i = 0; i < SIZEOF_ARRAY(stressors); i++) {
-		stress_list_item_t *item = stress_list_item_add(&stressors[i]);
+		stress_list_item_t *item = stress_stressor_list_item_add(&stressors[i], instances);
 
 		if (!item) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 				sizeof(*item), stress_memory_free_get());
 			exit(EXIT_FAILURE);
 		}
-		item->instances = instances;
 	}
 }
 
@@ -3698,16 +3675,12 @@ static void COLD stress_stressors_enable(const int32_t instances)
  */
 static void COLD stress_stressor_enable(const stress_stressor_t *stressor)
 {
-	stress_list_item_t *item = stress_list_item_add(stressor);
-
-	if (item) {
-		if (g_opt_flags & OPT_FLAGS_SEQUENTIAL)
-			item->instances = opt_sequential;
-		else if (g_opt_flags & OPT_FLAGS_ALL)
-			item->instances = opt_parallel;
-		else if (g_opt_flags & OPT_FLAGS_PERMUTE)
-			item->instances = opt_permute;
-	}
+	if (g_opt_flags & OPT_FLAGS_SEQUENTIAL)
+		stress_stressor_list_item_add(stressor, opt_sequential);
+	else if (g_opt_flags & OPT_FLAGS_ALL)
+		stress_stressor_list_item_add(stressor, opt_parallel);
+	else if (g_opt_flags & OPT_FLAGS_PERMUTE)
+		stress_stressor_list_item_add(stressor, opt_permute);
 }
 
 /*
@@ -4112,13 +4085,16 @@ next_opt:
 
 		for (i = 0; i < SIZEOF_ARRAY(stressors); i++) {
 			if (stressors[i].short_getopt == c) {
+				stress_list_item_t *item;
 				const char *name = stress_opt_name_find(c);
-				stress_list_item_t *item = stress_list_item_add(&stressors[i]);
+				uint32_t instances;
+
+				instances = stress_get_int32_instance_percent(optarg);
+				stress_check_max_stressors(name, instances);
+				item = stress_stressor_list_item_add(&stressors[i], instances);
 
 				g_item_current = item;
 				g_opt_flags |= OPT_FLAGS_SET;
-				item->instances = stress_get_int32_instance_percent(optarg);
-				stress_check_max_stressors(name, item->instances);
 				goto next_opt;
 			}
 			if (stressors[i].op == (stress_op_t)c) {
@@ -4217,15 +4193,18 @@ next_opt:
  *  stress_stats_alloc()
  *	allocate array of stats based on n stats required
  */
-static COLD void stress_stats_alloc(
-	stress_stats_t ***stats,
-	const int32_t n)
+static COLD void stress_stats_alloc(stress_stats_t ***stats, const int32_t n)
 {
+	if (n < 1) {
+		pr_err("allocation of %d" PRId32 " elements is illegal\n", n);
+		stress_stressor_list_free();
+		exit(EXIT_FAILURE);
+	}
 	*stats = (stress_stats_t **)calloc((size_t)n, sizeof(stress_stats_t *));
 	if (!*stats) {
 		pr_err("allocate stats array of %" PRId32 " elements failed%s\n",
 			n, stress_memory_free_get());
-		stress_stressors_free();
+		stress_stressor_list_free();
 		exit(EXIT_FAILURE);
 	}
 }
@@ -4253,45 +4232,34 @@ static void COLD stress_default_timeout_set(const uint64_t timeout)
  *  stress_sequential_setup()
  *	setup for sequential --seq mode stressors
  */
-static void COLD stress_sequential_setup(
-	const uint32_t classifier,
-	const int32_t instances)
+static void COLD stress_sequential_setup(void)
 {
 	stress_list_item_t *item;
 
 	stress_default_timeout_set(60);
 
-	for (item = stress_stressor_list.head; item; item = item->next) {
-		if (item->stressor->info->classifier & classifier)
-			item->instances = instances;
+	for (item = stress_stressor_list.head; item; item = item->next)
 		stress_stats_alloc(&item->stats, item->instances);
-	}
 }
 
 /*
  *  stress_parallel_setup()
  *	setup for parallel mode stressors
  */
-static void COLD stress_parallel_setup(
-	const uint32_t classifier,
-	const int32_t instances)
+static void COLD stress_parallel_setup(void)
 {
 	stress_list_item_t *item;
 
 	stress_default_timeout_set(DEFAULT_TIMEOUT);
 
 	for (item = stress_stressor_list.head; item; item = item->next) {
-		if (item->stressor->info->classifier & classifier)
-			item->instances = instances;
-
 		/*
 		 * Share bogo ops between processes equally, rounding up
 		 * if nonzero bogo_max_ops
 		 */
 		item->bogo_max_ops = item->instances ?
 			(item->bogo_max_ops + (item->instances - 1)) / item->instances : 0;
-		if (item->instances)
-			stress_stats_alloc(&item->stats, item->instances);
+		stress_stats_alloc(&item->stats, item->instances);
 	}
 }
 
@@ -4301,7 +4269,6 @@ static void COLD stress_parallel_setup(
  */
 static inline void stress_sequential_run(
 	const int32_t ticks_per_sec,
-	const uint32_t n_stressors,
 	double *duration,
 	bool *success,
 	bool *resource_success,
@@ -4312,6 +4279,7 @@ static inline void stress_sequential_run(
 	size_t total_run = 0;
 	size_t run = 0;
 	const bool progress = !!(g_opt_flags & OPT_FLAGS_PROGRESS);
+	const uint32_t n_stressors = stress_stressor_list.n_instances;
 
 	if (progress) {
 		for (item = stress_stressor_list.head; item; item = item->next)
@@ -4575,8 +4543,6 @@ int main(int argc, char **argv, char **envp)
 	char *job_filename = NULL;		/* job filename */
 	int32_t ticks_per_sec;			/* clock ticks per second (jiffies) */
 	uint32_t opt_class;			/* stressor class option */
-	uint32_t n_stressors;			/* number of unique stressors */
-	uint32_t n_instances;			/* number of total instances */
 	int32_t discarded;			/* thermalstat delay, discarded */
 	uint64_t seed;				/* temp seed value */
 	const uint32_t cpus_online = (uint32_t)stress_cpus_online_get();
@@ -4613,10 +4579,7 @@ int main(int argc, char **argv, char **envp)
 		goto exit_ret;
 	}
 
-	/* Main stressor list */
-	stress_stressor_list.head = NULL;
-	stress_stressor_list.tail = NULL;
-	stress_stressor_list.n_items = 0;
+	stress_stressor_list_init();
 
 	/* Set random seed */
 	stress_mwc_reseed();
@@ -4850,11 +4813,11 @@ int main(int argc, char **argv, char **envp)
 
 	/* Setup stressor info */
 	if (g_opt_flags & OPT_FLAGS_SEQUENTIAL) {
-		stress_sequential_setup(opt_class, opt_sequential);
+		stress_sequential_setup();
 	} else if (g_opt_flags & OPT_FLAGS_PERMUTE) {
-		stress_sequential_setup(opt_class, opt_permute);
+		stress_sequential_setup();
 	} else {
-		stress_parallel_setup(opt_class, opt_parallel);
+		stress_parallel_setup();
 	}
 	/*
 	 *  Seq/parallel modes may have added in
@@ -4962,8 +4925,7 @@ int main(int argc, char **argv, char **envp)
 	stress_resctrl_init();
 
 	/* Allocate hash table for stats -> stressor mapping */
-	stress_stressors_number_get(&n_stressors, &n_instances);
-	if (stress_stats_hash_table_alloc(n_instances) < 0) {
+	if (stress_stats_hash_table_alloc() < 0) {
 		ret = EXIT_FAILURE;
 		goto exit_resctrl;
 	}
@@ -4972,11 +4934,14 @@ int main(int argc, char **argv, char **envp)
 
 	/* And run stressors! */
 	if (g_opt_flags & OPT_FLAGS_SEQUENTIAL) {
-		stress_sequential_run(ticks_per_sec, n_stressors, &duration, &success, &resource_success, &metrics_success);
+		stress_sequential_run(ticks_per_sec, &duration, &success,
+			&resource_success, &metrics_success);
 	} else if (g_opt_flags & OPT_FLAGS_PERMUTE) {
-		stress_permute_run(ticks_per_sec, &duration, &success, &resource_success, &metrics_success);
+		stress_permute_run(ticks_per_sec, &duration, &success,
+			&resource_success, &metrics_success);
 	} else {
-		stress_parallel_run(ticks_per_sec, n_stressors, &duration, &success, &resource_success, &metrics_success);
+		stress_parallel_run(ticks_per_sec, stress_stressor_list.n_instances,
+			&duration, &success, &resource_success, &metrics_success);
 	}
 
 	/* Free hash table */
@@ -5076,7 +5041,7 @@ exit_resctrl:
 	stress_stressors_deinit();
 
 	/* Free stressor resources */
-	stress_stressors_free();
+	stress_stressor_list_free();
 
 	/* Free CPU C-States */
 	stress_cpuidle_free();
@@ -5121,7 +5086,7 @@ exit_shared_unmap:
 	pr_closelog();
 
 exit_stressors_free:
-	stress_stressors_free();
+	stress_stressor_list_free();
 
 exit_settings_free:
 	stress_setting_free();
