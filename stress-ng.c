@@ -3621,7 +3621,7 @@ static bool COLD stress_with(const int32_t instances)
 	g_opt_flags |= (OPT_FLAGS_WITH | OPT_FLAGS_SET);
 
 	for (str = dup_with; (token = shim_strtok_r(str, ",", &saveptr)) != NULL; str = NULL) {
-		stress_list_item_t *item;
+		const stress_list_item_t *item;
 		const ssize_t i = stress_stressor_find(token);
 
 		if (i < 0) {
@@ -3659,7 +3659,7 @@ static void COLD stress_stressors_enable(const int32_t instances)
 		return;
 
 	for (i = 0; i < SIZEOF_ARRAY(stressors); i++) {
-		stress_list_item_t *item = stress_stressor_list_item_add(&stressors[i], instances);
+		const stress_list_item_t *item = stress_stressor_list_item_add(&stressors[i], instances);
 
 		if (!item) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
