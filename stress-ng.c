@@ -4380,8 +4380,6 @@ static inline void stress_permute_run(
 
 		*str = '\0';
 		for (j = 0, item = stress_stressor_list.head; (j < max_perms) && item; item = item->next) {
-			item->ignore_permute = true;
-
 			item->ignore_permute = ((i & (1U << j)) == 0);
 			if (!item->ignore_permute) {
 				n_stressors++;
