@@ -3564,6 +3564,18 @@ static inline void COLD stress_random_stressors_set(void)
 		stress_list_item_t *item;
 		size_t n_items;
 
+		if (g_opt_flags & OPT_FLAGS_SET) {
+			(void)fprintf(stderr, "cannot specify random "
+				"option with other stress processes "
+				"selected\n");
+			exit(EXIT_FAILURE);
+		}
+
+		if (stress_stressor_list.n_items < 1) {
+			(void)fprintf(stderr, "no stressors are available, unable to continue\n");
+			exit(EXIT_FAILURE);
+		}
+
 		items = (stress_list_item_t **)calloc(stress_stressor_list.n_items, sizeof(*items));
 		if (!items) {
 			(void)fprintf(stderr, "allocate %zu stressor items failed\n",
@@ -3576,23 +3588,9 @@ static inline void COLD stress_random_stressors_set(void)
 			items[n_items++] = item;
 		}
 
-		if (g_opt_flags & OPT_FLAGS_SET) {
-			(void)fprintf(stderr, "cannot specify random "
-				"option with other stress processes "
-				"selected\n");
-			exit(EXIT_FAILURE);
-		}
-
-		if (!n_items) {
-			(void)fprintf(stderr,
-				"no stressors are available, unable to continue\n");
-			exit(EXIT_FAILURE);
-		}
-
 		/* create n randomly chosen stressors */
 		while (n > 0) {
-			const uint32_t idx = stress_mwcsizemodn(n_items);
-			items[idx]->instances++;
+			items[stress_mwcsizemodn(n_items)]->instances++;
 			n--;
 		}
 		free(items);
