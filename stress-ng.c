@@ -3484,19 +3484,20 @@ static inline size_t COLD stressor_stats_size(void)
 	register stress_list_item_t *item;
 
 	for (item = stress_stressor_list.head; item; item = item->next) {
-		if (!item->ignore.run) {
-			size_t n;
+		size_t n;
 
-			n = item->stressor->info->max_metrics_items;
-			n = (n == 0) ? STRESS_METRICS_ITEMS_DEFAULT_SIZE : n;
+		if (item->ignore.run)
+			continue;
 
-			/* add in number of raw metrics for all instances and all metrics */
-			total += 8 + (sizeof(double) * item->instances * n);
-			/* add in number of metrics descriptions for all metrics */
-			total += 8 + (sizeof(stress_metrics_desc_t) * n);
-			/* add in per stressor info, 1 per instance */
-			total += 8 + sizeof(stress_metrics_info_t);
-		}
+		n = item->stressor->info->max_metrics_items;
+		n = (n == 0) ? STRESS_METRICS_ITEMS_DEFAULT_SIZE : n;
+
+		/* add in number of raw metrics for all instances and all metrics */
+		total += 8 + (sizeof(double) * item->instances * n);
+		/* add in number of metrics descriptions for all metrics */
+		total += 8 + (sizeof(stress_metrics_desc_t) * n);
+		/* add in per stressor info, 1 per instance */
+		total += 8 + sizeof(stress_metrics_info_t);
 	}
 	return total;
 }
