@@ -1433,7 +1433,7 @@ ssize_t stress_fs_read(
 		return -1;
 	do {
 		do {
-			ret = read(fd, (void *)ptr, todo);
+			ret = read(fd, (void *)ptr, (size_t)todo);
 		} while (ignore_sig_eintr && (ret < 0) && (errno == EINTR));
 		if (UNLIKELY(ret > todo)) {
 			return size;
@@ -1472,7 +1472,7 @@ ssize_t stress_fs_write(
 		do {
 			const size_t sz = (todo > max_size) ? max_size : todo;
 
-			ret = write(fd, (const void *)ptr, (size_t)sz);
+			ret = write(fd, (const void *)ptr, sz);
 		} while (ignore_sig_eintr && (ret < 0) && (errno == EINTR));
 		if (UNLIKELY(ret > todo)) {
 			return size;
