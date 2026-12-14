@@ -146,7 +146,7 @@ static int do_chown(
 		goto restore;
 	if (stress_chown_check(ret))
 		goto restore;
-	ret = chown_func(filename, (uid_t)0, (gid_t)stress_invalid_gid());
+	ret = chown_func(filename, (uid_t)0, stress_invalid_gid());
 	if (ret == 0)
 		goto restore;
 	if (stress_chown_check(ret))
