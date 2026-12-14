@@ -304,9 +304,6 @@ void COLD stress_cpuidle_dump(FILE *yaml, stress_list_item_t *stressors_list)
 		double c0_residency = 100.0;
 		bool valid = false;
 
-		if (item->ignore.run)
-			continue;
-
 		for (i = 0, cc = cpu_cstate_list; (i < STRESS_CSTATES_MAX) && cc; i++, cc = cc->next) {
 			double duration_us = 0.0;
 			double residency_us = 0.0;

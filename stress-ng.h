@@ -269,11 +269,7 @@ typedef struct stress_list_item {
 	int32_t instances;		/* number of instances per stressor */
 	uint64_t bogo_max_ops;		/* max number of bogo ops, 0 = disabled */
 	uint32_t status[STRESS_STRESSOR_STATUS_MAX];
-					/* number of instances that passed/failed/skipped */
-	struct {
-		bool	run;		/* ignore running the stressor, unsupported or excluded */
-		bool	permute;	/* ignore flag, saved for permute */
-	} ignore;
+	bool ignore_permute;		/* ignore flag, saved for permute */
 } stress_list_item_t;
 
 #include "core-version.h"

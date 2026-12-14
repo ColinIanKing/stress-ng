@@ -256,9 +256,6 @@ void COLD stress_tz_dump(FILE *yaml, stress_list_item_t *stressors_list)
 		stress_tz_info_t **tz_infos;
 		bool print_nl = false;
 
-		if (item->ignore.run)
-			continue;
-
 		/* Find how many items in list */
 		for (n = 0, tz_info = g_shared->tz_info; tz_info; tz_info = tz_info->next, n++)
 			;

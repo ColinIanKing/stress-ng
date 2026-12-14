@@ -315,9 +315,6 @@ void COLD stress_rapl_dump(FILE *yaml, stress_list_item_t *stressors_list, stres
 		bool print_nl = false;
 		stress_rapl_domain_t *rapl_domain;
 
-		if (item->ignore.run)
-			continue;
-
 		for (rapl_domain = rapl_domains; rapl_domain; rapl_domain = rapl_domain->next) {
 			double harmonic_total = 0.0;
 			int count = 0;

@@ -760,8 +760,6 @@ void COLD stress_perf_stat_dump(FILE *yaml, stress_list_item_t *stressors_list, 
 		uint64_t counter_totals[STRESS_PERF_MAX];
 		bool got_data = false;
 
-		if (item->ignore.run)
-			continue;
 		if (!item->stats)
 			continue;
 		if (!stress_perf_stat_succeeded(&item->stats[0]->sp))
