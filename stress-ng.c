@@ -3117,10 +3117,8 @@ static void * COLD stress_page_mmap(
  */
 static inline void COLD stress_shared_mmap(void)
 {
-	const size_t n_instances = stress_stressor_list.n_instances;
 	const size_t page_size = stress_memory_page_size_get();
-	size_t len = sizeof(stress_shared_t) +
-		     (sizeof(stress_stats_t) * n_instances);
+	size_t len = sizeof(stress_shared_t);
 	size_t sz = (len + (page_size << 1)) & ~(page_size - 1);
 #if defined(HAVE_MPROTECT) ||	\
     (defined(HAVE_MREMAP) && defined(MAP_FIXED))
@@ -3189,24 +3187,6 @@ STRESS_PRAGMA_POP
 	}
 #endif
 	/*
-	 *  copy of checksums and run data in a different shared
-	 *  memory segment so that we can sanity check these for
-	 *  any form of corruption
-	 */
-	len = sizeof(stress_checksum_t) * n_instances;
-	sz = (len + page_size) & ~(page_size - 1);
-	g_shared->checksum.checksums = (stress_checksum_t *)stress_mmap_anon_shared(sz, PROT_READ | PROT_WRITE);
-	if (g_shared->checksum.checksums == MAP_FAILED) {
-		pr_err("mmap %zu byte checksums failed%s, errno=%d (%s)\n",
-			sz, stress_memory_free_get(),
-			errno, strerror(errno));
-		goto err_unmap_shared;
-	}
-	stress_memory_anon_name_set(g_shared->checksum.checksums, len, "checksum");
-	(void)shim_memset(g_shared->checksum.checksums, 0, sz);
-	g_shared->checksum.length = sz;
-
-	/*
 	 *  mmap some pages for testing invalid arguments in
 	 *  various stressors, get the allocations done early
 	 *  to avoid later mmap failures on stressor child
@@ -3214,7 +3194,7 @@ STRESS_PRAGMA_POP
 	 */
 	g_shared->mapped.page_none = stress_page_mmap(PROT_NONE, "PROT_NONE", page_size);
 	if (g_shared->mapped.page_none == MAP_FAILED)
-		goto err_unmap_checksums;
+		goto err_unmap_shared;
 	stress_memory_anon_name_set(g_shared->mapped.page_none, page_size, "mapped-none");
 
 	g_shared->mapped.page_ro = stress_page_mmap(PROT_READ, "PROT_READ", page_size);
@@ -3233,8 +3213,6 @@ err_unmap_page_ro:
 	(void)stress_munmap_anon_shared(g_shared->mapped.page_ro, page_size);
 err_unmap_page_none:
 	(void)stress_munmap_anon_shared(g_shared->mapped.page_none, page_size);
-err_unmap_checksums:
-	(void)stress_munmap_anon_shared((void *)g_shared->checksum.checksums, g_shared->checksum.length);
 err_unmap_shared:
 	(void)stress_munmap_anon_shared((void *)g_shared, g_shared->length);
 	stress_stressor_list_free();
@@ -3248,7 +3226,8 @@ err_unmap_shared:
 void stress_shared_readonly(void)
 {
 #if defined(HAVE_MPROTECT)
-	(void)mprotect((void *)g_shared->checksum.checksums, g_shared->checksum.length, PROT_READ);
+	(void)mprotect((void *)g_shared->checksum.checksums, g_shared->checksum.size, PROT_READ);
+	(void)mprotect((void *)g_shared->stat.stats, g_shared->stat.size, PROT_READ);
 	(void)mprotect((void *)g_shared, g_shared->length, PROT_READ);
 #endif
 }
@@ -3264,8 +3243,65 @@ void COLD stress_shared_unmap(void)
 	(void)stress_munmap_anon_shared(g_shared->mapped.page_wo, page_size);
 	(void)stress_munmap_anon_shared(g_shared->mapped.page_ro, page_size);
 	(void)stress_munmap_anon_shared(g_shared->mapped.page_none, page_size);
-	(void)stress_munmap_anon_shared((void *)g_shared->checksum.checksums, g_shared->checksum.length);
+	if (g_shared->checksum.checksums)
+		(void)stress_munmap_anon_shared((void *)g_shared->checksum.checksums, g_shared->checksum.size);
+	if (g_shared->stat.stats)
+		(void)stress_munmap_anon_shared((void *)g_shared->stat.stats, g_shared->stat.size);
 	(void)stress_munmap_anon_shared((void *)g_shared, g_shared->length);
+}
+
+/*
+ *  stress_shared_mmap_misc()
+ *	miscellaneous allocations; mmap checksum and stats,
+ *	this can only be called once all the number of
+ *	stressor instances are known.
+ */
+static inline void COLD stress_shared_mmap_misc(void)
+{
+	const size_t n_instances = stress_stressor_list.n_instances;
+	size_t sz;
+
+	/*
+	 *  copy of checksums and run data in a different shared
+	 *  memory segment so that we can sanity check these for
+	 *  any form of corruption
+	 */
+	sz = sizeof(stress_checksum_t) * n_instances;
+	g_shared->checksum.checksums = (stress_checksum_t *)stress_mmap_anon_shared(sz, PROT_READ | PROT_WRITE);
+	if (g_shared->checksum.checksums == MAP_FAILED) {
+		pr_err("mmap %zu byte checksums failed%s, errno=%d (%s)\n",
+			sz, stress_memory_free_get(),
+			errno, strerror(errno));
+		g_shared->checksum.checksums = NULL;
+		goto err;
+	}
+	stress_memory_anon_name_set(g_shared->checksum.checksums, sz, "checksum");
+	(void)shim_memset(g_shared->checksum.checksums, 0, sz);
+	g_shared->checksum.size = sz;
+
+	/*
+	 *  stats for all the stressor instances
+	 */
+	sz = sizeof(stress_stats_t) * n_instances;
+	g_shared->stat.stats = (stress_stats_t *)stress_mmap_anon_shared(sz, PROT_READ | PROT_WRITE);
+	if (g_shared->stat.stats == MAP_FAILED) {
+		pr_err("mmap %zu byte stats array failed%s, errno=%d (%s)\n",
+			sz, stress_memory_free_get(),
+			errno, strerror(errno));
+		g_shared->stat.stats = NULL;
+		goto err;
+	}
+	stress_memory_anon_name_set(g_shared->stat.stats, sz, "stats");
+	(void)shim_memset(g_shared->stat.stats, 0, sz);
+	g_shared->stat.size = sz;
+
+	return;
+
+err:
+	stress_shared_unmap();
+	stress_stressor_list_free();
+	exit(EXIT_FAILURE);
+
 }
 
 /*
@@ -3516,7 +3552,7 @@ static inline void COLD stress_pathological_exclude(void)
 static inline int COLD stress_stats_buffers_setup(void)
 {
 	stress_list_item_t *item;
-	stress_stats_t *stats = g_shared->stats;
+	stress_stats_t *stats = g_shared->stat.stats;
 
 	for (item = stress_stressor_list.head; item; item = item->next) {
 		size_t sz;
@@ -4737,6 +4773,8 @@ int main(int argc, char **argv, char **envp)
 		goto exit_stressors_free;
 	}
 
+	stress_shared_mmap();
+
 	/* Allocate CPU C-states */
 	stress_cpuidle_init();
 
@@ -4769,13 +4807,11 @@ int main(int argc, char **argv, char **envp)
 		stress_stressors_enable(opt_permute);
 
 	/*
-	 *  Allocate shared memory segment for shared data
-	 *  across all the child stressors. Cannot be mmap'd
-	 *  until we know how many instances need allocating
-	 *  but needs to be allocated before the per stressor
-	 *  supported() call check occurs.
+	 *  Allocate shared memory for checksums and stats,
+	 *  these dependant on the number of stressor instances
+	 *  so need to be allocated here and not earlier.
 	 */
-	stress_shared_mmap();
+	stress_shared_mmap_misc();
 
 	/* Discard stressors that we can't run */
 	stress_unsupported_exclude(&unsupported);

@@ -303,7 +303,7 @@ static int stress_physpage(stress_args_t *args)
 				(uintptr_t)nptr, physpage_mtrr, true, &success);
 			(void)stress_munmap_force(nptr, page_size);
 			(void)stress_virt_to_phys(args, page_size, fd_pm, fd_pc, fd_mem,
-				(uintptr_t)g_shared->stats, physpage_mtrr, false, &success);
+				(uintptr_t)g_shared->stat.stats, physpage_mtrr, false, &success);
 
 		}
 		ptr += page_size;

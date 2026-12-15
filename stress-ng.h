@@ -741,7 +741,7 @@ typedef struct {
 	} syncload;
 	struct {
 		stress_checksum_t *checksums;	/* per stressor counter checksum */
-		size_t	length;		/* size of checksums mapping */
+		size_t size;		/* size of checksums mapping */
 	} checksum;
 	struct {
 		uint8_t allocated[65536 / sizeof(uint8_t)];	/* allocation bitmap */
@@ -757,7 +757,10 @@ typedef struct {
 		void *lock;		/* whence lock */
 		double whence;		/* last time when caches were dropped */
 	} drop_caches;
-	stress_stats_t stats[];		/* Shared statistics */
+	struct {
+		stress_stats_t *stats;	/* Shared statistics */
+		size_t size;		/* Size of stats allocation */
+	} stat;
 } stress_shared_t;
 
 /* stress test metadata */
