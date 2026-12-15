@@ -49,7 +49,7 @@ int stress_shared_cache_alloc(const char *name)
 		goto init_done;
 
 	if (!cpu_caches) {
-		if (stress_warn_once())
+		if (pr_once())
 			pr_dbg("%s: using defaults, cannot determine cache details\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE * numa_nodes;
 		goto init_done;
@@ -57,13 +57,13 @@ int stress_shared_cache_alloc(const char *name)
 
 	max_cache_level = stress_cpu_cache_max_level_get(cpu_caches);
 	if (max_cache_level == 0) {
-		if (stress_warn_once())
+		if (pr_once())
 			pr_dbg("%s: using defaults, cannot determine cache level details\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE * numa_nodes;
 		goto init_done;
 	}
 	if (g_shared->mem_cache.level > max_cache_level) {
-		if (stress_warn_once())
+		if (pr_once())
 			pr_dbg("%s: using cache maximum level L%d\n", name,
 				max_cache_level);
 		g_shared->mem_cache.level = max_cache_level;
@@ -71,7 +71,7 @@ int stress_shared_cache_alloc(const char *name)
 
 	cache = stress_cpu_cache_get(cpu_caches, g_shared->mem_cache.level, CACHE_TYPE_DATA);
 	if (!cache) {
-		if (stress_warn_once())
+		if (pr_once())
 			pr_dbg("%s: using built-in defaults as no suitable "
 				"cache found\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE * numa_nodes;
@@ -82,7 +82,7 @@ int stress_shared_cache_alloc(const char *name)
 		uint64_t way_size;
 
 		if (g_shared->mem_cache.ways > cache->ways) {
-			if (stress_warn_once())
+			if (pr_once())
 				pr_inf("%s: cache way value too high - "
 					"defaulting to %" PRIu32 " (the maximum)\n",
 					name, cache->ways);
@@ -98,7 +98,7 @@ int stress_shared_cache_alloc(const char *name)
 	}
 
 	if (!g_shared->mem_cache.size) {
-		if (stress_warn_once())
+		if (pr_once())
 			pr_dbg("%s: using built-in defaults as "
 				"unable to determine cache size\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE;
@@ -151,7 +151,7 @@ init_done:
 		return -1;
 	}
 	stress_memory_anon_name_set(g_shared->cacheline.buffer, g_shared->cacheline.size, "cacheline");
-	if (stress_warn_once()) {
+	if (pr_once()) {
 		if (numa_nodes > 1) {
 			pr_dbg("%s: shared cache buffer size: %" PRIu64 "K (LLC size x %ld NUMA nodes)\n",
 				name, g_shared->mem_cache.size / 1024, numa_nodes);

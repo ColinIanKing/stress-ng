@@ -4527,9 +4527,9 @@ static int COLD stress_global_lock_create(void)
 		return -1;
 	}
 #endif
-	g_shared->warn_once.lock = stress_lock_create("warn-once");
-	if (!g_shared->warn_once.lock) {
-		pr_err("failed to create warn_once lock\n");
+	g_shared->pr_once.lock = stress_lock_create("warn-once");
+	if (!g_shared->pr_once.lock) {
+		pr_err("failed to create pr_once lock\n");
 		return -1;
 	}
 	g_shared->net_port_map.lock = stress_lock_create("net-port");
@@ -4562,8 +4562,8 @@ static void COLD stress_global_lock_destroy(void)
 		stress_lock_destroy(g_shared->metrics.lock);
 	if (g_shared->net_port_map.lock)
 		stress_lock_destroy(g_shared->net_port_map.lock);
-	if (g_shared->warn_once.lock)
-		stress_lock_destroy(g_shared->warn_once.lock);
+	if (g_shared->pr_once.lock)
+		stress_lock_destroy(g_shared->pr_once.lock);
 #if defined(STRESS_PERF_STATS) &&	\
     defined(HAVE_LINUX_PERF_EVENT_H)
 	if (g_shared->perf.lock)

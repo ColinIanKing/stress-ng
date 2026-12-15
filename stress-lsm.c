@@ -239,7 +239,7 @@ static int stress_lsm(stress_args_t *args)
 		rate, STRESS_METRIC_HARMONIC_MEAN);
 
 err:
-	if (stress_warn_once()) {
+	if (pr_once()) {
 		pr_dbg("%s: got LSM IDs: undefined: %s, reserved: %s, defined: %s\n",
 			args->name,
 			lsm_id_undef ? "yes" : "no",

@@ -20,6 +20,7 @@
 #define CORE_LOG_H
 
 #include "core-attribute.h"
+#include "core-hash.h"
 
 /* pr_* bit masks, stored in g_pr_log_flags */
 #define PR_LOG_FLAGS_ERROR	 STRESS_BIT_ULL(0)	/* Print errors */
@@ -40,7 +41,16 @@
 				  PR_LOG_FLAGS_DEBUG | PR_LOG_FLAGS_FAIL | \
 				  PR_LOG_FLAGS_WARN  | PR_LOG_FLAGS_METRICS)
 
+
+/*
+ *  pr_warn_once hashes the current filename and line where
+ *  the macro is used and returns true if it's never been called
+ *  there before across all threads and child processes
+ */
+#define pr_once()	pr_once_hash(__FILE__, __LINE__)
+
 extern WARN_UNUSED int pr_fd(void);
+extern bool pr_once_hash(const char *filename, const int line);
 extern void pr_silent(const bool flag);
 extern void pr_block_begin(void);
 extern void pr_block_end(void);

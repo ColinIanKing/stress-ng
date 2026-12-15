@@ -47,6 +47,55 @@ typedef struct {
 static pr_msg_buf_t pr_msg_buf;
 
 /*
+ *  pr_once_hash()
+ *	computes a hash for a filename and a line and stores it,
+ *	returns true if this is the first time this has been
+ *	called for that specific filename and line
+ */
+bool pr_once_hash(const char *filename, const int line)
+{
+	uint32_t free_slot;
+	uint32_t i;
+	uint32_t j;
+	uint32_t h = (stress_hash_pjw(filename) + (uint32_t)line);
+	bool not_warned_yet = true;
+
+	if (UNLIKELY(!g_shared))
+		return true;
+
+	if (stress_lock_acquire(g_shared->pr_once.lock) < 0)
+		return true;
+	free_slot = STRESS_WARN_HASH_MAX;
+
+	/*
+	 * Ensure hash is never zero so that it does not
+	 * match and empty slot value of zero
+	 */
+	if (h == 0)
+		h += STRESS_WARN_HASH_MAX;
+
+	j = h % STRESS_WARN_HASH_MAX;
+	for (i = 0; i < STRESS_WARN_HASH_MAX; i++) {
+		if (g_shared->pr_once.hash[j] == h) {
+			not_warned_yet = false;
+			goto unlock;
+		}
+		if ((free_slot == STRESS_WARN_HASH_MAX) &&
+		    (g_shared->pr_once.hash[j] == 0)) {
+			free_slot = j;
+		}
+		j = (j + 1) % STRESS_WARN_HASH_MAX;
+	}
+	if (free_slot != STRESS_WARN_HASH_MAX) {
+		g_shared->pr_once.hash[free_slot] = h;
+	}
+unlock:
+	stress_lock_release(g_shared->pr_once.lock);
+
+	return not_warned_yet;
+}
+
+/*
  *  pr_silent()
  *  	set silent flag, true = no pr_* messgaes, false = write pr_* messages
  */

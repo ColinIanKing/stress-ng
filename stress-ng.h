@@ -695,7 +695,7 @@ typedef struct {
 	struct {
 		uint32_t hash[STRESS_WARN_HASH_MAX]; /* hash patterns */
 		void *lock;		/* protection lock */
-	} warn_once;
+	} pr_once;
 	union {
 #if defined(HAVE_INT128_T)
 		__uint128_t val128[4] ALIGN64;

@@ -22,13 +22,6 @@
 #include "stress-ng.h"
 
 /*
- *  stress_warn_once hashes the current filename and line where
- *  the macro is used and returns true if it's never been called
- *  there before across all threads and child processes
- */
-#define stress_warn_once()	stress_warn_once_hash(__FILE__, __LINE__)
-
-/*
  *  stringification macros
  */
 #define STRESS_XSTRINGIFY(s)	STRESS_STRINGIFY(s)
@@ -74,7 +67,6 @@ extern char *stress_uint64_to_str(char *str, const size_t len, const uint64_t va
 extern WARN_UNUSED char *stress_const_optdup(const char *opt);
 extern size_t stress_exec_text_addr(char **start, char **end);
 extern WARN_UNUSED bool stress_is_dev_tty(const int fd);
-extern WARN_UNUSED bool stress_warn_once_hash(const char *filename, const int line);
 extern WARN_UNUSED int stress_unused_uid_get(uid_t *uid);
 extern CONST WARN_UNUSED int stress_kernel_release(const int major, const int minor,
 	const int patchlevel);
