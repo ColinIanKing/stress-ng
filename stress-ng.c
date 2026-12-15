@@ -754,6 +754,41 @@ void COLD stress_bogo_max_ops_zero(void)
 }
 
 /*
+ *  stress_stressors_force_sigkill()
+ *	keep track signals sent, turn signum to SIGKILL after 5 tries
+ */
+static inline void stress_stressors_force_sigkill(int *signum)
+{
+	static int count = 0;
+	static double kill_last = 0.0;
+
+	/* multiple calls will always fallback to SIGKILL */
+	if (getpid() == main_pid) {
+		const double t_now = stress_time_now();
+		const double t_delta = t_now - kill_last;
+
+		/* Throttle spammy messages to 1/10th second */
+		kill_last = t_now;
+		if (t_delta > 0.10) {
+			const uint32_t total = g_shared->instance_count.started +
+					       g_shared->instance_count.exited;
+
+			if (count == 0) {
+				pr_inf("stopping %" PRIu32 " stressors\n", total);
+			} else {
+				pr_inf("stopping %" PRIu32 " of %" PRIu32 " stressors (%" PRIu32 " terminated)%s\n",
+					g_shared->instance_count.started,
+					total,
+					g_shared->instance_count.exited,
+					(count > 5) ? ", please be patient" : "");
+			}
+		}
+	}
+	if (count++ > 5)
+		*signum = SIGKILL;
+}
+
+/*
  *  stress_stressors_kill()
  * 	kill stressor tasks using signal sig
  */
@@ -762,35 +797,8 @@ static void stress_stressors_kill(const int sig, const bool force_sigkill)
 	int signum = sig;
 	stress_list_item_t *item;
 
-	if (force_sigkill) {
-		static int count = 0;
-		static double kill_last = 0.0;
-
-		/* multiple calls will always fallback to SIGKILL */
-		if (getpid() == main_pid) {
-			const double t_now = stress_time_now();
-			const double t_delta = t_now - kill_last;
-
-			/* Throttle spammy messages to 1/10th second */
-			kill_last = t_now;
-			if (t_delta > 0.10) {
-				const uint32_t total = g_shared->instance_count.started +
-						       g_shared->instance_count.exited;
-
-				if (count == 0) {
-					pr_inf("stopping %" PRIu32 " stressors\n", total);
-				} else {
-					pr_inf("stopping %" PRIu32 " of %" PRIu32 " stressors (%" PRIu32 " terminated)%s\n",
-						g_shared->instance_count.started,
-						total,
-						g_shared->instance_count.exited,
-						(count > 5) ? ", please be patient" : "");
-				}
-			}
-		}
-		if (count++ > 5)
-			signum = SIGKILL;
-	}
+	if (force_sigkill)
+		stress_stressors_force_sigkill(&signum);
 
 	for (item = stress_stressor_list.head; item; item = item->next) {
 		int32_t i;
