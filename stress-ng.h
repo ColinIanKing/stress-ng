@@ -659,7 +659,7 @@ typedef struct shared_heap {
 	bool out_of_memory;		/* true if allocation failed */
 } shared_heap_t;
 
-#define	STRESS_WARN_HASH_MAX		(128)
+#define	STRESS_WARN_HASH_MAX		(512)
 
 /* The stress-ng global shared memory segment */
 typedef struct {
