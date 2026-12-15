@@ -182,8 +182,7 @@ static int stress_cpu_online(stress_args_t *args)
 	(void)stress_setting_get("cpu-online-all", &cpu_online_all);
 
 	if (geteuid() != 0) {
-		if (stress_instance_zero(args))
-			pr_inf("%s: need root privilege to run "
+		pr_inf_once("%s: need root privilege to run "
 				"this stressor\n", args->name);
 		/* Not strictly a test failure */
 		return EXIT_SUCCESS;
@@ -231,16 +230,14 @@ static int stress_cpu_online(stress_args_t *args)
 		return EXIT_FAILURE;
 	}
 	if ((args->instances > 1) && cpu_online_all) {
-		if (stress_instance_zero(args)) {
-			pr_inf("%s: disabling --cpu-online-all option because "
-			       "more than 1 %s stressor is being invoked\n",
-				args->name, args->name);
-		}
+		pr_inf_once("%s: disabling --cpu-online-all option because "
+			"more than 1 %s stressor is being invoked\n",
+			args->name, args->name);
 		cpu_online_all = false;
 	}
 
-	if (stress_instance_zero(args) && cpu_online_all) {
-		pr_inf("%s: exercising all %" PRId32 " cpus\n",
+	if (cpu_online_all) {
+		pr_inf_once("%s: exercising all %" PRId32 " cpus\n",
 			args->name, cpu_online_count + 1);
 	}
 

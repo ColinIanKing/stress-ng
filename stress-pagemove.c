@@ -127,9 +127,8 @@ static int stress_pagemove_child(stress_args_t *args, void *context)
 		stress_numa_mask_and_node_alloc(args, &numa_nodes, &numa_mask,
 						"--pagemove-numa", &info->pagemove_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --pagemove-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf_once("%s: --pagemove-numa selected but not supported by this system, disabling option\n",
+			args->name);
 		info->pagemove_numa = false;
 #endif
 	}

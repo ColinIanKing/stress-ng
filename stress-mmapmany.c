@@ -81,9 +81,8 @@ static int stress_mmapmany_child(stress_args_t *args, void *context)
 	(void)stress_setting_get("mmapmany-mappings", &mmapmany_mappings);
 
 	if (mmapmany_mappings > max_mappings) {
-		if (stress_instance_zero(args))
-			pr_inf("%s: limited to %zu mappings for %zuL page size\n",
-				args->name, max_mappings, page_size >> 10);
+		pr_inf_once("%s: limited to %zu mappings for %zuL page size\n",
+			args->name, max_mappings, page_size >> 10);
 		mmapmany_mappings = max_mappings;
 	}
 
@@ -101,9 +100,7 @@ static int stress_mmapmany_child(stress_args_t *args, void *context)
 						&numa_mask, "--mmapmany-numa",
 						&mmapmany_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --mmapmany-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf("%s: --mmapmany-numa selected but not supported by this system, disabling option\n", args->name);
 		mmapmany_numa = false;
 #endif
 	}

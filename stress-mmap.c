@@ -995,9 +995,7 @@ static int stress_mmap(stress_args_t *args)
     defined(__NR_mmap2)
 		context.mmap = (mmap_func_t)mmap2_try;
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: using mmap instead of mmap2 as it is not available\n",
-				args->name);
+		pr_inf_once("%s: using mmap instead of mmap2 as it is not available\n", args->name);
 #endif
 	}
 
@@ -1099,9 +1097,7 @@ redo:
 						&context.numa_mask, "--mmap-numa",
 						&context.mmap_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --mmap-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf_once("%s: --mmap-numa selected but not supported by this system, disabling option\n", args->name);
 		context.mmap_numa = false;
 #endif
 	}

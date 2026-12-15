@@ -137,10 +137,9 @@ static int stress_getrandom(stress_args_t *args)
 					continue;
 				if (errno == ENOSYS) {
 					/* Should not happen.. */
-					if (stress_instance_zero(args))
-						pr_inf_skip("%s: stressor will be skipped, "
-							"getrandom() not supported\n",
-							args->name);
+					pr_inf_once_skip("%s: stressor will be skipped, "
+						"getrandom() not supported\n",
+						args->name);
 					return EXIT_NOT_IMPLEMENTED;
 				}
 				pr_fail("%s: getrandom using flags %s failed, errno=%d (%s)\n",

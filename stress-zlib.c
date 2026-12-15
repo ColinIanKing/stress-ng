@@ -1478,11 +1478,9 @@ static int stress_zlib_inflate(
 	stream_inf.avail_in = 0;
 	stream_inf.next_in = Z_NULL;
 
-	if (stress_instance_zero(args)) {
-		pr_dbg("INF: lvl=%" PRIu32 " mem-lvl=%" PRIu32 " wbits=%" PRId32 " strategy=%" PRIu32 "\n",
-			zlib_args.level, zlib_args.mem_level,
-			zlib_args.window_bits, zlib_args.strategy);
-	}
+	pr_dbg_once("INF: lvl=%" PRIu32 " mem-lvl=%" PRIu32 " wbits=%" PRId32 " strategy=%" PRIu32 "\n",
+		zlib_args.level, zlib_args.mem_level,
+		zlib_args.window_bits, zlib_args.strategy);
 	do {
 		ret = inflateInit2(&stream_inf, zlib_args.window_bits);
 		if (UNLIKELY(ret != Z_OK)) {
@@ -1642,11 +1640,9 @@ static int stress_zlib_deflate(
 	if (zlib_args.window_bits > 31)
 		zlib_args.window_bits = zlib_args.window_bits - 32;
 
-	if (stress_instance_zero(args)) {
-		pr_dbg("DEF: lvl=%" PRIu32 " mem-lvl=%" PRIu32 " wbits=%d strategy=%" PRIu32 " stream-bytes=%llu\n",
-			zlib_args.level, zlib_args.mem_level, zlib_args.window_bits,
-			zlib_args.strategy, (unsigned long long int)zlib_args.stream_bytes);
-	}
+	pr_dbg_once("DEF: lvl=%" PRIu32 " mem-lvl=%" PRIu32 " wbits=%d strategy=%" PRIu32 " stream-bytes=%llu\n",
+		zlib_args.level, zlib_args.mem_level, zlib_args.window_bits,
+		zlib_args.strategy, (unsigned long long int)zlib_args.stream_bytes);
 	do {
 		ret = deflateInit2(&stream_def, zlib_args.level,
 				Z_DEFLATED, zlib_args.window_bits,

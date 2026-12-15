@@ -1081,17 +1081,15 @@ static int stress_memthrash(stress_args_t *args)
 #if defined(HAVE_MEMTHRASH_NUMA)
 	{
 		context.numa_mask = stress_numa_mask_alloc();
-		if (!context.numa_mask) {
-			if (stress_instance_zero(args))
-				pr_inf("%s: no NUMA nodes or maximum NUMA nodes, ignoring numa memthrash method\n", args->name);
-		}
+		if (!context.numa_mask)
+			pr_inf_once("%s: no NUMA nodes or maximum NUMA nodes, ignoring numa memthrash method\n", args->name);
 	}
 #endif
 
 	(void)stress_setting_get("memthrash-method", &memthrash_method);
 	context.memthrash_method = &memthrash_methods[memthrash_method];
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		pr_dbg("%s: using method '%s'\n", args->name, context.memthrash_method->name);
 		pr_inf("%s: starting %" PRIu32 " thread%s on each of the %"
 			PRIu32 " stressors on a %" PRIu32 " CPU system\n",

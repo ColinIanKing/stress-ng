@@ -275,23 +275,20 @@ static int stress_plugin(stress_args_t *args)
 	bool report_sigs;
 
 	if (!stress_plugin_so_dl) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: plugin shared library failed to open, skipping stressor\n", args->name);
+		pr_inf_once_skip("%s: plugin shared library failed to open, skipping stressor\n", args->name);
 		return EXIT_NO_RESOURCE;
 	}
 
 	(void)stress_setting_get("plugin-method", &plugin_method);
 	if (!stress_plugin_methods) {
-		if (stress_instance_zero(args))
-			pr_inf("%s: no plugin methods found, need to specify a valid shared library with --plugin-so\n",
-				args->name);
+		pr_inf_once("%s: no plugin methods found, need to specify a valid shared library with --plugin-so\n",
+			args->name);
 		(void)dlclose(stress_plugin_so_dl);
 		return EXIT_NO_RESOURCE;
 	}
 	if (plugin_method >= stress_plugin_methods_num) {
-		if (stress_instance_zero(args))
-			pr_inf("%s: invalid plugin method index %zu, expecting 0..%zu\n",
-				args->name, plugin_method, stress_plugin_methods_num);
+		pr_inf_once("%s: invalid plugin method index %zu, expecting 0..%zu\n",
+			args->name, plugin_method, stress_plugin_methods_num);
 		(void)dlclose(stress_plugin_so_dl);
 		return EXIT_NO_RESOURCE;
 	}
@@ -309,8 +306,7 @@ static int stress_plugin(stress_args_t *args)
 	stress_memory_anon_name_set(sig_count, sig_count_size, "signal-counters");
 
 	func = stress_plugin_methods[plugin_method].func;
-	if (stress_instance_zero(args))
-		pr_dbg("%s: exercising plugin method '%s'\n", args->name, stress_plugin_methods[plugin_method].name);
+	pr_dbg_once("%s: exercising plugin method '%s'\n", args->name, stress_plugin_methods[plugin_method].name);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

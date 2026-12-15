@@ -374,13 +374,11 @@ static int stress_fractal(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(info.data, data_sz, "fractal-data");
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: %s, %" PRId32 " x %" PRId32 ", %" PRId32 " iterations, "
-			"(%.2f, %.2fi) .. (%.2f, %.2fi)\n",
-			args->name, stress_fractal_methods[fractal_method].name,
-			info.xsize, info.ysize, info.iterations,
-			info.xmin, info.ymin, info.xmax, info.ymax);
-	}
+	pr_inf_once("%s: %s, %" PRId32 " x %" PRId32 ", %" PRId32 " iterations, "
+		"(%.2f, %.2fi) .. (%.2f, %.2fi)\n",
+		args->name, stress_fractal_methods[fractal_method].name,
+		info.xsize, info.ysize, info.iterations,
+		info.xmin, info.ymin, info.xmax, info.ymax);
 
 	if (!g_shared->fractal.lock) {
 		pr_inf_skip("%s: failed to create shared fractal row lock, skipping stressor\n",

@@ -297,8 +297,8 @@ static int stress_spinmem(stress_args_t *args)
 	(void)stress_setting_get("spinmem-yield", &spinmem_yield);
 
 #if !defined(HAVE_SCHED_SETAFFINITY)
-	if ((spinmem_affinity) && (stress_instance_zero(args))) {
-		pr_inf("%s: disabling spinmem_affinity option, "
+	if (spinmem_affinity) {
+		pr_inf_once("%s: disabling spinmem_affinity option, "
 			"CPU affinity not supported\n", args->name);
 		spinmem_affinity = false;
 	}
@@ -307,9 +307,8 @@ static int stress_spinmem(stress_args_t *args)
 #if defined(HAVE_LINUX_MEMPOLICY_H)
 		stress_numa_mask_and_node_alloc(args, &numa_nodes, &numa_mask, "--spinmem-numa", &spinmem_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --spinmem-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf_once("%s: --spinmem-numa selected but not supported by this system, disabling option\n",
+			args->name);
 		spinmem_numa = false;
 #endif
 	}

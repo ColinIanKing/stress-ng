@@ -763,9 +763,8 @@ static int stress_exec(stress_args_t *args)
 	 */
 	exec_prog = stress_proc_self_exe_get(exec_path, sizeof(exec_path));
 	if (!exec_prog) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: skipping stressor, can't determine stress-ng "
-				"executable name\n", args->name);
+		pr_inf_once_skip("%s: skipping stressor, can't determine stress-ng "
+			"executable name\n", args->name);
 		rc = EXIT_NOT_IMPLEMENTED;
 		goto err_free_ld_library_path;
 	}
@@ -774,9 +773,8 @@ static int stress_exec(stress_args_t *args)
 	/* Remind folk that vfork can only do execve in this stressor */
 	if ((exec_fork_method == EXEC_FORK_METHOD_VFORK) &&
 	    (exec_method != EXEC_METHOD_EXECVE) &&
-	    (exec_method != EXEC_METHOD_FEXECVE) &&
-	    (stress_instance_zero(args))) {
-		pr_inf("%s: limiting vfork to only use execve() or fexecve()\n", args->name);
+	    (exec_method != EXEC_METHOD_FEXECVE)) {
+		pr_inf_once("%s: limiting vfork to only use execve() or fexecve()\n", args->name);
 	}
 #endif
 

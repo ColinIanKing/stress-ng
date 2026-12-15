@@ -234,8 +234,7 @@ static int stress_rseq(stress_args_t *args)
 	stress_memory_anon_name_set(rseq_info, sizeof(*rseq_info), "state");
 
 	rseq_area = stress_rseq_get_area();
-	if (stress_instance_zero(args))
-		pr_dbg("libc rseq_area @ %p\n", rseq_area);
+	pr_dbg_once("libc rseq_area @ %p\n", rseq_area);
 
 	/* sanity check to keep static analysis happy */
 	if (UNLIKELY(rseq_area == NULL)) {

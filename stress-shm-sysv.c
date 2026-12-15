@@ -648,9 +648,8 @@ static int stress_shm_sysv_child(
 
 	max_keys = (max_keys < 1) ? 1 : max_keys;
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: %" PRIu32 " shm-sysv keys per stressor segment (%zu segments)\n",
-			args->name, max_keys, shm_sysv_segments);
+	pr_dbg_once("%s: %" PRIu32 " shm-sysv keys per stressor segment (%zu segments)\n",
+		args->name, max_keys, shm_sysv_segments);
 
 	buffer = (uint64_t *)calloc(buffer_size, sizeof(*buffer));
 	if (!buffer) {

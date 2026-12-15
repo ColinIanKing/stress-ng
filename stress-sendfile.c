@@ -150,9 +150,8 @@ static int stress_sendfile(stress_args_t *args)
 		}
 
 		if (errno == ENOSYS) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: skipping stressor, sendfile not implemented\n",
-					args->name);
+			pr_inf_once_skip("%s: skipping stressor, sendfile not implemented\n",
+				args->name);
 			rc = EXIT_NOT_IMPLEMENTED;
 			goto close_out;
 		}

@@ -85,9 +85,8 @@ static int stress_spawn(stress_args_t *args)
 	 */
 	path = stress_proc_self_exe_get(exec_path, sizeof(exec_path));
 	if (!path) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: skipping stressor, can't determine stress-ng "
-				"executable name\n", args->name);
+		pr_inf_once_skip("%s: skipping stressor, can't determine stress-ng "
+			"executable name\n", args->name);
 		return EXIT_NOT_IMPLEMENTED;
 	}
 	argv_new[0] = path;

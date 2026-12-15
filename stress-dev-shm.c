@@ -170,15 +170,13 @@ static int stress_dev_shm(stress_args_t *args)
 	 */
 	if (access("/dev/shm", R_OK | W_OK) < 0) {
 		if (errno == ENOENT) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: /dev/shm does not exist, skipping stressor\n",
-					args->name);
+			pr_inf_once_skip("%s: /dev/shm does not exist, skipping stressor\n",
+				args->name);
 			rc = EXIT_NO_RESOURCE;
 			goto unmap_context;
 		} else {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: cannot access /dev/shm, errno=%d (%s), skipping stressor\n",
-					args->name, errno, strerror(errno));
+			pr_inf_once_skip("%s: cannot access /dev/shm, errno=%d (%s), skipping stressor\n",
+				args->name, errno, strerror(errno));
 			rc = EXIT_NO_RESOURCE;
 			goto unmap_context;
 		}

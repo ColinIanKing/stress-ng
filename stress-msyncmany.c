@@ -61,9 +61,8 @@ static int stress_msyncmany_child(stress_args_t *args, void *context)
 	}
 	if (msyncmany_mappings > (size_t)sc_mapped_files) {
 		msyncmany_mappings = (size_t)sc_mapped_files;
-		if (stress_instance_zero(args))
-			pr_inf("%s: limiting mappings to %zu pages based on sysconf(_SC_MAPPED_FILES)\n",
-				args->name, msyncmany_mappings);
+		pr_inf_once("%s: limiting mappings to %zu pages based on sysconf(_SC_MAPPED_FILES)\n",
+			args->name, msyncmany_mappings);
 	}
 	mappings = (uint64_t **)calloc(msyncmany_mappings, sizeof(*mappings));
 	if (!mappings) {

@@ -1227,8 +1227,7 @@ static int stress_bitops(stress_args_t *args)
 
 	(void)stress_setting_get("bitops-method", &bitops_method);
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: using method '%s'\n", args->name, bitops_methods[bitops_method].name);
+	pr_dbg_once("%s: using method '%s'\n", args->name, bitops_methods[bitops_method].name);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

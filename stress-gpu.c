@@ -273,7 +273,7 @@ static int gles2_init(
 	GLuint apos;
 	GLuint acolor;
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		pr_inf("%s: GL_VENDOR: %s\n", args->name, (const char *)glGetString(GL_VENDOR));
 		pr_inf("%s: GL_VERSION: %s\n", args->name, (const char *)glGetString(GL_VERSION));
 		pr_inf("%s: GL_RENDERER: %s\n", args->name, (const char *)glGetString(GL_RENDERER));

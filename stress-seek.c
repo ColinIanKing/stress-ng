@@ -106,15 +106,13 @@ static int stress_seek(stress_args_t *args)
 	}
 	if (seek_size < MIN_SEEK_SIZE) {
 		seek_size = MIN_SEEK_SIZE;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --seek-size too small, using %" PRIu64 " instead\n",
-				args->name, seek_size);
+		pr_inf_once("%s: --seek-size too small, using %" PRIu64 " instead\n",
+			args->name, seek_size);
 	}
 	if (seek_size > MAX_SEEK_SIZE) {
 		seek_size = MAX_SEEK_SIZE;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --seek-size too large, using %" PRIu64 " instead\n",
-				args->name, seek_size);
+		pr_inf_once("%s: --seek-size too large, using %" PRIu64 " instead\n",
+			args->name, seek_size);
 	}
 
 	len = seek_size - sizeof(buf);

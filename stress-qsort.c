@@ -201,9 +201,8 @@ static int OPTIMIZE3 stress_qsort(stress_args_t *args)
 	stress_sort_data_int32_init(data, n);
 
 	qsort_func = stress_qsort_methods[qsort_method].qsort_func;
-	if (stress_instance_zero(args))
-		pr_inf("%s: using method '%s'\n",
-			args->name, stress_qsort_methods[qsort_method].name);
+	pr_inf_once("%s: using method '%s'\n",
+		args->name, stress_qsort_methods[qsort_method].name);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

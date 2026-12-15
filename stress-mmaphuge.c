@@ -361,9 +361,7 @@ static int stress_mmaphuge(stress_args_t *args)
 						&context->numa_mask, "--mmaphuge-numa",
 						&context->mmaphuge_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --mmaphuge-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf_once("%s: --mmaphuge-numa selected but not supported by this system, disabling option\n", args->name);
 		context->mmaphuge_numa = false;
 #endif
 	}

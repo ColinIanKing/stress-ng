@@ -128,8 +128,7 @@ static int stress_zero(stress_args_t *args)
 		double t;
 		ssize_t ret = 0;
 
-		if (stress_instance_zero(args))
-			pr_inf("%s: exercising '/dev/zero' with just reads\n", args->name);
+		pr_inf_once("%s: exercising '/dev/zero' with just reads\n", args->name);
 
 		t = stress_time_now();
 		do {
@@ -160,9 +159,9 @@ static int stress_zero(stress_args_t *args)
 		size_t mmap_index = 0;
 #endif
 
-		if (stress_instance_zero(args))
-			pr_inf("%s: exercising '/dev/zero' with reads, mmap, lseek, and ioctl; for just read benchmarking use --zero-read\n",
-				args->name);
+		pr_inf_once("%s: exercising '/dev/zero' with reads, mmap, "
+			"lseek, and ioctl; for just read benchmarking use "
+			"--zero-read\n", args->name);
 		do {
 			ssize_t ret = 0;
 			size_t i;

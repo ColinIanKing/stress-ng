@@ -178,9 +178,8 @@ static int stress_bubblesort(stress_args_t *args)
 	(void)stress_setting_get("bubblesort-method", &bubblesort_method);
 
 	bubblesort_func = stress_bubblesort_methods[bubblesort_method].bubblesort_func;
-	if (stress_instance_zero(args))
-		pr_inf("%s: using method '%s'\n",
-			args->name, stress_bubblesort_methods[bubblesort_method].name);
+	pr_inf_once("%s: using method '%s'\n",
+		args->name, stress_bubblesort_methods[bubblesort_method].name);
 
 	if (!stress_setting_get("bubblesort-size", &bubblesort_size)) {
 		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)

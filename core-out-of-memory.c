@@ -122,16 +122,17 @@ static int stress_set_adjustment(
 			if ((saved_errno != EAGAIN) &&
 			    (saved_errno != EINTR) &&
 			    (saved_errno != EACCES)) {
-				if (args && (stress_instance_zero(args)))
-					pr_dbg("%s: can't set oom_score_adj, errno=%d (%s)\n",
+				if (args) {
+					pr_dbg_once("%s: can't set oom_score_adj, errno=%d (%s)\n",
 						stress_args_name(args), saved_errno, strerror(saved_errno));
+				}
 				return -saved_errno;
 			}
 		}
 	}
 	/* Unexpected failure, report why */
-	if ((args && (stress_instance_zero(args))) && (saved_errno != EACCES))
-		pr_dbg("%s: can't set oom_score_adj, errno=%d (%s)\n", stress_args_name(args),
+	if (args && (saved_errno != EACCES))
+		pr_dbg_once("%s: can't set oom_score_adj, errno=%d (%s)\n", stress_args_name(args),
 			saved_errno, strerror(saved_errno));
 	return -1;
 }

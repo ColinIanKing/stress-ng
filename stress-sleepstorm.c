@@ -249,10 +249,8 @@ static int stress_sleepstorm(stress_args_t *args)
     defined(HAVE_CPU_SET_T)
 	sleepstorm_n_cpus = stress_affinity_cpus_get(&sleepstorm_cpus, true);
 #else
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: no support of setting CPU affinity, "
-			"disabling option sleepstorm-cpumix\n", args->name);
-        }
+	pr_inf_once("%s: no support of setting CPU affinity, "
+		"disabling option sleepstorm-cpumix\n", args->name);
 #endif
 
 	(void)shim_memset(&pthreads, 0, sizeof(pthreads));

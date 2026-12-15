@@ -190,9 +190,8 @@ static int stress_heapsort(stress_args_t *args)
 	(void)stress_setting_get("heapsort-method", &heapsort_method);
 
 	heapsort_func = stress_heapsort_methods[heapsort_method].heapsort_func;
-	if (stress_instance_zero(args))
-		pr_inf("%s: using method '%s'\n",
-			args->name, stress_heapsort_methods[heapsort_method].name);
+	pr_inf_once("%s: using method '%s'\n",
+		args->name, stress_heapsort_methods[heapsort_method].name);
 
 	if (!stress_setting_get("heapsort-size", &heapsort_size)) {
 		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)

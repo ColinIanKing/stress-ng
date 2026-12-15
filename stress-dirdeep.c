@@ -355,10 +355,9 @@ static void stress_dir_tidy(
 	 * If recursive deletion is taking more than 1 second then
 	 * inform the user
 	 */
-	if (stress_instance_zero(args) && !tidy_info &&
-	    (stress_time_now() > start_time + 1.0)) {
+	if (!tidy_info && (stress_time_now() > start_time + 1.0)) {
 		tidy_info = true;
-		pr_tidy("%s: removing directories\n", args->name);
+		pr_tidy_once("%s: removing directories\n", args->name);
 	}
 
 	while (n--) {
@@ -436,28 +435,22 @@ static int stress_dirdeep(stress_args_t *args)
 	if (inodes_start) {
 		if (dirdeep_inodes > inodes_start)
 			dirdeep_inodes = inodes_start;
-		if (stress_instance_zero(args)) {
-			pr_dbg("%s: %" PRIu64 " inodes available, exercising up to %" PRIu64 " inodes\n",
-				args->name, inodes_start, dirdeep_inodes);
-		}
+		pr_dbg_once("%s: %" PRIu64 " inodes available, exercising up to %" PRIu64 " inodes\n",
+			args->name, inodes_start, dirdeep_inodes);
 	} else {
-		if (stress_instance_zero(args)) {
-			if (dirdeep_inodes == ~0ULL) {
-				pr_dbg("%s: unknown inodes available, exercising potentially millions of inodes\n",
-					args->name);
-			} else {
-				pr_dbg("%s: unknown inodes available, exercising up to %" PRIu64 " inodes\n",
-					args->name, dirdeep_inodes);
-			}
+		if (dirdeep_inodes == ~0ULL) {
+			pr_dbg_once("%s: unknown inodes available, exercising potentially millions of inodes\n",
+				args->name);
+		} else {
+			pr_dbg_once("%s: unknown inodes available, exercising up to %" PRIu64 " inodes\n",
+				args->name, dirdeep_inodes);
 		}
 	}
 
 	if ((dirdeep_bytes > 0) && (dirdeep_files == 0)) {
 		dirdeep_files = 5;
-		if (stress_instance_zero(args)) {
-			pr_dbg("%s: file size was specified, defaulting to %" PRIu32 " files per directory\n",
-				args->name, dirdeep_files);
-		}
+		pr_dbg_once("%s: file size was specified, defaulting to %" PRIu32 " files per directory\n",
+			args->name, dirdeep_files);
 	}
 
 	(void)shim_strscpy(path, rootpath, sizeof(path));
@@ -488,10 +481,11 @@ static int stress_dirdeep(stress_args_t *args)
 		args->name, inodes_exercised,
 		(inodes_start == 0) ? " (estimated)" : "");
 
-	if (stress_instance_zero(args) && (inodes_exercised < dirdeep_inodes))
-		pr_inf("%s: note: specifying larger --dirdeep or --dirdeep-dirs settings or "
+	if (inodes_exercised < dirdeep_inodes) {
+		pr_inf_once("%s: note: specifying larger --dirdeep or --dirdeep-dirs settings or "
 			"running the stressor for longer will use more "
 			"inodes\n", args->name);
+	}
 
 	return ret;
 }

@@ -396,7 +396,7 @@ static int stress_chattr(stress_args_t *args)
 	(void)stress_fs_temp_filename(filename, sizeof(filename),
 		args->name, ppid, 0, 0);
 
-	if (stress_instance_zero(args))
+	if (pr_once())
 		stress_fs_usage_bytes(args, args->page_size, args->page_size * args->instances);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
@@ -430,15 +430,13 @@ static int stress_chattr(stress_args_t *args)
 		}
 
 		if (fail == i) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: chattr not supported on filesystem, skipping stressor\n",
-					args->name);
+			pr_inf_once_skip("%s: chattr not supported on filesystem, skipping stressor\n",
+				args->name);
 			rc = EXIT_NOT_IMPLEMENTED;
 			break;
 		} else if (nospace == i) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: ENOSPC occurred multiple times, skipping stressor\n",
-					args->name);
+			pr_inf_once_skip("%s: ENOSPC occurred multiple times, skipping stressor\n",
+				args->name);
 			rc = EXIT_NO_RESOURCE;
 			break;
 		}

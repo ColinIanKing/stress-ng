@@ -163,10 +163,8 @@ static int stress_membarrier(stress_args_t *args)
 	ret = shim_membarrier(MEMBARRIER_CMD_QUERY, 0, 0);
 	if (UNLIKELY(ret < 0)) {
 		if (errno == ENOSYS) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: stressor will be skipped, "
-					"membarrier not supported\n",
-					args->name);
+			pr_inf_once_skip("%s: stressor will be skipped, "
+				"membarrier not supported\n", args->name);
 			return EXIT_NOT_IMPLEMENTED;
 		}
 		pr_fail("%s: membarrier failed, errno=%d: (%s)\n",

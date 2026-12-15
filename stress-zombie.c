@@ -314,14 +314,12 @@ static int stress_zombie(stress_args_t *args)
 	(void)stress_setting_get("zombie-clone", &zombie_clone);
 	if (zombie_clone) {
 #if !defined(HAVE_LINUX_CLONE)
-		if (stress_instance_zero(args)) {
-			pr_inf("%s: --zombie-clone selected but clone is "
-				"not available, disabling option\n", args->name);
-			zombie_clone = false;
-		}
+		pr_inf_once("%s: --zombie-clone selected but clone is "
+			"not available, disabling option\n", args->name);
+		zombie_clone = false;
 #else
 		if (!stress_capabilities_check(SHIM_CAP_SYS_ADMIN)) {
-			pr_inf("%s: --zombie-clone selected without CAP_SYS_ADMIN "
+			pr_inf_once("%s: --zombie-clone selected without CAP_SYS_ADMIN "
 				"rights, minimal clone flags being used\n", args->name);
 			clone_flags = 0;
 			clone_func = stress_zombie_clone;

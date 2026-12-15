@@ -190,11 +190,8 @@ static int stress_context(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(context, context_size, "context-data");
-	if (stress_instance_zero(args)) {
-		pr_dbg("%s: context mapped at %p..%p\n", args->name,
-			(void *)context,
-			(void *)((uintptr_t)context + context_size));
-	}
+	pr_dbg_once("%s: context mapped at %p..%p\n", args->name,
+		(void *)context, (void *)((uintptr_t)context + context_size));
 	(void)shim_memset(&uctx_main, 0, sizeof(uctx_main));
 
 	context_counter = 0;

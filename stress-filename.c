@@ -808,10 +808,9 @@ static int stress_filename(stress_args_t *args)
 		break;
 	}
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: filesystem allows %zu unique "
-			"characters in a %zu character long filename\n",
-			args->name, chars_allowed, sz_max);
+	pr_dbg_once("%s: filesystem allows %zu unique "
+		"characters in a %zu character long filename\n",
+		args->name, chars_allowed, sz_max);
 
 	if (chars_allowed == 0) {
 		pr_fail("%s: cannot determine allowed characters "

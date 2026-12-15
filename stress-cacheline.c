@@ -739,9 +739,8 @@ static int stress_cacheline(stress_args_t *args)
 		n_pids = 0;
 	}
 
-	if (stress_instance_zero(args))
-		pr_inf("%s: running %zu processes per stressor instance (%zu cacheline processes in total)\n",
-			args->name, (n_pids + 1), (n_pids + 1) * args->instances);
+	pr_inf_once("%s: running %zu processes per stressor instance (%zu cacheline processes in total)\n",
+		args->name, (n_pids + 1), (n_pids + 1) * args->instances);
 
 	if (n_pids > 1) {
 		s_pids = stress_sync_s_pids_mmap(n_pids);
@@ -755,7 +754,7 @@ static int stress_cacheline(stress_args_t *args)
 	(void)stress_setting_get("cacheline-affinity", &cacheline_affinity);
 	(void)stress_setting_get("cacheline-method", &cacheline_method);
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		pr_dbg("%s: using method '%s'\n", args->name, cacheline_methods[cacheline_method].name);
 		pr_dbg("%s: L1 cache line size %zu bytes\n", args->name, l1_cacheline_size);
 	}

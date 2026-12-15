@@ -153,8 +153,6 @@ static const uint8_t kvm_kernel[] = {
  */
 static int stress_kvm(stress_args_t *args)
 {
-	bool pr_version = false;
-
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);
 	stress_proc_state_set(args->name, STRESS_STATE_RUN);
@@ -196,10 +194,8 @@ static int stress_kvm(stress_args_t *args)
 
 #if defined(KVM_GET_API_VERSION)
 		version = ioctl(kvm_fd, KVM_GET_API_VERSION, 0);
-		if ((version != -1) && (!pr_version) && (stress_instance_zero(args))) {
-			pr_dbg("%s: KVM kernel API version %d\n", args->name, version);
-			pr_version = true;
-		}
+		if (version != -1)
+			pr_dbg_once("%s: KVM kernel API version %d\n", args->name, version);
 #endif
 
 		vm_fd = ioctl(kvm_fd, KVM_CREATE_VM, 0);

@@ -332,15 +332,11 @@ static int stress_waitcpu(stress_args_t *args)
 		stress_waitcpu_method[i].count = 0.0;
 	}
 	if (!supported) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: no CPU wait/pause instructions available, skipping stressor\n",
-				args->name);
+		pr_inf_once_skip("%s: no CPU wait/pause instructions available, skipping stressor\n", args->name);
 		return EXIT_NO_RESOURCE;
 	}
-	if (stress_instance_zero(args))
-		pr_inf("%s: exercising instruction%s:%s\n", args->name,
-			SIZEOF_ARRAY(stress_waitcpu_method) > 1 ? "s" : "",
-			str);
+	pr_inf_once("%s: exercising instruction%s:%s\n", args->name,
+		SIZEOF_ARRAY(stress_waitcpu_method) > 1 ? "s" : "", str);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

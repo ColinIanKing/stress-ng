@@ -195,18 +195,16 @@ static int stress_ring_pipe(stress_args_t *args)
 	}
 
 #if !defined(HAVE_SPLICE)
-	if (stress_instance_zero(args) && ring_pipe_splice) {
-		pr_inf("%s: note: falling back to using read + writes as "
+	if (ring_pipe_splice) {
+		pr_inf_once("%s: note: falling back to using read + writes as "
 			"splice is not available\n", args->name);
 		ring_pipe_splice = false;
 	}
 #endif
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: using %zu pipes with %zu byte data, %s\n",
-			args->name, n_pipes, ring_pipe_size,
-			ring_pipe_splice ? "using splice" : "using read+write");
-	}
+	pr_inf_once("%s: using %zu pipes with %zu byte data, %s\n",
+		args->name, n_pipes, ring_pipe_size,
+		ring_pipe_splice ? "using splice" : "using read+write");
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

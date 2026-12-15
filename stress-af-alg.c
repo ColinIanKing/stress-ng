@@ -204,8 +204,8 @@ static void stress_af_alg_ignore(
 	stress_crypto_info_t *info,
 	const char *systemcall)
 {
-	if ((stress_instance_zero(args)) && (!info->ignore)) {
-		pr_dbg_skip("%s: %s using %s (%s), failed with EINVAL, skipping this crypto engine\n",
+	if (!info->ignore) {
+		pr_dbg_once_skip("%s: %s using %s (%s), failed with EINVAL, skipping this crypto engine\n",
 			args->name, systemcall, info->name, info->type);
 	}
 	info->ignore = true;
@@ -1223,14 +1223,12 @@ static int stress_af_alg(stress_args_t *args)
 	(void)stress_setting_get("af-alg-type", &af_alf_type_index);
 	crypto_type = crypto_type_info[af_alf_type_index].crypto_type;
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: using af-alg crypto type '%s'\n",
-			args->name, crypto_type_info[af_alf_type_index].name);
-	}
+	pr_inf_once("%s: using af-alg crypto type '%s'\n",
+		args->name, crypto_type_info[af_alf_type_index].name);
 
 	stress_af_alg_count_crypto(&proc_count, &internal);
 
-	if (af_alg_dump && stress_instance_zero(args)) {
+	if (af_alg_dump && pr_once()) {
 		pr_inf("%s: dumping cryptographic algorithms found in /proc/crypto to stdout\n",
 			args->name);
 		stress_af_alg_sort_crypto();
@@ -1241,7 +1239,7 @@ static int stress_af_alg(stress_args_t *args)
 	stress_af_alg_sort_crypto();
 	stress_af_alg_count_crypto(&count, &internal);
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		pr_block_begin();
 		pr_inf("%s: %zu cryptographic algorithms found in /proc/crypto\n",
 			args->name, proc_count);
@@ -1304,10 +1302,8 @@ static int stress_af_alg(stress_args_t *args)
 			}
 		}
 		if (!found) {
-			if (stress_instance_zero(args)) {
-				pr_inf_skip("%s: no --af-alg-type matching '%s', skipping stressor\n",
-					args->name, crypto_type_info[af_alf_type_index].name);
-			}
+			pr_inf_once_skip("%s: no --af-alg-type matching '%s', skipping stressor\n",
+				args->name, crypto_type_info[af_alf_type_index].name);
 			rc = EXIT_NO_RESOURCE;
 			goto deinit;
 		}

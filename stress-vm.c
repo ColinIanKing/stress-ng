@@ -2344,10 +2344,10 @@ static size_t OPTIMIZE3 stress_vm_write64ds(const stress_vm_info_t *info)
 		return 0;
 	}
 
-	if (movdiri && (stress_instance_zero(info->args))) {
+	if (movdiri) {
 		movdiri = false;
 
-		pr_inf("%s: x86 movdiri instruction not supported, "
+		pr_inf_once("%s: x86 movdiri instruction not supported, "
 			"dropping back to plain 64 bit writes\n", info->args->name);
 	}
 
@@ -3651,18 +3651,14 @@ static int stress_vm_child(stress_args_t *args, void *ctxt)
 #if defined(MAP_LOCKED)
 		vm_flags |= MAP_LOCKED;
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --vm-locked disabled because mmap MAP_LOCKED is not available\n",
-				args->name);
+		pr_inf_once("%s: --vm-locked disabled because mmap MAP_LOCKED is not available\n", args->name);
 #endif
 	}
 	if (vm_populate) {
 #if defined(MAP_POPULATE)
 		vm_flags |= MAP_POPULATE;
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --vm-populate implemented using page touching because mmap MAP_POPULATE is not available\n",
-				args->name);
+		pr_inf_once("%s: --vm-populate implemented using page touching because mmap MAP_POPULATE is not available\n", args->name);
 #endif
 	}
 	t_start = stress_time_now();
@@ -3886,10 +3882,8 @@ static int stress_vm(stress_args_t *args)
 	if (stress_cpu_x86_has_sse2()) {
 		context->nt_store = true;
 	} else {
-		if (stress_instance_zero(args)) {
-			pr_inf("%s: non-temporal memory stores not supported, "
-				"dropping back to plain memory stores\n", args->name);
-		}
+		pr_inf_once("%s: non-temporal memory stores not supported, "
+			"dropping back to plain memory stores\n", args->name);
 	}
 
 	stress_vm_get_cache_line_size();
@@ -3901,9 +3895,7 @@ static int stress_vm(stress_args_t *args)
 						&context->numa_mask, "--vm-numa",
 						&context->vm_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --vm-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf_once("%s: --vm-numa selected but not supported by this system, disabling option\n", args->name);
 		context->vm_numa = false;
 #endif
 	}

@@ -49,31 +49,25 @@ int stress_shared_cache_alloc(const char *name)
 		goto init_done;
 
 	if (!cpu_caches) {
-		if (pr_once())
-			pr_dbg("%s: using defaults, cannot determine cache details\n", name);
+		pr_dbg_once("%s: using defaults, cannot determine cache details\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE * numa_nodes;
 		goto init_done;
 	}
 
 	max_cache_level = stress_cpu_cache_max_level_get(cpu_caches);
 	if (max_cache_level == 0) {
-		if (pr_once())
-			pr_dbg("%s: using defaults, cannot determine cache level details\n", name);
+		pr_dbg_once("%s: using defaults, cannot determine cache level details\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE * numa_nodes;
 		goto init_done;
 	}
 	if (g_shared->mem_cache.level > max_cache_level) {
-		if (pr_once())
-			pr_dbg("%s: using cache maximum level L%d\n", name,
-				max_cache_level);
+		pr_dbg_once("%s: using cache maximum level L%d\n", name, max_cache_level);
 		g_shared->mem_cache.level = max_cache_level;
 	}
 
 	cache = stress_cpu_cache_get(cpu_caches, g_shared->mem_cache.level, CACHE_TYPE_DATA);
 	if (!cache) {
-		if (pr_once())
-			pr_dbg("%s: using built-in defaults as no suitable "
-				"cache found\n", name);
+		pr_dbg_once("%s: using built-in defaults as no suitable cache found\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE * numa_nodes;
 		goto init_done;
 	}
@@ -82,10 +76,9 @@ int stress_shared_cache_alloc(const char *name)
 		uint64_t way_size;
 
 		if (g_shared->mem_cache.ways > cache->ways) {
-			if (pr_once())
-				pr_inf("%s: cache way value too high - "
-					"defaulting to %" PRIu32 " (the maximum)\n",
-					name, cache->ways);
+			pr_inf_once("%s: cache way value too high - "
+				"defaulting to %" PRIu32 " (the maximum)\n",
+				name, cache->ways);
 			g_shared->mem_cache.ways = cache->ways;
 		}
 		way_size = cache->size / cache->ways;
@@ -98,9 +91,8 @@ int stress_shared_cache_alloc(const char *name)
 	}
 
 	if (!g_shared->mem_cache.size) {
-		if (pr_once())
-			pr_dbg("%s: using built-in defaults as "
-				"unable to determine cache size\n", name);
+		pr_dbg_once("%s: using built-in defaults as "
+			"unable to determine cache size\n", name);
 		g_shared->mem_cache.size = MEM_CACHE_SIZE;
 	}
 
@@ -151,14 +143,12 @@ init_done:
 		return -1;
 	}
 	stress_memory_anon_name_set(g_shared->cacheline.buffer, g_shared->cacheline.size, "cacheline");
-	if (pr_once()) {
-		if (numa_nodes > 1) {
-			pr_dbg("%s: shared cache buffer size: %" PRIu64 "K (LLC size x %ld NUMA nodes)\n",
-				name, g_shared->mem_cache.size / 1024, numa_nodes);
-		} else {
-			pr_dbg("%s: shared cache buffer size: %" PRIu64 "K\n",
-				name, g_shared->mem_cache.size / 1024);
-		}
+	if (numa_nodes > 1) {
+		pr_dbg_once("%s: shared cache buffer size: %" PRIu64 "K (LLC size x %ld NUMA nodes)\n",
+			name, g_shared->mem_cache.size / 1024, numa_nodes);
+	} else {
+		pr_dbg_once("%s: shared cache buffer size: %" PRIu64 "K\n",
+			name, g_shared->mem_cache.size / 1024);
 	}
 
 	return 0;

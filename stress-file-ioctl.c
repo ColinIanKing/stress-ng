@@ -753,9 +753,7 @@ static int stress_file_ioctl(stress_args_t *args)
 #endif
 
 		if (!exercised) {	/* cppcheck-suppress knownConditionTrueFalse */
-			if (stress_instance_zero(args))
-				pr_inf("%s: no available file ioctls to exercise\n",
-					args->name);
+			pr_inf_once("%s: no available file ioctls to exercise\n", args->name);
 			rc = EXIT_NOT_IMPLEMENTED;
 			goto tidy;
 		}

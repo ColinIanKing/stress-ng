@@ -255,9 +255,8 @@ case_sched_fifo:
 
 	if (ret < 0) {
 		if (errno == EPERM) {
-			if (stress_instance_zero(args))
-				pr_inf("%s: insufficient privilege to set scheduler to '%s'\n",
-					args->name, policy_name);
+			pr_inf_once("%s: insufficient privilege to set scheduler to '%s'\n",
+				args->name, policy_name);
 			return 0;
 		}
 		/*
@@ -271,9 +270,8 @@ case_sched_fifo:
 			args->name, errno, strerror(errno),
 			policy_name);
 	} else {
-		if (stress_instance_zero(args))
-			pr_inf("%s: using '%s' scheduler\n",
-				args->name, policy_name);
+		pr_inf_once("%s: using '%s' scheduler\n",
+			args->name, policy_name);
 	}
 	return ret;
 }
@@ -538,6 +536,7 @@ static int stress_workload(stress_args_t *args)
 	uint32_t workload_quanta_us = 1000;	/* 1/1000th second */
 	uint32_t workload_threads = 2;		/* 0 = disabled */
 	uint32_t max_quanta;
+	uint32_t timer_slack_ns;
 	size_t workload_sched = 0;		/* undefined */
 	size_t workload_dist_idx = 0;
 	size_t workload_method_idx = 0;
@@ -568,18 +567,14 @@ static int stress_workload(stress_args_t *args)
 	workload_method = workload_methods[workload_method_idx].method;
 	workload_dist = workload_dists[workload_dist_idx].type;
 
-	if (stress_instance_zero(args)) {
-		uint32_t timer_slack_ns;
+	if (!stress_setting_get("timer-slack", &timer_slack_ns))
+		timer_slack_ns = 50000;
 
-		if (!stress_setting_get("timer-slack", &timer_slack_ns))
-			timer_slack_ns = 50000;
-
-		if (workload_quanta_us < timer_slack_ns / 1000) {
-			pr_inf("%s: workload-quanta-us %" PRIu32 " is less than the "
-				"timer_slack duration, use --timer-slack %" PRIu32
-				" for best results\n", args->name,
-				workload_quanta_us, workload_quanta_us * 1000);
-		}
+	if (workload_quanta_us < timer_slack_ns / 1000) {
+		pr_inf_once("%s: workload-quanta-us %" PRIu32 " is less than the "
+			"timer_slack duration, use --timer-slack %" PRIu32
+			" for best results\n", args->name,
+			workload_quanta_us, workload_quanta_us * 1000);
 	}
 
 	mapped_buffer_len = (1 + workload_threads) * buffer_len;
@@ -655,18 +650,15 @@ static int stress_workload(stress_args_t *args)
 			goto exit_cancel_threads;
 		}
 #else
-		if (stress_instance_zero(args)) {
-			pr_inf("%s: %" PRIu32 " workload threads were requested but "
-				"system does not have pthread or POSIX message queue "
-				"support, dropping back to single process workload "
-				"worker\n", args->name, workload_threads);
-		}
+		pr_inf_once("%s: %" PRIu32 " workload threads were requested but "
+			"system does not have pthread or POSIX message queue "
+			"support, dropping back to single process workload "
+			"worker\n", args->name, workload_threads);
 		workload_threads = 0;
 #endif
 	}
-	if (stress_instance_zero(args))
-		pr_inf("%s: running with %" PRIu32 " threads per stressor instance\n",
-			args->name, workload_threads);
+	pr_inf_once("%s: running with %" PRIu32 " threads per stressor instance\n",
+		args->name, workload_threads);
 
 	if (workload_quanta_us > workload_slice_us) {
 		pr_err("%s: workload-quanta-us %" PRIu32 " must be less "

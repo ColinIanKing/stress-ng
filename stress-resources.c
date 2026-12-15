@@ -121,11 +121,10 @@ static int stress_resources(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 
-	if (stress_instance_zero(args))
-		pr_inf("%s: using %zu resource%s and spawning %zu child process%s per instance\n",
-			args->name,
-			resources_num, resources_num == 1 ? "" : "s",
-			resources_procs, resources_procs == 1 ? "" : "es");
+	pr_inf_once("%s: using %zu resource%s and spawning %zu child process%s per instance\n",
+		args->name,
+		resources_num, resources_num == 1 ? "" : "s",
+		resources_procs, resources_procs == 1 ? "" : "es");
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);
@@ -189,8 +188,8 @@ static int stress_resources(stress_args_t *args)
 			if (!stress_continue(args)) {
 				stress_resources_alarm(s_pids, resources_procs);
 
-				if (report_freeing && stress_instance_zero(args)) {
-					pr_inf("%s: freeing resources (make take a while)\n", args->name);
+				if (report_freeing) {
+					pr_inf_once("%s: freeing resources (make take a while)\n", args->name);
 					report_freeing = false;
 				}
 			}

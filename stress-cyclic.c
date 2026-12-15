@@ -737,8 +737,8 @@ static int stress_cyclic(stress_args_t *args)
 			"be %" PRIu64 " seconds\n", args->name, timeout);
 	}
 
-	if ((instances > 1) && (stress_instance_zero(args))) {
-		pr_inf("%s: for best results, run just 1 instance of "
+	if (instances > 1) {
+		pr_inf_once("%s: for best results, run just 1 instance of "
 			"this stressor\n", args->name);
 	}
 
@@ -792,8 +792,7 @@ static int stress_cyclic(stress_args_t *args)
 		}
 	}
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: using method '%s'\n", args->name, cyclic_methods[cyclic_method].name);
+	pr_dbg_once("%s: using method '%s'\n", args->name, cyclic_methods[cyclic_method].name);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

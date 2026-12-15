@@ -379,11 +379,9 @@ static int stress_hugepage(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: using %zu x %sB pages (%sB) per instance\n", args->name, hugepage_num,
-			stress_uint64_to_str(numstr1, sizeof(numstr1), (uint64_t)hugepage_size, 2, true),
-			stress_uint64_to_str(numstr2, sizeof(numstr2), (uint64_t)hugepage_info.size, 2, true));
-	}
+	pr_inf_once("%s: using %zu x %sB pages (%sB) per instance\n", args->name, hugepage_num,
+		stress_uint64_to_str(numstr1, sizeof(numstr1), (uint64_t)hugepage_size, 2, true),
+		stress_uint64_to_str(numstr2, sizeof(numstr2), (uint64_t)hugepage_info.size, 2, true));
 
 	/* ensure pages are populated */
 #if defined(SHIM_MADV_POPULATE_WRITE)

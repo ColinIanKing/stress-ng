@@ -73,9 +73,7 @@ static int stress_sysinfo(stress_args_t *args)
 		pr_err("%s: failed to get mount points\n", args->name);
 		return EXIT_FAILURE;
 	}
-	if (stress_instance_zero(args))
-		pr_dbg("%s: found %d mount points\n",
-			args->name, n_mounts);
+	pr_dbg_once("%s: found %d mount points\n", args->name, n_mounts);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

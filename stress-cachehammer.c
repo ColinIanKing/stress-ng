@@ -1951,9 +1951,8 @@ static int OPTIMIZE3 stress_cachehammer(stress_args_t *args)
 	(void)stress_setting_get("cachehammer-method", &cachehammer_method);
 	(void)stress_setting_get("cachehammer-numa", &ctxt.cachehammer_numa);
 
-	if (stress_instance_zero(args))
-		pr_inf("%s: using method '%s'\n", args->name,
-			stress_cachehammer_methods[cachehammer_method]);
+	pr_inf_once("%s: using method '%s'\n", args->name,
+		stress_cachehammer_methods[cachehammer_method]);
 
 	if (!*cachehammer_filename) {
 		pr_inf_skip("%s: shared file not created, skipping stressor\n",
@@ -1983,12 +1982,11 @@ static int OPTIMIZE3 stress_cachehammer(stress_args_t *args)
 			}
 		}
 		n_permutations = stress_flag_permutation((int)flags, &permutations);
-		if (stress_instance_zero(args))
-			pr_inf("%s: using a maximum of %zu cache operation permutations\n",
-				args->name, n_permutations);
+		pr_inf_once("%s: using a maximum of %zu cache operation permutations\n",
+			args->name, n_permutations);
 	}
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		pr_dbg("%s: using cache buffer size of %zuK\n",
 			args->name, buffer_size / 1024);
 		stress_cache_hammer_flags_to_str(buf, sizeof(buf), ctxt.valid);
@@ -2073,8 +2071,7 @@ static int OPTIMIZE3 stress_cachehammer(stress_args_t *args)
 		stress_numa_mask_and_node_alloc(args, &ctxt.numa_nodes, &ctxt.numa_mask,
 						"--cachehammer-numa", &ctxt.cachehammer_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --cachehammer numa selected but not supported by this system, disabling option\n",
+		pr_inf_once("%s: --cachehammer numa selected but not supported by this system, disabling option\n",
 				args->name);
 		ctxt.cachehammer_numa = false;
 #endif
@@ -2144,11 +2141,9 @@ bail_out:
 	/*
 	 *  Hit an illegal instruction? report the disabled flags
 	 */
-	if (stress_instance_zero(args)) {
-		stress_cache_hammer_flags_to_str(buf, sizeof(buf), ctxt.trapped);
-		if (*buf)
-			pr_inf("%s: disabled%s due to SIGBUS/SEGV/SIGILL\n", args->name, buf);
-	}
+	stress_cache_hammer_flags_to_str(buf, sizeof(buf), ctxt.trapped);
+	if (*buf)
+		pr_inf_once("%s: disabled%s due to SIGBUS/SEGV/SIGILL\n", args->name, buf);
 
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 

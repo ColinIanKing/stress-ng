@@ -95,9 +95,8 @@ static int stress_full(stress_args_t *args)
 
 		if ((fd = open("/dev/full", O_RDWR)) < 0) {
 			if (errno == ENOENT) {
-				if (stress_instance_zero(args))
-					pr_inf_skip("%s: '/dev/full' not available, skipping stressor\n",
-						args->name);
+				pr_inf_once_skip("%s: '/dev/full' not available, skipping stressor\n",
+					args->name);
 				rc = EXIT_NOT_IMPLEMENTED;
 				goto fail;
 			}

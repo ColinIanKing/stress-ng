@@ -178,10 +178,8 @@ static int stress_loadavg(stress_args_t *args)
 
 	if ((threads_max > 0) && (loadavg_max > threads_max)) {
 		loadavg_max = threads_max;
-		if (stress_instance_zero(args)) {
-			pr_inf("%s: not enough pthreads, reducing loadavg-max, system limit is %" PRIu64 "\n",
-				args->name, threads_max);
-		}
+		pr_inf_once("%s: not enough pthreads, reducing loadavg-max, system limit is %" PRIu64 "\n",
+			args->name, threads_max);
 	}
 
 	keep_running_flag = true;
@@ -195,11 +193,9 @@ static int stress_loadavg(stress_args_t *args)
 	if (pthread_max * instances > loadavg_max)
 		pthread_max = loadavg_max / instances;
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: attempting to create %" PRIu64 " pthreads per "
-			"worker (%" PRIu64 " in total)\n",
-			args->name, pthread_max, pthread_max * instances);
-	}
+	pr_inf_once("%s: attempting to create %" PRIu64 " pthreads per "
+		"worker (%" PRIu64 " in total)\n",
+		args->name, pthread_max, pthread_max * instances);
 
 	pthreads = (stress_loadavg_info_t *)calloc((size_t)pthread_max, sizeof(*pthreads));
 	if (!pthreads) {

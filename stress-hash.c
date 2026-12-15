@@ -696,8 +696,7 @@ static int OPTIMIZE3 stress_hash(stress_args_t *args)
 		hash_stats[i].chi_squared = 0.0;
 	}
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: using method '%s'\n", args->name, hm->name);
+	pr_dbg_once("%s: using method '%s'\n", args->name, hm->name);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

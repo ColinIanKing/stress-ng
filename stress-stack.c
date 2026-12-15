@@ -209,8 +209,8 @@ static int stress_stack_child(stress_args_t *args, void *context)
 	}
 
 #if !defined(SHIM_MADV_PAGEOUT)
-	if (stack_pageout && (stress_instance_zero(args))) {
-		pr_inf("%s: stack-pageout not supported on this system\n", args->name);
+	if (stack_pageout) {
+		pr_inf_once("%s: stack-pageout not supported on this system\n", args->name);
 		stack_pageout = false;
 	}
 #endif

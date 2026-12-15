@@ -211,9 +211,8 @@ static int stress_radixsort(stress_args_t *args)
 	(void)stress_setting_get("radixsort-method", &radixsort_method);
 
 	radixsort_func = stress_radixsort_methods[radixsort_method].radixsort_func;
-	if (stress_instance_zero(args))
-		pr_inf("%s: using method '%s'\n",
-			args->name, stress_radixsort_methods[radixsort_method].name);
+	pr_inf_once("%s: using method '%s'\n",
+		args->name, stress_radixsort_methods[radixsort_method].name);
 
 	if (!stress_setting_get("radixsort-size", &radixsort_size)) {
 		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)

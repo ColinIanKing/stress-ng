@@ -313,15 +313,13 @@ static int stress_fpunch(stress_args_t *args)
 	}
 	if (fpunch_bytes_total < MIN_FPUNCH_BYTES) {
 		fpunch_bytes_total = MIN_FPUNCH_BYTES;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --fpunch-bytes too small, using %" PRIu64 " instead\n",
-				args->name, fpunch_bytes_total);
+		pr_inf_once("%s: --fpunch-bytes too small, using %" PRIu64 " instead\n",
+			args->name, fpunch_bytes_total);
 	}
 	if (fpunch_bytes_total > MAX_FPUNCH_BYTES) {
 		fpunch_bytes_total = MAX_FPUNCH_BYTES;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --fpunch-bytes too large, using %" PRIu64 " instead\n",
-				args->name, fpunch_bytes_total);
+		pr_inf_once("%s: --fpunch-bytes too large, using %" PRIu64 " instead\n",
+			args->name, fpunch_bytes_total);
 	}
 
 	fpunch_bytes = fpunch_bytes_total / args->instances;

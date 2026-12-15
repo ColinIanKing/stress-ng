@@ -491,7 +491,7 @@ static int stress_module(stress_args_t *args)
 		}
 	}
 	if (ret < 0) {
-		if (stress_instance_zero(args)) {
+		if (pr_once()) {
 			if (module_name_cli) {
 				pr_inf_skip("%s: could not find a module path for "
 					"the specified module '%s', ensure it "
@@ -539,28 +539,24 @@ static int stress_module(stress_args_t *args)
 	 *  time-of-use) race
 	 */
 	if (shim_fstat(fd, &statbuf) < 0) {
-		if (stress_instance_zero(args)) {
-			if (module_name_cli) {
-				pr_inf_skip("%s: could not get fstat() on "
-					"the specified module '%s', "
-					"skipping stressor\n",
-					args->name, global_module_path);
-			} else {
-				pr_inf_skip("%s: could not get fstat() on "
-					"the default module '%s', "
-					"skipping stressor\n",
-					args->name, global_module_path);
-			}
+		if (module_name_cli) {
+			pr_inf_once_skip("%s: could not get fstat() on "
+				"the specified module '%s', "
+				"skipping stressor\n",
+				args->name, global_module_path);
+		} else {
+			pr_inf_once_skip("%s: could not get fstat() on "
+				"the default module '%s', "
+				"skipping stressor\n",
+				args->name, global_module_path);
 		}
 		ret = EXIT_NO_RESOURCE;
 		goto out;
 	}
 	if (!S_ISREG(statbuf.st_mode)) {
-		if (stress_instance_zero(args)) {
-			pr_inf_skip("%s: module passed is not a regular file "
-				"'%s', skipping stressor\n",
-				args->name, global_module_path);
-		}
+		pr_inf_once_skip("%s: module passed is not a regular file "
+			"'%s', skipping stressor\n",
+			args->name, global_module_path);
 		ret = EXIT_NO_RESOURCE;
 		goto out;
 	}
@@ -573,8 +569,7 @@ static int stress_module(stress_args_t *args)
 	if (!module_no_unload)
 		(void)shim_delete_module(module_name, 0);
 
-	if (stress_instance_zero(args))
-		pr_inf("%s: exercising module '%s'\n", args->name, module_name);
+	pr_inf_once("%s: exercising module '%s'\n", args->name, module_name);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

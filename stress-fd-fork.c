@@ -134,9 +134,8 @@ static int stress_fd_fork(stress_args_t *args)
 	(void)stress_setting_get("fd-fork-file", &fd_fork_file);
 
 	if (fd_fork_fds > max_fd) {
-		if (stress_instance_zero(args))
-			pr_inf("%s: limited to system maximum of %zu file descriptors\n",
-				args->name, max_fd);
+		pr_inf_once("%s: limited to system maximum of %zu file descriptors\n",
+			args->name, max_fd);
 		fd_fork_fds = max_fd;
 	}
 
@@ -267,13 +266,9 @@ tidy_fds:
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 	stress_fd_close(fds, fd_fork_fds, info);
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: used %s() to close ~%d file descriptors on %s\n",
-			args->name,
-			info->use_close_range ? "close_range" : "close",
-			1 + info->fd_max_val - info->fd_min_val,
-			filename);
-	}
+	pr_inf_once("%s: used %s() to close ~%d file descriptors on %s\n",
+		args->name, info->use_close_range ? "close_range" : "close",
+		1 + info->fd_max_val - info->fd_min_val, filename);
 
 	rate = (info->metrics.count > 0.0) ? info->metrics.duration / info->metrics.count : 0.0;
 	stress_metrics_set(args, "nanosecs per fd close",

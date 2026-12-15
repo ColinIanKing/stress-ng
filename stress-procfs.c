@@ -884,8 +884,7 @@ static char *stress_random_pid(void)
  */
 static int stress_procfs_no_entries(stress_args_t *args)
 {
-	if (stress_instance_zero(args))
-		pr_inf_skip("%s: no '/proc' entries found, skipping stressor\n", args->name);
+	pr_inf_once_skip("%s: no '/proc' entries found, skipping stressor\n", args->name);
 	return EXIT_NO_RESOURCE;
 }
 

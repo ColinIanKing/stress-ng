@@ -432,9 +432,9 @@ static void stress_pagescatter_no_populate(
 	stress_args_t *args,
 	scatter_page_info_t *info)
 {
-	if (info->populate && stress_instance_zero(args))
-		pr_inf("%s: MAP_POPULATE not supported, disabling "
-		       "option pagescatter-populate\n", args->name);
+	if (info->populate)
+		pr_inf_once("%s: MAP_POPULATE not supported, disabling "
+			"option pagescatter-populate\n", args->name);
 	info->populate = false;
 }
 
@@ -487,10 +487,8 @@ static int stress_pagescatter(stress_args_t *args)
 #if defined(HAVE_LINUX_MEMPOLICY_H)
 		stress_numa_mask_and_node_alloc(args, &info->numa_nodes, &info->numa_mask, "---pagescatter-numa", &info->numa);
 #else
-		if (stress_instance_zero(args)) {
-			pr_inf("%s: --pagescatter-numa selected but not supported by this system, disabling option\n",
-				args->name);
-		}
+		pr_inf_once("%s: --pagescatter-numa selected but not supported by this system, disabling option\n",
+			args->name);
 		info->numa = false;
 #endif
 	}
@@ -516,7 +514,7 @@ static int stress_pagescatter(stress_args_t *args)
 		str_msg= "using page order of";
 	}
 	/* ..and inform user */
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		const char *str_used_ptr = stress_uint64_to_str(str_used,
 				sizeof(str_used), args->page_size * (1ULL << info->order), 2, true);
 		pr_inf("%s: %s %zu (%s) per instance, have %s free memory\n",

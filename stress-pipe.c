@@ -594,8 +594,7 @@ static int stress_pipe(stress_args_t *args)
 
 	if (verify && ((pipe_readers > 1) || (pipe_writers > 1))) {
 		verify = false;
-		if (stress_instance_zero(args))
-			pr_inf("%s: more than 1 reader and/or 1 writer, verify disabled\n", args->name);
+		pr_inf_once("%s: more than 1 reader and/or 1 writer, verify disabled\n", args->name);
 	}
 
 	pipe_writes = stress_mmap_populate(NULL, pipe_writes_size, PROT_READ | PROT_WRITE,
@@ -639,8 +638,7 @@ static int stress_pipe(stress_args_t *args)
 	}
 	if (pipe_vmsplice) {
 		pipe_vmsplice = false;
-		if (stress_instance_zero(args))
-			pr_inf("%s: no pipe packet mode without O_DIRECT, disabled pipe vmsplicing\n", args->name);
+		pr_inf_once("%s: no pipe packet mode without O_DIRECT, disabled pipe vmsplicing\n", args->name);
 	}
 #endif
 
@@ -665,10 +663,8 @@ static int stress_pipe(stress_args_t *args)
 	pipe_rd_size = pipe_get_size(pipefds[0]);
 	pipe_wr_size = pipe_get_size(pipefds[1]);
 
-	if (stress_instance_zero(args)) {
-		pr_dbg("%s: readers %zu, writers %zu, pipe read/write size %zuK\n",
-			args->name, pipe_readers, pipe_writers, pipe_data_size >> 10);
-	}
+	pr_dbg_once("%s: readers %zu, writers %zu, pipe read/write size %zuK\n",
+		args->name, pipe_readers, pipe_writers, pipe_data_size >> 10);
 
 	/* round to nearest whole page */
 	buf_rd_size = ((pipe_rd_size + page_size - 1) & ~(page_size - 1)) * 2;

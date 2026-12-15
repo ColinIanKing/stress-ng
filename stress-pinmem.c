@@ -590,11 +590,9 @@ static int stress_pinmem(stress_args_t *args)
 			char buf[64];
 
 			context->pinmem_bytes = mem_info.availablemem;
-			if (stress_instance_zero(args)) {
-				pr_inf("%s: limiting pinned memory size to available memory size of %s\n",
-					args->name,
-					stress_uint64_to_str(buf, sizeof(buf), (uint64_t)context->pinmem_bytes, 2, false));
-			}
+			pr_inf_once("%s: limiting pinned memory size to available memory size of %s\n",
+				args->name,
+				stress_uint64_to_str(buf, sizeof(buf), (uint64_t)context->pinmem_bytes, 2, false));
 		}
 	}
 

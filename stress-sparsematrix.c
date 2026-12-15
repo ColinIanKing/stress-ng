@@ -1407,19 +1407,14 @@ static int stress_sparsematrix(stress_args_t *args)
 	if (sparsematrix_items > capacity) {
 		uint64_t new_items = capacity;
 
-		if (stress_instance_zero(args)) {
-			pr_inf("%s: %" PRIu64 " items in sparsematrix is too large, using %" PRIu64 " instead\n",
-				args->name, sparsematrix_items, new_items);
-		}
+		pr_inf_once("%s: %" PRIu64 " items in sparsematrix is too large, using %" PRIu64 " instead\n",
+			args->name, sparsematrix_items, new_items);
 		sparsematrix_items = new_items;
 	}
 	percent_full = 100.0 * (double)sparsematrix_items / (double)capacity;
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: %" PRIu64 " items in %" PRIu32 " x %" PRIu32 " sparse matrix (%.2f%% full)\n",
-			args->name, sparsematrix_items,
-			sparsematrix_size, sparsematrix_size,
-			percent_full);
-	}
+	pr_inf_once("%s: %" PRIu64 " items in %" PRIu32 " x %" PRIu32 " sparse matrix (%.2f%% full)\n",
+		args->name, sparsematrix_items, sparsematrix_size, sparsematrix_size,
+		percent_full);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

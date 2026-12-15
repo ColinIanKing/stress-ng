@@ -453,8 +453,7 @@ static int OPTIMIZE3 stress_far_branch(stress_args_t *args)
 		goto cleanup;
 	}
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: using assembler '%s' as function return code\n", args->name, stress_ret_opcode.assembler);
+	pr_dbg_once("%s: using assembler '%s' as function return code\n", args->name, stress_ret_opcode.assembler);
 
 	(void)shim_memset(&sa, 0, sizeof(sa));
 	sa.sa_sigaction = stress_sig_handler;
@@ -533,11 +532,9 @@ static int OPTIMIZE3 stress_far_branch(stress_args_t *args)
 
 	total_funcs &= ~((size_t)0x1f);
 
-	if (stress_instance_zero(args))
-		pr_inf("%s: %zu x %zu byte functions over %zu x %zuK pages (using %zu file mapped functions)\n",
-			args->name, total_funcs, stress_ret_opcode.stride,
-			n_pages, page_size >> 10,
-			total_file_mapped_funcs);
+	pr_inf_once("%s: %zu x %zu byte functions over %zu x %zuK pages (using %zu file mapped functions)\n",
+		args->name, total_funcs, stress_ret_opcode.stride,
+		n_pages, page_size >> 10, total_file_mapped_funcs);
 
 	funcs[0] = stress_far_branch_check;
 

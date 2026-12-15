@@ -244,10 +244,8 @@ static int stress_falsesharing(stress_args_t *args)
 	if (max_cpus > MAX_THREADS)
 		max_cpus = MAX_THREADS;
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: exercising a maximum of %zu pthreads, stride %zu bytes\n",
-			args->name, max_cpus, falsesharing_stride);
-	}
+	pr_inf_once("%s: exercising a maximum of %zu pthreads, stride %zu bytes\n",
+		args->name, max_cpus, falsesharing_stride);
 
 	atomics_size = max_cpus * falsesharing_stride;
 	atomics = (uint8_t *)stress_mmap_populate(NULL, atomics_size,

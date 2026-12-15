@@ -688,8 +688,7 @@ static int stress_bad_ioctl(stress_args_t *args)
 	stress_bad_ioctl_dev_dir(args, "/dev", 0, bad_ioctl_alldev);
 	dev_ioctl_node = dev_ioctl_info_head;
 
-	if (stress_instance_zero(args))
-		pr_inf("%s: %zu unique devices being exercised with ioctl calls\n", args->name, dev_ioctl_info_count);
+	pr_inf_once("%s: %zu unique devices being exercised with ioctl calls\n", args->name, dev_ioctl_info_count);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

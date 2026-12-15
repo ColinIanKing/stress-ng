@@ -415,8 +415,8 @@ static int stress_sockfd(stress_args_t *args)
 	(void)stress_setting_get("sockfd-reuse", &socket_fd_reuse);
 
 #if !defined(HAVE_SELECT)
-	if ((socket_fd_reuse) && (stress_instance_zero(args)))
-		pr_inf("%s: select() is not supported, sockfd-reuse option is disabled\n", args->name);
+	if (socket_fd_reuse)
+		pr_inf_once("%s: select() is not supported, sockfd-reuse option is disabled\n", args->name);
 #endif
 
 	socket_fd_port += args->instance;

@@ -332,8 +332,8 @@ static int stress_brk(stress_args_t *args)
 	(void)stress_setting_get("brk-notouch", &brk_context->brk_notouch);
 
 #if !defined(MCL_FUTURE)
-	if (stress_instance_zero(args) && brk_context->brk_mlock) {
-		pr_inf("%s: --brk-mlock option was enabled but support for "
+	if (brk_context->brk_mlock) {
+		pr_once_inf("%s: --brk-mlock option was enabled but support for "
 			"mlockall(MCL_FUTURE) is not available\n",
 			args->name);
 	}

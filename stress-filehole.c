@@ -488,15 +488,13 @@ static int stress_filehole(stress_args_t *args)
 	}
 	if (filehole_bytes_total < MIN_FILEHOLE_BYTES) {
 		filehole_bytes_total = MIN_FILEHOLE_BYTES;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --filehole-bytes too small, using %" PRIu64 " instead\n",
-				args->name, filehole_bytes_total);
+		pr_inf_once("%s: --filehole-bytes too small, using %" PRIu64 " instead\n",
+			args->name, filehole_bytes_total);
 	}
 	if (filehole_bytes_total > MAX_FILEHOLE_BYTES) {
 		filehole_bytes_total = MAX_FILEHOLE_BYTES;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --filehole-bytes too large, using %" PRIu64 " instead\n",
-				args->name, filehole_bytes_total);
+		pr_inf_once("%s: --filehole-bytes too large, using %" PRIu64 " instead\n",
+			args->name, filehole_bytes_total);
 	}
 	(void)stress_setting_get("filehole-defrag", &filehole_defrag);
 

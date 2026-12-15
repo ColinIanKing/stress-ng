@@ -243,12 +243,10 @@ static int stress_nanosleep(stress_args_t *args)
 
 	if (mask & STRESS_NANOSLEEP_CSTATE) {
 		if (cstate_list == NULL) {
-			if (stress_instance_zero(args))
-				pr_inf("%s: no C states found, using random nanosleeps instead\n", args->name);
+			pr_inf_once("%s: no C states found, using random nanosleeps instead\n", args->name);
 			mask = STRESS_NANOSLEEP_RANDOM;
 		} else {
-			if (stress_instance_zero(args) &&
-			    ((mask & ~STRESS_NANOSLEEP_CSTATE) == 0) &&
+			if (pr_once() && ((mask & ~STRESS_NANOSLEEP_CSTATE) == 0) &&
 			    (nanosleep_threads > 1)) {
 				pr_inf("%s: nanosleep-method cstate exercises C "
 					"state sleeps optimally when nanosleep-threads "
@@ -261,8 +259,7 @@ static int stress_nanosleep(stress_args_t *args)
 						max_residency = cc->residency;
 				}
 				if (max_residency == 0) {
-					if (stress_instance_zero(args))
-						pr_inf("%s: maximum C state residency is zero, using random nanosleeps instead\n", args->name);
+					pr_inf_once("%s: maximum C state residency is zero, using random nanosleeps instead\n", args->name);
 					mask = STRESS_NANOSLEEP_RANDOM;
 				}
 			}

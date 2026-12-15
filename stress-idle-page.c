@@ -72,9 +72,8 @@ static int stress_idle_page(stress_args_t *args)
 
 	fd = open(bitmap_file, O_RDWR);
 	if (fd < 0) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: failed to access file '%s', stressor will be skipped\n",
-				args->name, bitmap_file);
+		pr_inf_once_skip("%s: failed to access file '%s', stressor will be skipped\n",
+			args->name, bitmap_file);
 		return EXIT_NO_RESOURCE;
 	}
 

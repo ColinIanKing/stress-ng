@@ -168,9 +168,8 @@ redo: 			errno = 0;
 						goto redo;
 					break;
 				case ENOSYS:
-					if (UNLIKELY(stress_instance_zero(args)))
-						pr_inf_skip("%s: mincore no not implemented, skipping stressor\n",
-							args->name);
+					pr_inf_once_skip("%s: mincore no not implemented, skipping stressor\n",
+						args->name);
 					rc = EXIT_NOT_IMPLEMENTED;
 					goto err;
 				default:

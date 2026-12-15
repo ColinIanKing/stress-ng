@@ -223,9 +223,8 @@ static int stress_dccp_server(
 			 *  Protocol not supported - then return
 			 *  EXIT_NOT_IMPLEMENTED and skip the test
 			 */
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: DCCP protocol not supported, "
-					"skipping stressor\n", args->name);
+			pr_inf_once_skip("%s: DCCP protocol not supported, "
+				"skipping stressor\n", args->name);
 			return EXIT_NOT_IMPLEMENTED;
 		}
 		rc = stress_exit_status(errno);

@@ -2192,9 +2192,8 @@ static int stress_fd_abuse(stress_args_t *args)
 			sizeof(stress_fd_filename), stress_mwc32());
 	}
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: %zu fd opening operations, %zu fd exercising operations\n",
-			args->name, SIZEOF_ARRAY(open_funcs), SIZEOF_ARRAY(fd_funcs));
+	pr_dbg_once("%s: %zu fd opening operations, %zu fd exercising operations\n",
+		args->name, SIZEOF_ARRAY(open_funcs), SIZEOF_ARRAY(fd_funcs));
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

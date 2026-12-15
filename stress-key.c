@@ -243,18 +243,14 @@ static int stress_key(stress_args_t *args)
 				KEY_SPEC_PROCESS_KEYRING);
 			if (UNLIKELY(keys[n] < 0)) {
 				if (errno == EPERM) {
-					if (stress_instance_zero(args)) {
-						pr_inf_skip("%s: no permission for add_key, skipping stressor\n",
-							args->name);
-					}
+					pr_inf_once_skip("%s: no permission for add_key, skipping stressor\n",
+						args->name);
 					no_error = false;
 					rc = EXIT_NOT_IMPLEMENTED;
 					goto tidy;
 				} else if (errno == ENOSYS) {
-					if (stress_instance_zero(args)) {
-						pr_inf_skip("%s: add_key not implemented, skipping stressor\n",
-							args->name);
-					}
+					pr_inf_once_skip("%s: add_key not implemented, skipping stressor\n",
+						args->name);
 					no_error = false;
 					rc = EXIT_NOT_IMPLEMENTED;
 					goto tidy;

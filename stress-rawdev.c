@@ -470,9 +470,8 @@ static int stress_rawdev(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: exercising %s (%zu blocks of size %zu bytes)\n",
-			args->name, devpath, blks, blksz);
+	pr_dbg_once("%s: exercising %s (%zu blocks of size %zu bytes)\n",
+		args->name, devpath, blks, blksz);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

@@ -515,7 +515,7 @@ static int stress_lockmix(stress_args_t *args)
 	size_t lock_types_max = 0;
 	size_t n;
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		(void)shim_memset(buffer, 0, sizeof(buffer));
 		for (i = 0; i < SIZEOF_ARRAY(stress_lock_types); i++) {
 			shim_strlcat(buffer, " ", sizeof(buffer));

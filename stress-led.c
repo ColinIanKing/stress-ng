@@ -261,8 +261,8 @@ static int stress_led(stress_args_t *args)
 	stress_led_info_t *led_info;
 	const bool is_root = stress_capabilities_check(SHIM_CAP_IS_ROOT);
 
-	if (!is_root && (stress_instance_zero(args)))
-		pr_inf("%s: unable to set LED settings, need root privilege\n", args->name);
+	if (!is_root)
+		pr_inf_once("%s: unable to set LED settings, need root privilege\n", args->name);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

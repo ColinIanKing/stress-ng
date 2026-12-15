@@ -339,9 +339,8 @@ misaligned_done:
 		rc = EXIT_NO_RESOURCE;
 		goto done;
 	}
-	if (stress_instance_zero(args))
-		pr_dbg("%s: misaligned splitlocks %s\n", args->name,
-			do_misaligned ? "enabled" : "disabled");
+	pr_dbg_once("%s: misaligned splitlocks %s\n", args->name,
+		do_misaligned ? "enabled" : "disabled");
 
 #if defined(STRESS_ARCH_X86)
 	if (stress_signal_handler(args->name, SIGBUS, stress_sigbus_splitlock_handler, NULL) < 0)
@@ -351,9 +350,7 @@ misaligned_done:
 	/* Split lock on a cache boundary */
 	splitlock_ptr2 = (uint32_t *)(uintptr_t)(((uint8_t *)local_buffer) + 64 - (sizeof(*splitlock_ptr2) >> 1));
 	do_splitlock = !lockbus_nosplit;
-	if (stress_instance_zero(args))
-		pr_dbg("%s: splitlocks %s\n", args->name,
-			do_splitlock ? "enabled" : "disabled");
+	pr_dbg_once("%s: splitlocks %s\n", args->name, do_splitlock ? "enabled" : "disabled");
 	if (sigsetjmp(jmp_env, 1) && !stress_continue(args))
 		goto done;
 #endif

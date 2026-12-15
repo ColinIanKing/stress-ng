@@ -538,9 +538,7 @@ static int stress_vdso(stress_args_t *args)
 
 	if (!vdso_sym_list) {
 		/* Should not fail, but worth checking to avoid breakage */
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: could not find any vDSO functions, skipping\n",
-				args->name);
+		pr_inf_once_skip("%s: could not find any vDSO functions, skipping\n", args->name);
 		return EXIT_NOT_IMPLEMENTED;
 	}
 	vdso_sym_list_remove_duplicates(&vdso_sym_list);
@@ -548,7 +546,7 @@ static int stress_vdso(stress_args_t *args)
 		return EXIT_FAILURE;
 	}
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		char *str;
 
 		str = vdso_sym_list_str();

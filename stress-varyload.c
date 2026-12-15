@@ -232,9 +232,8 @@ case_sched_fifo:
 
 	if (ret < 0) {
 		if (errno == EPERM) {
-			if (stress_instance_zero(args))
-				pr_inf("%s: insufficient privilege to set scheduler to '%s'\n",
-					args->name, policy_name);
+			pr_inf_once("%s: insufficient privilege to set scheduler to '%s'\n",
+				args->name, policy_name);
 			return 0;
 		}
 		/*
@@ -248,9 +247,7 @@ case_sched_fifo:
 			args->name, errno, strerror(errno),
 			policy_name);
 	} else {
-		if (stress_instance_zero(args))
-			pr_inf("%s: using '%s' scheduler\n",
-				args->name, policy_name);
+		pr_inf_once("%s: using '%s' scheduler\n", args->name, policy_name);
 	}
 	return ret;
 }
@@ -529,12 +526,10 @@ redo:
 
 	(void)stress_varyload_set_sched(args, varyload_sched);
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: using load method '%s', load type '%s', varying every %" PRIu32 " ms\n",
-			args->name, workload_methods[varyload_method_idx].name,
-			varyload_types[varyload_type_idx].name,
-			varyload_ms);
-	}
+	pr_inf_once("%s: using load method '%s', load type '%s', varying every %" PRIu32 " ms\n",
+		args->name, workload_methods[varyload_method_idx].name,
+		varyload_types[varyload_type_idx].name,
+		varyload_ms);
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

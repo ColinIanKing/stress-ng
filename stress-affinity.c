@@ -307,9 +307,8 @@ static int stress_affinity(stress_args_t *args)
 	(void)stress_setting_get("affinity-sleep", &info->affinity_sleep);
 
 	if ((g_opt_flags & OPT_FLAGS_AGGRESSIVE) &&
-	    (g_opt_flags & OPT_FLAGS_VERIFY) &&
-	    stress_instance_zero(args)) {
-		pr_inf("%s: verification of sched_getaffinity disabled "
+	    (g_opt_flags & OPT_FLAGS_VERIFY)) {
+		pr_inf_once("%s: verification of sched_getaffinity disabled "
 			"when --aggressive is enabled\n", args->name);
 	}
 

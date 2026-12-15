@@ -567,18 +567,15 @@ static int stress_schedmix(stress_args_t *args)
     defined(HAVE_CPU_SET_T)
 		n_cpus = stress_affinity_cpus_get(&cpus, true);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: no support of setting CPU affinity, "
-			       "disabling option schedmix-cpumix\n", args->name);
+		pr_inf_once("%s: no support of setting CPU affinity, "
+			"disabling option schedmix-cpumix\n", args->name);
 #endif
 	}
 
 	if (stress_sched_types_length == (0)) {
-		if (stress_instance_zero(args)) {
-			pr_inf_skip("%s: no scheduling policies "
-				"available, skipping stressor\n",
-				args->name);
-		}
+		pr_inf_once_skip("%s: no scheduling policies "
+			"available, skipping stressor\n",
+			args->name);
 		rc = EXIT_NOT_IMPLEMENTED;
 		goto free_cpus;
 	}

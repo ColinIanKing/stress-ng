@@ -275,9 +275,8 @@ static int stress_physpage(stress_args_t *args)
 	 */
 	fd_pc = open("/proc/kpagecount", O_RDONLY);
 	if (fd_pc < 0) {
-		if (stress_instance_zero(args))
-			pr_dbg("%s: open '/proc/kpagecount' failed, errno=%d (%s)\n",
-				args->name, errno, strerror(errno));
+		pr_dbg_once("%s: open '/proc/kpagecount' failed, errno=%d (%s)\n",
+			args->name, errno, strerror(errno));
 		fd_pc = -1;
 	}
 

@@ -614,27 +614,24 @@ static int stress_vnni(stress_args_t *args)
 	}
 
 	if (!stress_vnni_data[vnni_method].vnni_capable) {
-		if (stress_instance_zero(args)) {
-			pr_inf_skip("%s: vnni method '%s' not available for this processor model, "
-				"skipping stressor\n",
-				args->name, stress_vnni_methods[vnni_method].name);
-		}
+		pr_inf_once_skip("%s: vnni method '%s' not available for this processor model, "
+			"skipping stressor\n",
+			args->name, stress_vnni_methods[vnni_method].name);
 		return EXIT_NO_RESOURCE;
 	}
 
 	if (vnni_intrinsic &&
 	    ((intrinsic_count == 0) ||
 	    ((vnni_method != 0) /* all */ && !stress_vnni_methods[vnni_method].vnni_intrinsic))) {
-		pr_inf_skip("%s: no vector neural network instructions available "
+		pr_inf_once_skip("%s: no vector neural network instructions available "
 			"and --vnni-intrinsic selected, skipping stressor\n",
 			args->name);
 		return EXIT_NO_RESOURCE;
 	}
 
-	if ((!avx_capable) && (stress_instance_zero(args))) {
-		pr_inf("%s: no vector neural network instructions available, using generic optimized versions\n",
+	if (!avx_capable)
+		pr_inf_once("%s: no vector neural network instructions available, using generic optimized versions\n",
 			args->name);
-	}
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

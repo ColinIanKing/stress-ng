@@ -280,10 +280,9 @@ tidy:
 			free(chdir_info[i].path);
 		}
 		/* ..taking a while?, inform user */
-		if (stress_instance_zero(args) && !tidy_info &&
-		    (stress_time_now() > start_time + 0.5)) {
+		if (!tidy_info && (stress_time_now() > start_time + 0.5)) {
 			tidy_info = true;
-			pr_tidy("%s: removing %" PRIu32 " directories\n", args->name, chdir_dirs);
+			pr_tidy_once("%s: removing %" PRIu32 " directories\n", args->name, chdir_dirs);
 		}
 	}
 	(void)stress_fs_temp_dir_rm_args(args);

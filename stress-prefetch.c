@@ -453,10 +453,8 @@ static int stress_prefetch(stress_args_t *args)
 		prefetch_info[i].bytes = 0.0;
 		prefetch_info[i].rate = 0.0;
 	}
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: using a %zuK L3 cache with prefetch method '%s'\n",
+	pr_inf_once("%s: using a %zuK L3 cache with prefetch method '%s'\n",
 		args->name, l3_data_size >> 10, prefetch_methods[prefetch_method].name);
-	}
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);

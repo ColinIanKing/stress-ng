@@ -72,27 +72,23 @@ static int stress_klog(stress_args_t *args)
 
 	len = shim_klogctl(SYSLOG_ACTION_SIZE_BUFFER, NULL, 0);
 	if (len < 0) {
-		if (stress_instance_zero(args)) {
-			if (errno == EPERM) {
-				pr_inf_skip("%s: cannot access syslog buffer, "
-					"not permitted, skipping stressor\n",
-					args->name);
-			} else {
-				pr_fail("%s: cannot determine syslog buffer "
-					"size, errno=%d (%s)\n",
-					args->name, errno, strerror(errno));
-			}
+		if (errno == EPERM) {
+			pr_inf_once_skip("%s: cannot access syslog buffer, "
+				"not permitted, skipping stressor\n",
+				args->name);
+		} else {
+			pr_fail_once("%s: cannot determine syslog buffer "
+				"size, errno=%d (%s)\n",
+				args->name, errno, strerror(errno));
 		}
 		return EXIT_NO_RESOURCE;
 	}
 	if (len == 0) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: zero sized syslog buffer, skipping stressor.\n", args->name);
+		pr_inf_once_skip("%s: zero sized syslog buffer, skipping stressor.\n", args->name);
 		return EXIT_NO_RESOURCE;
 	}
 	if (len > (ssize_t)(4 * STRESS_MB)) {
-		if (stress_instance_zero(args))
-			pr_inf("%s: truncating syslog buffer to 4MB\n", args->name);
+		pr_inf_once("%s: truncating syslog buffer to 4MB\n", args->name);
 		len = 4 * STRESS_MB;
 	}
 	buffer = (char *)malloc((size_t)len);

@@ -1161,8 +1161,8 @@ free_cpu_caches:
 
 report_size:
 	cache_size *= numa_nodes;
-	if (stress_instance_zero(args) && (numa_nodes > 1))
-		pr_inf("%s: scaling L3 cache size by number of numa nodes %ld to %" PRIu64 "K\n",
+	if (numa_nodes > 1)
+		pr_inf_once("%s: scaling L3 cache size by number of numa nodes %ld to %" PRIu64 "K\n",
 			args->name, numa_nodes, cache_size / 1024);
 	return cache_size;
 }
@@ -1429,7 +1429,7 @@ static int stress_stream(stress_args_t *args)
 		L3 = (uint64_t)stress_cpus_configured_get() * DEFAULT_STREAM_L3_SIZE;
 	}
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		if (guess) {
 			pr_inf("%s: cannot determine CPU L3 cache size, "
 				"defaulting to %" PRIu64 "K\n",
@@ -1457,10 +1457,8 @@ static int stress_stream(stress_args_t *args)
 	sz = n * sizeof(*a);
 	sz_idx = n * sizeof(size_t);
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: using 3 cache sized buffers for stream operations, total %" PRIu64 "K per stream instance\n",
-			args->name, 3 * (sz / 1024));
-	}
+	pr_inf_once("%s: using 3 cache sized buffers for stream operations, total %" PRIu64 "K per stream instance\n",
+		args->name, 3 * (sz / 1024));
 
 	a = (double *)stress_stream_mmap(args, sz, stream_mlock);
 	if (a == MAP_FAILED)
@@ -1550,8 +1548,7 @@ case_stream_index_1:
 		stress_metrics_set(args, "Mflop per sec (double precision) compute rate",
 			fp_rate, STRESS_METRIC_HARMONIC_MEAN);
 	} else {
-		if (stress_instance_zero(args))
-			pr_inf("%s: run duration too short to reliably determine memory rate\n", args->name);
+		pr_inf_once("%s: run duration too short to reliably determine memory rate\n", args->name);
 	}
 
 	stats_ok = true;

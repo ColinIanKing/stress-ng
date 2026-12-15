@@ -242,10 +242,8 @@ static void stress_min_nanosleep_sched(stress_args_t *args, const size_t min_nan
 {
 	(void)min_nanosleep_sched;
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: scheduler setting not available, "
-			"ignoring --min-nanosleep-sched option\n", args->name);
-	}
+	pr_inf_once("%s: scheduler setting not available, "
+		"ignoring --min-nanosleep-sched option\n", args->name);
 }
 #endif
 

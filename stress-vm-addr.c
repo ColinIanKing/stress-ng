@@ -581,8 +581,7 @@ static int stress_vm_addr(stress_args_t *args)
 	context.numa_nodes = NULL;
 #endif
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: using method '%s'\n", args->name, context.vm_addr_method->name);
+	pr_dbg_once("%s: using method '%s'\n", args->name, context.vm_addr_method->name);
 
 	for (retries = 0; LIKELY((retries < 100) && stress_continue_flag()); retries++) {
 		context.bit_error_count = (uint64_t *)
@@ -612,9 +611,8 @@ static int stress_vm_addr(stress_args_t *args)
 						&context.numa_mask, "--vm-addr-numa",
 						&context.vm_addr_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --vm-addr-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf_once("%s: --vm-addr-numa selected but not supported by this system, disabling option\n",
+			args->name);
 		context.vm_addr_numa = false;
 #endif
 	}

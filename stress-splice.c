@@ -277,11 +277,9 @@ static int stress_splice(stress_args_t *args)
 				splice_bytes, stress_splice_flag());
 			if (UNLIKELY(ret < 0)) {
 				if (errno == EINVAL) {
-					if (stress_instance_zero(args)) {
-						pr_inf("%s: using direct write to pipe and not splicing "
-							"from /dev/zero as this is not supported in "
-							"this kernel\n", args->name);
-					}
+					pr_inf_once("%s: using direct write to pipe and not splicing "
+						"from /dev/zero as this is not supported in "
+						"this kernel\n", args->name);
 					use_splice = false;
 					continue;
 				}

@@ -156,10 +156,8 @@ static int stress_itimer(stress_args_t *args)
 	stress_itimer_set(&timer);
 	if (setitimer(ITIMER_PROF, &timer, NULL) < 0) {
 		if (errno == EINVAL) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: setitimer with ITIMER_PROF is not "
-					"implemented, skipping stressor\n",
-					args->name);
+			pr_inf_once_skip("%s: setitimer with ITIMER_PROF is not "
+				"implemented, skipping stressor\n", args->name);
 			return EXIT_NOT_IMPLEMENTED;
 		}
 		pr_fail("%s: setitimer failed, errno=%d (%s)\n",

@@ -473,13 +473,11 @@ static int stress_numacopy(stress_args_t *args)
 	}
 
 	if (num_numa_nodes > NUMA_NODES_MAX) {
-		if (stress_instance_zero(args))
-			pr_inf("%s: too many NUMA nodes, using just %ld of %ld NUMA nodes\n", args->name, NUMA_NODES_MAX, num_numa_nodes);
+		pr_inf_once("%s: too many NUMA nodes, using just %ld of %ld NUMA nodes\n", args->name, NUMA_NODES_MAX, num_numa_nodes);
 		num_numa_nodes = NUMA_NODES_MAX;
 		num_numa_nodes_squared = NUMA_NODES_MAX * NUMA_NODES_MAX;
 	} else {
-		if (stress_instance_zero(args))
-			pr_inf("%s: using %ld NUMA nodes\n", args->name, num_numa_nodes);
+		pr_inf_once("%s: using %ld NUMA nodes\n", args->name, num_numa_nodes);
 		num_numa_nodes_squared = num_numa_nodes * num_numa_nodes;
 	}
 

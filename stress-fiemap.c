@@ -148,9 +148,8 @@ static void stress_fiemap_ioctl(
 		/* Find out how many extents there are */
 		if (UNLIKELY(ioctl(fd, FS_IOC_FIEMAP, fiemap) < 0)) {
 			if (errno == EOPNOTSUPP) {
-				if (stress_instance_zero(args))
-					pr_inf_skip("%s: ioctl FS_IOC_FIEMAP not supported on the file system, skipping stressor\n",
-						args->name);
+				pr_inf_once_skip("%s: ioctl FS_IOC_FIEMAP not supported on the file system, skipping stressor\n",
+					args->name);
 				free(fiemap);
 				break;
 			}
@@ -283,15 +282,13 @@ static int stress_fiemap(stress_args_t *args)
 	}
 	if (fiemap_bytes_total < MIN_FIEMAP_SIZE) {
 		fiemap_bytes_total = MIN_FIEMAP_SIZE;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --fiemap-bytes too small, using %" PRIu64 " instead\n",
-				args->name, fiemap_bytes_total);
+		pr_inf_once("%s: --fiemap-bytes too small, using %" PRIu64 " instead\n",
+			args->name, fiemap_bytes_total);
 	}
 	if (fiemap_bytes_total > MAX_FIEMAP_SIZE) {
 		fiemap_bytes_total = MAX_FIEMAP_SIZE;
-		if (stress_instance_zero(args))
-			pr_inf("%s: --fiemap-bytes too large, using %" PRIu64 " instead\n",
-				args->name, fiemap_bytes_total);
+		pr_inf_once("%s: --fiemap-bytes too large, using %" PRIu64 " instead\n",
+			args->name, fiemap_bytes_total);
 	}
 
 	fiemap_bytes = fiemap_bytes_total / args->instances;
@@ -323,9 +320,8 @@ static int stress_fiemap(stress_args_t *args)
 	fiemap.fm_length = ~0UL;
 	if (ioctl(fd, FS_IOC_FIEMAP, &fiemap) < 0) {
 		if (errno == EOPNOTSUPP) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: ioctl FS_IOC_FIEMAP not supported on the file system, skipping stressor%s\n",
-					args->name, fs_type);
+			pr_inf_once_skip("%s: ioctl FS_IOC_FIEMAP not supported on the file system, skipping stressor%s\n",
+				args->name, fs_type);
 			rc = EXIT_NOT_IMPLEMENTED;
 			goto close_clean;
 		}

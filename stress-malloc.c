@@ -444,8 +444,8 @@ static int stress_malloc_child(stress_args_t *args, void *context)
 			stress_malloc_loop, (void *)&malloc_args[j + 1]);
 	}
 #else
-	if (stress_instance_zero(args) && (malloc_pthreads > 0))
-		pr_inf("%s: pthreads not supported, ignoring the "
+	if (malloc_pthreads > 0)
+		pr_inf_once("%s: pthreads not supported, ignoring the "
 			"--malloc-pthreads option\n", args->name);
 #endif
 	stress_malloc_loop(&malloc_args[0]);

@@ -331,10 +331,9 @@ static int stress_softlockup(stress_args_t *args)
 		return EXIT_NOT_IMPLEMENTED;
 	}
 
-	if ((max_prio < 1) && (stress_instance_zero(args))) {
-		pr_inf("%s: running with a low maximum priority of %d\n",
+	if (max_prio < 1)
+		pr_inf_once("%s: running with a low maximum priority of %d\n",
 			args->name, max_prio);
-	}
 
 	for (i = 0; i < cpus_online; i++) {
 		parent_cpu = stress_cpu_get();

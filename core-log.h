@@ -58,16 +58,59 @@ extern void pr_fail_check(int *const rc);
 extern int pr_yaml(FILE *fp, const char *const fmt, ...) FORMAT(printf, 2, 3);
 extern void pr_closelog(void);
 extern void pr_openlog(const char *filename);
-extern void pr_dbg(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_dbg_skip(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_inf(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_inf_skip(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_err(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_err_skip(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_fail(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_tidy(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_warn(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_warn_skip(const char *fmt, ...)	FORMAT(printf, 1, 2);
-extern void pr_metrics(const char *fmt, ...)	FORMAT(printf, 1, 2);
+
+extern void pr_dbg(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_dbg_once_(const char *file,
+	const int line, const char *fmt, ...) 		FORMAT(printf, 3, 4);
+extern void pr_dbg_skip(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_dbg_once_skip_(const char *file,
+	const int line, const char *fmt, ...)		FORMAT(printf, 3, 4);
+
+extern void pr_inf(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_inf_once_(const char *file,
+	const int line, const char *fmt, ...) 		FORMAT(printf, 3, 4);
+extern void pr_inf_skip(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_inf_once_skip_(const char *file,
+	const int line, const char *fmt, ...)		FORMAT(printf, 3, 4);
+
+extern void pr_err(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_err_once_(const char *file,
+	const int line, const char *fmt, ...) 		FORMAT(printf, 3, 4);
+extern void pr_err_skip(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_err_once_skip_(const char *file,
+	const int line, const char *fmt, ...)		FORMAT(printf, 3, 4);
+
+extern void pr_fail(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_fail_once_(const char *file,
+	const int line, const char *fmt, ...) 		FORMAT(printf, 3, 4);
+
+extern void pr_tidy(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_tidy_once_(const char *file,
+	const int line, const char *fmt, ...) 		FORMAT(printf, 3, 4);
+
+extern void pr_warn(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_warn_once_(const char *file,
+	const int line, const char *fmt, ...) 		FORMAT(printf, 3, 4);
+extern void pr_warn_skip(const char *fmt, ...)		FORMAT(printf, 1, 2);
+extern void pr_warnl_once_(const char *file,
+	const int line, const char *fmt, ...) 		FORMAT(printf, 3, 4);
+
+extern void pr_metrics(const char *fmt, ...)		FORMAT(printf, 1, 2);
+
+#define pr_dbg_once(fmt, ...)		pr_dbg_once_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+#define pr_dbg_once_skip(fmt, ...)	pr_dbg_once_skip_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+
+#define pr_inf_once(fmt, ...)		pr_inf_once_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+#define pr_inf_once_skip(fmt, ...)	pr_inf_once_skip_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+
+#define pr_err_once(fmt, ...)		pr_err_once_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+#define pr_err_once_skip(fmt, ...)	pr_err_once_skip_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+
+#define pr_fail_once(fmt, ...)		pr_fail_once_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+
+#define pr_tidy_once(fmt, ...)		pr_tidy_once_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+
+#define pr_warn_once(fmt, ...)		pr_warnr_once_(__FILE__, __LINE__, fmt, __VA_ARGS__)
+#define pr_warn_once_skip(fmt, ...)	pr_warn_once_skip_(__FILE__, __LINE__, fmt, __VA_ARGS__)
 
 #endif

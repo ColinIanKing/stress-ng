@@ -102,10 +102,8 @@ static int stress_pkey(stress_args_t *args)
 		ret = shim_pkey_mprotect(page, page_size, PROT_NONE, pkey);
 		if (UNLIKELY(ret < 0)) {
 			if (errno == ENOSYS) {
-				if (stress_instance_zero(args)) {
-					pr_inf_skip("%s: pkey system calls not implemented, skipping stressor\n",
-						args->name);
-				}
+				pr_inf_once_skip("%s: pkey system calls not implemented, skipping stressor\n",
+					args->name);
 				if (pkey >= 0)
 					(void)shim_pkey_free(pkey);
 				rc = EXIT_NOT_IMPLEMENTED;

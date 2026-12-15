@@ -88,10 +88,9 @@ static int stress_sigvtalrm(stress_args_t *args)
 	stress_sigvtalrm_set(&timer);
 	if (setitimer(ITIMER_VIRTUAL, &timer, NULL) < 0) {
 		if (errno == EINVAL) {
-			if (stress_instance_zero(args))
-				pr_inf_skip("%s: skipping stressor, setitimer with "
-					"ITIMER_VIRTUAL is not implemented\n",
-					args->name);
+			pr_inf_once_skip("%s: skipping stressor, setitimer with "
+				"ITIMER_VIRTUAL is not implemented\n",
+				args->name);
 			return EXIT_NOT_IMPLEMENTED;
 		}
 		pr_fail("%s: setitimer failed, errno=%d (%s)\n",

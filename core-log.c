@@ -58,7 +58,7 @@ bool pr_once_hash(const char *filename, const int line)
 	uint32_t i;
 	uint32_t j;
 	uint32_t h = (stress_hash_pjw(filename) + (uint32_t)line);
-	bool not_warned_yet = true;
+	bool not_logged_yet = true;
 
 	if (UNLIKELY(!g_shared))
 		return true;
@@ -77,7 +77,7 @@ bool pr_once_hash(const char *filename, const int line)
 	j = h % STRESS_WARN_HASH_MAX;
 	for (i = 0; i < STRESS_WARN_HASH_MAX; i++) {
 		if (g_shared->pr_once.hash[j] == h) {
-			not_warned_yet = false;
+			not_logged_yet = false;
 			goto unlock;
 		}
 		if ((free_slot == STRESS_WARN_HASH_MAX) &&
@@ -86,13 +86,12 @@ bool pr_once_hash(const char *filename, const int line)
 		}
 		j = (j + 1) % STRESS_WARN_HASH_MAX;
 	}
-	if (free_slot != STRESS_WARN_HASH_MAX) {
+	if (free_slot != STRESS_WARN_HASH_MAX)
 		g_shared->pr_once.hash[free_slot] = h;
-	}
 unlock:
 	stress_lock_release(g_shared->pr_once.lock);
 
-	return not_warned_yet;
+	return not_logged_yet;
 }
 
 /*
@@ -390,7 +389,21 @@ void pr_dbg(const char *fmt, ...)
 }
 
 /*
- *  pr_dbg_info()
+ *  pr_dbg_once()
+ *  	print debug messages just once
+ */
+void pr_dbg_once_(const char *file, const int line, const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	if (pr_once_hash(file, line))
+		(void)pr_msg(PR_LOG_FLAGS_DEBUG, fmt, ap);
+	va_end(ap);
+}
+
+/*
+ *  pr_dbg_skip()
  *	print debug message, don't print if skip silent is enabled
  */
 void pr_dbg_skip(const char *fmt, ...)
@@ -399,6 +412,20 @@ void pr_dbg_skip(const char *fmt, ...)
 
 	va_start(ap, fmt);
 	if (!(g_pr_log_flags & PR_LOG_FLAGS_SKIP_SILENT))
+		(void)pr_msg(PR_LOG_FLAGS_DEBUG, fmt, ap);
+	va_end(ap);
+}
+
+/*
+ *  pr_dbg_once_skip_()
+ *	print debug message once, don't print if skip silent is enabled
+ */
+void pr_dbg_once_skip_(const char *file, const int line, const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	if (pr_once_hash(file, line) && !(g_pr_log_flags & PR_LOG_FLAGS_SKIP_SILENT))
 		(void)pr_msg(PR_LOG_FLAGS_DEBUG, fmt, ap);
 	va_end(ap);
 }
@@ -417,6 +444,20 @@ void pr_inf(const char *fmt, ...)
 }
 
 /*
+ *  pr_inf_once_()
+ *	print info messages just once
+ */
+void pr_inf_once_(const char *file, const int line, const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	if (pr_once_hash(file, line))
+		(void)pr_msg(PR_LOG_FLAGS_INFO, fmt, ap);
+	va_end(ap);
+}
+
+/*
  *  pr_inf_skip()
  *	print info message, don't print if skip silent is enabled
  */
@@ -426,6 +467,20 @@ void pr_inf_skip(const char *fmt, ...)
 
 	va_start(ap, fmt);
 	if (!(g_pr_log_flags & PR_LOG_FLAGS_SKIP_SILENT))
+		(void)pr_msg(PR_LOG_FLAGS_INFO, fmt, ap);
+	va_end(ap);
+}
+
+/*
+ *  pr_inf_once_skip_()
+ *	print info message just once, don't print if skip silent is enabled
+ */
+void pr_inf_once_skip_(const char *file, const int line, const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	if (pr_once_hash(file, line) && !(g_pr_log_flags & PR_LOG_FLAGS_SKIP_SILENT))
 		(void)pr_msg(PR_LOG_FLAGS_INFO, fmt, ap);
 	va_end(ap);
 }
@@ -471,6 +526,20 @@ void pr_fail(const char *fmt, ...)
 }
 
 /*
+ *  pr_fail_once_()
+ *	print failure messages just once
+ */
+void pr_fail_once_(const char *file, const int line, const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	if (pr_once_hash(file, line))
+		(void)pr_msg(PR_LOG_FLAGS_FAIL, fmt, ap);
+	va_end(ap);
+}
+
+/*
  *  pr_tidy()
  *	print tidy up error messages
  */
@@ -480,6 +549,20 @@ void pr_tidy(const char *fmt, ...)
 
 	va_start(ap, fmt);
 	(void)pr_msg(g_shared && g_shared->caught_sigint ? PR_LOG_FLAGS_INFO : PR_LOG_FLAGS_DEBUG, fmt, ap);
+	va_end(ap);
+}
+
+/*
+ *  pr_tidy_once_()
+ *	print tidy up error messages just once
+ */
+void pr_tidy_once_(const char *file, const int line, const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	if (pr_once_hash(file, line))
+		(void)pr_msg(g_shared && g_shared->caught_sigint ? PR_LOG_FLAGS_INFO : PR_LOG_FLAGS_DEBUG, fmt, ap);
 	va_end(ap);
 }
 

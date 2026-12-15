@@ -283,9 +283,7 @@ static int stress_mmapfixed(stress_args_t *args)
 						&info.numa_mask, "--mmapfixed-numa",
 						&info.mmapfixed_numa);
 #else
-		if (stress_instance_zero(args))
-			pr_inf("%s: --mmapfixed-numa selected but not supported by this system, disabling option\n",
-				args->name);
+		pr_inf_once("%s: --mmapfixed-numa selected but not supported by this system, disabling option\n", args->name);
 		info.mmapfixed_numa = false;
 #endif
 	}

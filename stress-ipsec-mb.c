@@ -787,16 +787,14 @@ static int stress_ipsec_mb(stress_args_t *args)
 	(void)stress_setting_get("ipsec-mb-method", &ipsec_mb_method);
 
 	if (imb_get_version() < IMB_VERSION(0, 51, 0)) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: version %s of Intel IPSec MB library is too low, skipping\n",
-				args->name, imb_get_version_str());
+		pr_inf_once_skip("%s: version %s of Intel IPSec MB library is too low, skipping\n",
+			args->name, imb_get_version_str());
 		return EXIT_NOT_IMPLEMENTED;
 	}
 
 	mb_mgr = alloc_mb_mgr(0);
 	if (!mb_mgr) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: failed to setup Intel IPSec MB library, skipping\n", args->name);
+		pr_inf_once_skip("%s: failed to setup Intel IPSec MB library, skipping\n", args->name);
 		return EXIT_NO_RESOURCE;
 	}
 

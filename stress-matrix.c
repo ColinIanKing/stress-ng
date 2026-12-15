@@ -1091,9 +1091,8 @@ static int stress_matrix(stress_args_t *args)
 	(void)stress_setting_get("matrix-method", &matrix_method);
 	(void)stress_setting_get("matrix-yx", &matrix_yx);
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: using method '%s' (%s)\n", args->name, matrix_methods[matrix_method].name,
-			matrix_yx ? "y by x" : "x by y");
+	pr_dbg_once("%s: using method '%s' (%s)\n", args->name, matrix_methods[matrix_method].name,
+		matrix_yx ? "y by x" : "x by y");
 
 	if (!stress_setting_get("matrix-size", &matrix_size)) {
 		if (g_opt_flags & OPT_FLAGS_MAXIMIZE)

@@ -1146,9 +1146,8 @@ static int stress_cache(stress_args_t *args)
 	(void)stress_cache_flags_get("cache-prefetchw", &cache_flags, CACHE_FLAGS_PREFETCHW);
 	(void)stress_cache_flags_get("cache-permute", &cache_flags, CACHE_FLAGS_PERMUTE);
 
-	if (stress_instance_zero(args))
-		pr_dbg("%s: using cache buffer size of %" PRIu64 "K\n",
-			args->name, buffer_size / 1024);
+	pr_dbg_once("%s: using cache buffer size of %" PRIu64 "K\n",
+		args->name, buffer_size / 1024);
 
 #if defined(HAVE_SCHED_GETAFFINITY) && 	\
     defined(HAVE_SCHED_SETAFFINITY) &&	\
@@ -1280,7 +1279,7 @@ static int stress_cache(stress_args_t *args)
 		(void)munmap(bad_addr, args->page_size);
 
 	masked_flags = cache_flags & CACHE_FLAGS_MASK;
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		stress_cache_show_flags(args, masked_flags, ignored_flags);
 		if (masked_flags == 0)
 			pr_inf("%s: use --cache-enable-all to enable all cache flags for heavier cache stressing\n", args->name);
@@ -1453,10 +1452,11 @@ next:
 
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 
-	if ((cache_flags & CACHE_FLAGS_PERMUTE) && (n_flags > 0) && (stress_instance_zero(args)))
-		pr_inf("%s: %zu of %zu (%.2f%%) unique permutations of cache flags fully exercised\n",
+	if ((cache_flags & CACHE_FLAGS_PERMUTE) && (n_flags > 0)) {
+		pr_inf_once("%s: %zu of %zu (%.2f%%) unique permutations of cache flags fully exercised\n",
 			args->name, perms_total, perms_max,
 			(double)perms_total * 100.0 / (double)perms_max);
+	}
 
 	for (j = 0; j < SIZEOF_ARRAY(metrics); j++) {
 		const double rate = metrics[j].duration > 0.0 ?

@@ -9008,7 +9008,7 @@ static int stress_syscall(stress_args_t *args)
 
 	(void)stress_setting_get("syscall-method", &syscall_method);
 
-	if (stress_instance_zero(args)) {
+	if (pr_once()) {
 		for (i = 0; i < SIZEOF_ARRAY(syscall_methods); i++) {
 			if (syscall_method == syscall_methods[i].method) {
 				pr_inf("%s: using method '%s'\n", args->name, syscall_methods[i].opt);

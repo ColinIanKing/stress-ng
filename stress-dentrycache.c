@@ -236,10 +236,8 @@ static int OPTIMIZE3 stress_dentrycache(stress_args_t *args)
 
 	(void)stress_setting_get("dentrycache-method", &dentrycache_method);
 
-	if (stress_instance_zero(args)) {
-		pr_inf("%s: using method '%s' for negative dentry creation\n",
-			args->name, dentrycache_methods[dentrycache_method].name);
-	}
+	pr_inf_once("%s: using method '%s' for negative dentry creation\n",
+		args->name, dentrycache_methods[dentrycache_method].name);
 
 	stress_fs_dentry_state_get(&dentry_stat1);
 	(void)shim_memset(&dentry_stat2, 0, sizeof(dentry_stat2));

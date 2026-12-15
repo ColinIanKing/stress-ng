@@ -89,9 +89,7 @@ static int stress_verity(stress_args_t *args)
 	int fd;
 
 	if (SIZEOF_ARRAY(hash_algorithms) == (0)) {
-		if (stress_instance_zero(args))
-			pr_inf_skip("%s: no hash algorithms defined, skipping stressor\n",
-				args->name);
+		pr_inf_once_skip("%s: no hash algorithms defined, skipping stressor\n", args->name);
 		return EXIT_NO_RESOURCE;
 	}
 
@@ -180,10 +178,9 @@ static int stress_verity(stress_args_t *args)
 			case ENOTTY:
 			case EOPNOTSUPP:
 			case ENOSYS:
-				if (stress_instance_zero(args))
-					pr_inf_skip("%s: verity is not supported on the "
-						"file system or by the kernel, skipping stressor\n",
-						args->name);
+				pr_inf_once_skip("%s: verity is not supported on the "
+					"file system or by the kernel, skipping stressor\n",
+					args->name);
 				ret = EXIT_NOT_IMPLEMENTED;
 				break;
 			case ENOPKG:
