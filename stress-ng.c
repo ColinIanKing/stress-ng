@@ -134,14 +134,15 @@ typedef struct stress_feature_tree {
 static stress_stressor_list_t stress_stressor_list;
 
 /* Various option settings and flags */
+static uint64_t opt_seed;			/* --seed value */
 static pid_t main_pid;				/* stress-ng main pid */
-static bool *sigalarmed = NULL;			/* pointer to stressor stats->sigalarmed */
 static int32_t opt_sequential = DEFAULT_SEQUENTIAL; /* # of sequential stressors */
 static int32_t opt_parallel = DEFAULT_PARALLEL;	/* # of parallel stressors */
 static int32_t opt_permute = DEFAULT_PARALLEL;	/* # of permuted stressors */
 static int32_t ionice_class = UNDEFINED;	/* ionice class */
 static int32_t ionice_level = UNDEFINED;	/* ionice level */
 static uint32_t opt_pause = 0;			/* pause between stressor invocations */
+static bool *sigalarmed = NULL;			/* pointer to stressor stats->sigalarmed */
 
 /* Globals */
 stress_list_item_t *g_item_current;		/* current stressor item */
@@ -521,6 +522,23 @@ static const stress_help_t help_generic[] = {
 	{ "Y",		"yaml file",		"output results to YAML formatted file" },
 	{ NULL,		NULL,			NULL }
 };
+
+/*
+ *  stress_reseed()
+ *	reseed using opt_seed if --seed is used, otherwise
+ *	using the mwc reseed
+ */
+static void stress_reseed(void)
+{
+	if (g_opt_flags & OPT_FLAGS_SEED) {
+		const uint32_t mask = 0xffffffffUL;
+		uint32_t w = (uint32_t)((opt_seed >> 32) & mask);
+		uint32_t z = (uint32_t)(opt_seed & mask);
+		stress_mwc_seed_set(w, z);
+	} else {
+		stress_mwc_reseed();
+	}
+}
 
 /*
  *  stress_drop_caches()
@@ -1771,7 +1789,7 @@ static int MLOCKED_TEXT stress_child_run(
 	stress_drop_caches();
 
 	stress_proc_state_set(name, STRESS_STATE_INIT);
-	stress_mwc_reseed();
+	stress_reseed();
 	stress_limit_max_set();
 	(void)stress_io_priority_set(ionice_class, ionice_level);
 	(void)umask(0077);
@@ -4532,7 +4550,6 @@ int main(int argc, char **argv, char **envp)
 	int32_t ticks_per_sec;			/* clock ticks per second (jiffies) */
 	uint32_t opt_class;			/* stressor class option */
 	int32_t discarded;			/* thermalstat delay, discarded */
-	uint64_t seed;				/* temp seed value */
 	const uint32_t cpus_online = (uint32_t)stress_cpus_online_get();
 	const uint32_t cpus_configured = (uint32_t)stress_cpus_configured_get();
 	int ret = EXIT_SUCCESS;			/* assume return exit is successful */
@@ -4569,9 +4586,6 @@ int main(int argc, char **argv, char **envp)
 
 	stress_stressor_list_init();
 
-	/* Set random seed */
-	stress_mwc_reseed();
-
 	(void)stress_memory_page_size_get();
 	stress_stressor_defaults_set();
 
@@ -4592,6 +4606,7 @@ int main(int argc, char **argv, char **envp)
 	ret = stress_opts_parse(argc, argv, false);
 	if (ret != EXIT_SUCCESS)
 		goto exit_settings_free;
+
 
 	if ((g_pr_log_flags & (PR_LOG_FLAGS_STDERR | PR_LOG_FLAGS_STDOUT)) ==
 	    (PR_LOG_FLAGS_STDERR | PR_LOG_FLAGS_STDOUT)) {
@@ -4619,6 +4634,12 @@ int main(int argc, char **argv, char **envp)
 	stress_ksm_merge();
 
 	stress_oom_avoid_bytes_check();
+
+	if (stress_setting_get("seed", &opt_seed))
+		g_opt_flags |= OPT_FLAGS_SEED;
+
+	/* Set random seed */
+	stress_reseed();
 
 	stress_stressor_option("all", OPT_FLAGS_ALL, &opt_parallel);
 	stress_stressor_option("permute", OPT_FLAGS_PERMUTE, &opt_permute);
@@ -4670,8 +4691,6 @@ int main(int argc, char **argv, char **envp)
 	(void)stress_setting_get("quiet", &quiet);
 	if (quiet)
 		g_pr_log_flags &= ~(PR_LOG_FLAGS_ALL);
-	if (stress_setting_get("seed", &seed))
-		g_opt_flags |= OPT_FLAGS_SEED;
 	/* --mbind */
 	if (stress_set_mbind() < 0) {
 		ret = EXIT_FAILURE;
