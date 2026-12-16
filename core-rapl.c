@@ -119,7 +119,8 @@ int stress_rapl_domains_get(stress_rapl_domain_t **rapl_domains)
 			entry->d_name);
 		if ((fp = fopen(path, "r")) == NULL)
 			continue;
-		if (fscanf(fp, "%lf\n", &ujoules) != 1) {
+		errno = 0;
+		if ((fscanf(fp, "%lf\n", &ujoules) != 1) || (errno != 0)) {
 			(void)fclose(fp);
 			continue;
 		}
@@ -150,7 +151,8 @@ int stress_rapl_domains_get(stress_rapl_domain_t **rapl_domains)
 		rapl_domain->data[STRESS_RAPL_DATA_STRESSOR].energy_uj = 0.0;
 
 		if ((fp = fopen(path, "r")) != NULL) {
-			if (fscanf(fp, "%lf\n", &rapl_domain->max_energy_uj) != 1)
+			errno = 0;
+			if ((fscanf(fp, "%lf\n", &rapl_domain->max_energy_uj) != 1) || (errno != 0))
 				rapl_domain->max_energy_uj = 0.0;
 			(void)fclose(fp);
 		}
@@ -229,7 +231,8 @@ static int stress_rapl_power_get(stress_rapl_domain_t *rapl_domains, const int w
 		if ((fp = fopen(path, "r")) == NULL)
 			continue;
 
-		if (fscanf(fp, "%lf\n", &ujoules) == 1) {
+		errno = 0;
+		if ((fscanf(fp, "%lf\n", &ujoules) == 1) && (errno == 0)) {
 			double t_now = stress_time_now();
 			double t_delta = t_now - rapl_domain->data[which].time;
 			double prev_energy_uj = rapl_domain->data[which].energy_uj;
