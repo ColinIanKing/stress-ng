@@ -1762,12 +1762,12 @@ typedef enum {
 
 	OPT_syslog,
 
-	OPT_tee,
-	OPT_tee_ops,
-
 	OPT_taskset,
 
 	OPT_taskset_random,
+
+	OPT_tee,
+	OPT_tee_ops,
 
 	OPT_temp_path,
 
@@ -1777,6 +1777,9 @@ typedef enum {
 	OPT_thrash,
 
 	OPT_timer_slack,
+
+	OPT_time_warp,
+	OPT_time_warp_ops,
 
 	OPT_timer_freq,
 	OPT_timer_ops,
@@ -1794,9 +1797,6 @@ typedef enum {
 	OPT_times,
 
 	OPT_timestamp,
-
-	OPT_time_warp,
-	OPT_time_warp_ops,
 
 	OPT_tlb_numa,
 	OPT_tlb_numa_entries,

@@ -1691,6 +1691,15 @@ const struct option stress_long_options[] = {
 
 	{ "temp-path",		1,	NULL,	OPT_temp_path },
 
+	{ "thermalstat",	1,	NULL,	OPT_thermalstat },
+
+	{ "thrash",		0,	NULL,	OPT_thrash },
+
+	{ "timer-slack"	,	1,	NULL,	OPT_timer_slack },
+
+	{ "time-warp",		1,	NULL,	OPT_time_warp },
+	{ "time-warp-ops",	1,	NULL,	OPT_time_warp_ops },
+
 	{ "timeout",		1,	NULL,	OPT_timeout },
 
 	{ "timer",		1,	NULL,	OPT_timer },
@@ -1707,10 +1716,9 @@ const struct option stress_long_options[] = {
 	{ "timermix",		1,	NULL,	OPT_timermix },
 	{ "timermix-ops",	1,	NULL,	OPT_timermix_ops },
 
-	{ "timer-slack"	,	1,	NULL,	OPT_timer_slack },
+	{ "times",		0,	NULL,	OPT_times },
 
-	{ "time-warp",		1,	NULL,	OPT_time_warp },
-	{ "time-warp-ops",	1,	NULL,	OPT_time_warp_ops },
+	{ "timestamp",		0,	NULL,	OPT_timestamp },
 
 	{ "tlb-numa",		1,	NULL,	OPT_tlb_numa },
 	{ "tlb-numa-entries",	1,	NULL,	OPT_tlb_numa_entries },
@@ -1747,14 +1755,6 @@ const struct option stress_long_options[] = {
 	{ "tsearch",		1,	NULL,	OPT_tsearch },
 	{ "tsearch-ops",	1,	NULL,	OPT_tsearch_ops },
 	{ "tsearch-size",	1,	NULL,	OPT_tsearch_size },
-
-	{ "thermalstat",	1,	NULL,	OPT_thermalstat },
-
-	{ "thrash",		0,	NULL,	OPT_thrash },
-
-	{ "times",		0,	NULL,	OPT_times },
-
-	{ "timestamp",		0,	NULL,	OPT_timestamp },
 
 	{ "tz",			0,	NULL,	OPT_thermal_zones },
 
