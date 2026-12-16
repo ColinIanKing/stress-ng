@@ -25,9 +25,9 @@
 #if defined(__linux__)
 static inline void stress_clocksource_tolower(char *str)
 {
-	unsigned char ch;
+	int ch;
 
-	while ((ch = (unsigned char)*str)) {
+	while ((ch = (int)*str)) {
 		if (isupper(ch))
 			*str = (char)tolower(ch);
 		str++;
