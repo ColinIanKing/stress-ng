@@ -220,11 +220,6 @@ static void NORETURN stress_softlockup_child(
 		uint8_t i;
 		const uint8_t n = 30 + (stress_mwc8() & 0x3f);
 
-		/*
-		 *  Note: Re-setting the scheduler policy on Linux
-		 *  puts the runnable process always onto the front
-		 *  of the scheduling list.
-		 */
 		param->sched_priority = policies[policy].max_prio;
 		ret = sched_setscheduler(mypid, policies[policy].policy, param);
 		if (ret < 0) {
