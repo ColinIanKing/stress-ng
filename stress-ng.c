@@ -94,8 +94,8 @@ typedef void (*stress_signal_handler_t)(int signum);
 
 /* Map signals to handlers */
 typedef struct {
-	int signum;			/* signal number */
-	stress_signal_handler_t handler;	/* signal handler */
+	const int signum;		/* signal number */
+	const stress_signal_handler_t handler;	/* signal handler */
 } stress_signal_map_t;
 
 /* Stress test classes */
