@@ -1321,7 +1321,8 @@ size_t stress_fs_max_pipe_size_get(void)
 	 */
 	ret = stress_fs_file_read("/proc/sys/fs/pipe-max-size", buf, sizeof(buf));
 	if (ret > 0) {
-		if (sscanf(buf, "%zu", &sz) == 1)
+		errno = 0;
+		if ((sscanf(buf, "%zu", &sz) == 1) && (errno == 0))
 			if (!stress_fs_max_pipe_size_check(sz, page_size))
 				goto ret;
 	}
