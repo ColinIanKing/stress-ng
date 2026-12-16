@@ -1865,11 +1865,13 @@ static void stress_fs_io_stats_read(const int which, stress_io_stats_t *io_stats
 	if (!fp)
 		return;
 
-	while (fscanf(fp, "%255s %" SCNu64,  buffer, &val) == 2) {
+	errno = 0;
+	while ((fscanf(fp, "%255s %" SCNu64,  buffer, &val) == 2) && (errno == 0)) {
 		if (!shim_strcmp(buffer, "read_bytes:"))
 			new_stats.read_bytes = val;
 		else if (!shim_strcmp(buffer, "write_bytes:"))
 			new_stats.write_bytes = val;
+		errno = 0;
 	}
 	(void)fclose(fp);
 
