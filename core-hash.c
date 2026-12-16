@@ -59,7 +59,7 @@ PRAGMA_UNROLL_N(4)
 		register uint32_t g;
 
 		h = (h << 4) + (uint32_t)(*str);
-		if (0 != (g = h & 0xf0000000)) {
+		if (LIKELY(0 != (g = h & 0xf0000000))) {
 			h = h ^ (g >> 24);
 			h = h ^ g;
 		}
@@ -138,7 +138,7 @@ uint32_t OPTIMIZE3 HOT stress_hash_nhash(const char *str)
 PRAGMA_UNROLL_N(4)
 	while (*str) {
 		i += (n - 1);
-		if (i >= n)
+		if (LIKELY(i >= n))
 			i -= n;
 
 		sum += primes[i] * (uint32_t)*(str++);
