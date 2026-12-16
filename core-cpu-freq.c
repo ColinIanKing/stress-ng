@@ -68,7 +68,8 @@ void stress_cpu_freq_get(stress_cpu_freq_info_t *cpu_freq_info)
 				"/sys/devices/system/cpu/%s/cpufreq/scaling_cur_freq",
 				name);
 			if ((fp = fopen(path, "r")) != NULL) {
-				if (fscanf(fp, "%lf", &freq) == 1) {
+				errno = 0;
+				if ((fscanf(fp, "%lf", &freq) == 1) && (errno == 0)) {
 					if (freq >= 0.0) {
 						total_freq += freq;
 						if (cpu_freq_info->min_ghz > freq)
