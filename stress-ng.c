@@ -570,7 +570,7 @@ static int COLD stress_stats_hash_table_alloc(void)
 {
 	stress_stats_hash.size = (size_t)stress_prime64_next_get((uint64_t)stress_stressor_list.n_instances);
 	stress_stats_hash.table = (stress_stats_t **)calloc(stress_stats_hash.size, sizeof(*stress_stats_hash.table));
-	if (!stress_stats_hash.table) {
+	if (UNLIKELY(!stress_stats_hash.table)) {
 		pr_err("failed to allocate %zu sized stats hash table\n", stress_stats_hash.size);
 		return -1;
 	}
@@ -620,7 +620,7 @@ stress_args_t *stress_args_pid_find(const pid_t pid)
 {
 	stress_stats_t *stats = stress_stats_pid_find(pid);
 
-	if (!stats)
+	if (UNLIKELY(stats == NULL))
 		return NULL;
 	return &stats->args;
 }
@@ -827,7 +827,7 @@ static void MLOCKED_TEXT stress_sigint_handler(int signum)
 
 	(void)signum;
 
-	if (g_shared)
+	if (LIKELY(g_shared != NULL))
 		g_shared->caught_sigint = true;
 	stress_continue_set_flag(false);
 
@@ -845,7 +845,7 @@ static void MLOCKED_TEXT stress_sigalrm_handler(int signum)
 {
 	const int saved_errno = errno;
 
-	if (g_shared) {
+	if (LIKELY(g_shared != NULL)) {
 		g_shared->caught_sigint = true;
 		if ((sigalarmed) && (!*sigalarmed)) {
 			g_shared->instance_count.alarmed++;
@@ -1010,12 +1010,12 @@ static int COLD stress_handler_set(const char *stress, const bool child)
 	stress_signal_longjump_mask(&sa.sa_mask);
 	sa.sa_sigaction = stress_sigalrm_action_handler;
 	sa.sa_flags = SA_SIGINFO;
-	if (sigaction(SIGALRM, &sa, NULL) < 0) {
+	if (UNLIKELY(sigaction(SIGALRM, &sa, NULL) < 0)) {
 		pr_fail("%s: sigaction SIGALRM failed, errno=%d (%s)\n",
                         stress, errno, strerror(errno));
 	}
 #else
-	if (stress_signal_handler(stress, SIGALRM, stress_sigalrm_handler, NULL) < 0)
+	if (UNLIKELY(stress_signal_handler(stress, SIGALRM, stress_sigalrm_handler, NULL) < 0))
 		return -1;
 #endif
 	return 0;
@@ -1380,7 +1380,7 @@ static stress_stats_t *stress_child_wait(
 	pid_t pid;
 
 	pid = waitpid(-1, &status, flag);
-	if (pid > 0) {
+	if (LIKELY(pid > 0)) {
 		stress_stats_t *stats = stress_stats_pid_find(pid);
 
 		if (stats) {
@@ -1429,9 +1429,9 @@ static void stress_aggressive_wait(
 		 *  If we can't get the mask, then don't do
 		 *  any affinity twiddling
 		 */
-		if (sched_getaffinity(0, sizeof(proc_mask), &proc_mask) < 0)
+		if (UNLIKELY(sched_getaffinity(0, sizeof(proc_mask), &proc_mask) < 0))
 			return;
-		if (!CPU_COUNT(&proc_mask))	/* Highly unlikely */
+		if (UNLIKELY(!CPU_COUNT(&proc_mask)))	/* Highly unlikely */
 			return;
 
 		(void)shim_usleep(usec_sleep);
@@ -1526,7 +1526,7 @@ static void MLOCKED_TEXT stress_terminate_handle(int signum)
 		(void)snprintf(buf, sizeof(buf), "%s: info:  [%" PRIdMAX "] stressor terminated with unexpected %s\n",
 			g_prog_name, (intmax_t)getpid(), stress_signal_str(signum));
 		VOID_RET(ssize_t, write(fd, buf, shim_strnlen(buf, sizeof(buf))));
-		if (signum == SIGABRT)
+		if (UNLIKELY(signum == SIGABRT))
 			stress_stack_backtrace();
 		stress_stressors_kill(SIGALRM, true);
 		_exit(EXIT_SIGNALED);
@@ -1653,13 +1653,13 @@ void stress_metrics_set(
 	stress_list_item_t *item;
 	ssize_t idx;
 
-	if (!args)
+	if (UNLIKELY(!args))
 		return;
 	stats = args->stats;
-	if (!stats)
+	if (UNLIKELY(!stats))
 		return;
 	item = stats->item;
-	if (!item)
+	if (UNLIKELY(!item))
 		return;
 
 	idx = stress_metrics_find(item, description, mean_type);
@@ -1677,7 +1677,7 @@ static void stress_rusage_get(const int who, stress_stats_t *stats)
 {
 	struct rusage usage;
 
-	if (shim_getrusage(who, &usage) == 0) {
+	if (LIKELY(shim_getrusage(who, &usage) == 0)) {
 		stats->rusage_utime +=
 			(double)usage.ru_utime.tv_sec +
 			((double)usage.ru_utime.tv_usec) / STRESS_DBL_MICROSECOND;
@@ -1779,13 +1779,13 @@ static int MLOCKED_TEXT stress_child_run(
 	stress_proc_state_set(name, STRESS_STATE_START);
 	g_shared->instance_count.started++;
 
-	if (stress_sched_settings_apply(false) < 0) {
+	if (UNLIKELY(stress_sched_settings_apply(false) < 0)) {
 		rc = EXIT_FAILURE;
 		stress_signals_block();
 		goto child_exit;
 	}
 	(void)atexit(stress_child_atexit);
-	if (stress_handler_set(name, true) < 0) {
+	if (UNLIKELY(stress_handler_set(name, true) < 0)) {
 		rc = EXIT_FAILURE;
 		stress_signals_block();
 		goto child_exit;
@@ -2158,14 +2158,14 @@ static int COLD stress_stressors_show(void)
 		int32_t n;
 
 		n = item->instances;
-		if (n) {
+		if (LIKELY(n > 0)) {
 			const char *name = item->stressor->name;
 			ssize_t buffer_len;
 
 			buffer_len = snprintf(buffer, sizeof(buffer),
 					"%s %" PRId32 " %s", previous ? "," : "", n, name);
 			previous = true;
-			if (buffer_len >= 0) {
+			if (LIKELY(buffer_len >= 0)) {
 				newstr = (char *)realloc(str, (size_t)(len + buffer_len + 1));
 				if (!newstr) {
 					pr_err("cannot allocate %zu byte temporary buffer%s\n",
@@ -2287,7 +2287,7 @@ static void stress_metrics_check(bool *success)
 			if (stats->duration < min_run_time)
 				min_run_time = stats->duration;
 
-			if (checksum == NULL) {
+			if (UNLIKELY(checksum == NULL)) {
 				pr_fail("%s instance %" PRId32 " unexpected null checksum data\n",
 					item->stressor->name, j);
 				ok = false;
@@ -2331,7 +2331,7 @@ static void stress_metrics_check(bool *success)
 	/*
 	 *  No point sanity checking metrics if nothing happened
 	 */
-	if (instances == 0) {
+	if (UNLIKELY(instances == 0)) {
 		pr_dbg("metrics-check: no stressors run\n");
 		return;
 	}
@@ -2346,7 +2346,7 @@ static void stress_metrics_check(bool *success)
 	 *  Bogo ops counter should be not zero for the majority of
 	 *  stressors after 30 seconds of run time
 	 */
-	if (!counter_check && (min_run_time > 30.0))
+	if (UNLIKELY(!counter_check && (min_run_time > 30.0)))
 		pr_warn("metrics-check: all bogo-op counters are zero, data may be incorrect\n");
 
 	if (ok) {
@@ -2561,7 +2561,7 @@ static void COLD stress_metrics_dump(FILE *yaml)
 
 		if (item->ignore_permute)
 			continue;
-		if (!item->stats)
+		if (UNLIKELY(!item->stats))
 			continue;
 
 		name = item->stressor->name;
@@ -2572,7 +2572,7 @@ static void COLD stress_metrics_dump(FILE *yaml)
 		for (j = 0; j < item->instances; j++) {
 			const stress_stats_t *const stats = item->stats[j];
 
-			if (stats->completed)
+			if (LIKELY(stats->completed))
 				item->completed_instances++;
 
 			run_ok  |= stats->args.bogo.count.run_ok;
@@ -2752,7 +2752,7 @@ static void COLD stress_metrics_dump(FILE *yaml)
 			int32_t j;
 			const char *name;
 
-			if (!item->stats)
+			if (UNLIKELY(!item->stats))
 				continue;
 
 			name = item->stressor->name;
@@ -2900,7 +2900,7 @@ static void COLD stress_ios_dump(FILE *yaml)
 
 		if (item->ignore_permute)
 			continue;
-		if (!item->stats)
+		if (UNLIKELY(!item->stats))
 			continue;
 
 		for (i = 0; i < item->instances; i++) {
@@ -3270,7 +3270,7 @@ static inline void COLD stress_shared_mmap_misc(void)
 	const size_t n_instances = stress_stressor_list.n_instances;
 	size_t sz;
 
-	if (n_instances == 0) {
+	if (UNLIKELY(n_instances == 0)) {
 		g_shared->checksum.checksums = NULL;
 		g_shared->checksum.size = 0;
 		g_shared->stat.stats = NULL;
@@ -3336,7 +3336,7 @@ static void COLD stress_unimplementd_exclude(const stress_stressor_t *stressor)
     defined(HAVE_SYS_UTSNAME_H)
 	struct utsname buf;
 
-	if (uname(&buf) >= 0) {
+	if (LIKELY(uname(&buf) >= 0)) {
 		if (info->unimplemented_reason) {
 			pr_inf_skip("%s %s: %s %s (%s)\n",
 				name, msg, stress_uname_info_get(),
@@ -3406,7 +3406,7 @@ static void COLD stress_max_processes_limit_set(void)
 	stress_list_item_t *item;
 	struct rlimit limit;
 
-	if (getrlimit(RLIMIT_NPROC, &limit) < 0)
+	if (UNLIKELY(getrlimit(RLIMIT_NPROC, &limit) < 0))
 		return;
 
 	for (item = stress_stressor_list.head; item; item = item->next) {
@@ -4258,7 +4258,7 @@ next_opt:
  */
 static COLD void stress_stats_alloc(stress_stats_t ***stats, const int32_t n)
 {
-	if (n < 1) {
+	if (UNLIKELY(n < 1)) {
 		pr_err("allocation of %" PRId32 " elements is illegal\n", n);
 		stress_stressor_list_free();
 		exit(EXIT_FAILURE);
@@ -4446,7 +4446,7 @@ static inline void stress_permute_run(
 
 		t_finish = time(NULL);
 		t_finish += g_opt_timeout * ((108 * (num_perms - run)) / 100);
-		if (shim_localtime_r(&t_finish, &tm_finish))
+		if (LIKELY(shim_localtime_r(&t_finish, &tm_finish) != NULL))
 			strftime(finish, sizeof(finish), "%T %F", &tm_finish);
 		else
 			*finish = '\0';
