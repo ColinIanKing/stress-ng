@@ -360,6 +360,7 @@ static void stress_read_iostat(const char *iostat_name, stress_iostat_t *iostat)
 	if (fp) {
 		int ret;
 
+		errno = 0;
 		ret = fscanf(fp,
 			    "%" SCNu64 " %" SCNu64
 			    " %" SCNu64 " %" SCNu64
@@ -373,10 +374,9 @@ static void stress_read_iostat(const char *iostat_name, stress_iostat_t *iostat)
 			&iostat->write_sectors, &iostat->write_ticks,
 			&iostat->in_flight, &iostat->io_ticks,
 			&iostat->time_in_queue);
-		(void)fclose(fp);
-
-		if (ret != 11)
+		if ((ret != 11) || (errno != 0))
 			(void)shim_memset(iostat, 0, sizeof(*iostat));
+		(void)fclose(fp);
 	}
 }
 
@@ -943,8 +943,11 @@ static double stress_tz_info_get(const stress_tz_info_t *tz_info)
 		tz_info->path);
 
 	if ((fp = fopen(path, "r")) != NULL) {
-		if (fscanf(fp, "%lf", &temp) == 1)
+		errno = 0;
+		if ((fscanf(fp, "%lf", &temp) == 1) && (errno == 0))
 			temp /= 1000.0;
+		else
+			temp = 0.0;
 		(void)fclose(fp);
 	}
 	return temp;
