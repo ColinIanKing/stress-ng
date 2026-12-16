@@ -1006,14 +1006,16 @@ static uint64_t stress_fs_max_file_rlimit(void)
 
 #if defined(__linux__)
 	{
-		uint64_t val;
 		char buf[64];
+		uint64_t val;
+		/* rlim_t may be less than 64 bits, so set mask to rlim size */
+		uint64_t mask = (uint64_t)((rlim_t)~0);
 
 		if (stress_fs_file_read("/proc/sys/fs/file-max", buf, sizeof(buf)) > 0) {
 			errno = 0;
 			if ((sscanf(buf, "%" SCNu64, &val) == 1) && (errno == 0)) {
 				if (val < (uint64_t)max)
-					max = (rlim_t)val;
+					max = (rlim_t)(val & mask);
 			}
 		}
 	}
