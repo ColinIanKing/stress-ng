@@ -693,7 +693,7 @@ typedef struct {
 		uint16_t padding1;	/* alignment padding */
 	} mem_cache;
 	struct {
-		uint32_t hash[STRESS_WARN_HASH_MAX]; /* hash patterns */
+		uint64_t hash[STRESS_WARN_HASH_MAX]; /* hash patterns */
 		void *lock;		/* protection lock */
 	} pr_once;
 	union {
