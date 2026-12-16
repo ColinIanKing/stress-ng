@@ -398,7 +398,8 @@ static inline void COLD stress_perf_type_tracepoint_resolve_config(stress_perf_i
 		pi->path);
 	if ((fp = fopen(path, "r")) == NULL)
 		return;
-	if (fscanf(fp, "%lu", &config) != 1) {
+	errno = 0;
+	if ((fscanf(fp, "%lu", &config) != 1) || (errno != 0)) {
 		(void)fclose(fp);
 		return;
 	}
