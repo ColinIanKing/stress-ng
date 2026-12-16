@@ -25,10 +25,4 @@ IP_LOCAL_PORT_RANGE https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/lin
 
 Exported kernel symbols
 
-Features:
-  memory wait
-  streaming io
-  streaming memory
-  chaos generation
-  
 Add PIDFD_GET_EXE, PIDFD_GET_CWD, and PIDFD_GET_ROOT
