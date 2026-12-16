@@ -143,6 +143,7 @@ static int32_t ionice_class = UNDEFINED;	/* ionice class */
 static int32_t ionice_level = UNDEFINED;	/* ionice level */
 static uint32_t opt_pause = 0;			/* pause between stressor invocations */
 static bool *sigalarmed = NULL;			/* pointer to stressor stats->sigalarmed */
+static bool opt_exercise_used = false;		/* --exercise-* option used */
 
 /* Globals */
 stress_list_item_t *g_item_current;		/* current stressor item */
@@ -3269,6 +3270,14 @@ static inline void COLD stress_shared_mmap_misc(void)
 	const size_t n_instances = stress_stressor_list.n_instances;
 	size_t sz;
 
+	if (n_instances == 0) {
+		g_shared->checksum.checksums = NULL;
+		g_shared->checksum.size = 0;
+		g_shared->stat.stats = NULL;
+		g_shared->stat.size = 0;
+		return;
+	}
+
 	/*
 	 *  copy of checksums and run data in a different shared
 	 *  memory segment so that we can sanity check these for
@@ -4050,8 +4059,10 @@ static int COLD stress_exercises_get(
 					if (!enabled) {
 						stress_stressor_enable(&stressors[i]);
 
-						/* This indicates some stressors are set */
+						/* Indicate some stressors are set */
 						g_opt_flags |= OPT_FLAGS_SET;
+						/* Indicate --exercise-* is used */
+						opt_exercise_used = true;
 					}
 					mismatch = false;
 					break;
@@ -4878,8 +4889,9 @@ int main(int argc, char **argv, char **envp)
 
 	/* Sanity check if we have any stressors to run */
 	if (!stress_stressor_list.head) {
-		pr_err("no stress workers invoked%s\n",
-			unsupported ? " (one or more were unsupported)" : "");
+		pr_err("no stress workers invoked%s%s\n",
+			unsupported ? " (one or more were unsupported)" : "",
+			opt_exercise_used ?  ", --exercise options require --seq N, --all N or --permute N" : "");
 		/*
 		 *  If some stressors were given but marked as
 		 *  unsupported then this is not an error.
