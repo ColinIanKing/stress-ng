@@ -202,10 +202,9 @@ int stress_tz_temperatures_get(stress_tz_info_t **tz_info_list, stress_tz_t *tz)
 
 		tz->tz_stat[i].temperature = 0;
 		if ((fp = fopen(path, "r")) != NULL) {
-			if (fscanf(fp, "%" SCNu64,
-			     &tz->tz_stat[i].temperature) != 1) {
+			errno = 0;
+			if ((fscanf(fp, "%" SCNu64, &tz->tz_stat[i].temperature) != 1) || (errno != 0))
 				tz->tz_stat[i].temperature = 0;
-			}
 			(void)fclose(fp);
 		}
 	}
