@@ -605,7 +605,8 @@ int stress_memory_usage_by_pid_get(
 		*shared = 0;
 		return -1;
 	}
-	if (fscanf(fp, "%zu %zu %zu", total, resident, shared) != 3) {
+	errno = 0;
+	if ((fscanf(fp, "%zu %zu %zu", total, resident, shared) != 3) || (errno != 0)) {
 		(void)fclose(fp);
 		return -1;
 	}
