@@ -137,7 +137,7 @@ static int stress_mq(stress_args_t *args)
 		args->name, (intmax_t)args->pid, args->instance);
 	fp = fopen("/proc/sys/fs/mqueue/msg_default", "r");
 	if (fp) {
-		if (fscanf(fp, "%20d", &max_sz) != 1)
+		if ((fscanf(fp, "%20d", &max_sz) != 1) || (errno != 0))
 			max_sz = MAX_MQ_SIZE;
 		(void)fclose(fp);
 		if (max_sz < MIN_MQ_SIZE)
