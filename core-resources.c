@@ -22,474 +22,691 @@
 #include "core-mincore.h"
 #include "core-pthread.h"
 #include "core-resources.h"
+#include "core-sort.h"
 
-#if defined(HAVE_LIB_PTHREAD)
-static void *stress_resources_pthread_func(void *ctxt)
-{
-        (void)ctxt;
-        (void)sleep(1);
+#define RESOURCE_CMD_INIT	(0x01)
+#define RESOURCE_CMD_ALLOC	(0x02)
+#define RESOURCE_CMD_ACCESS	(0x04)
+#define RESOURCE_CMD_FREE	(0x08)
+#define RESOURCE_CMD_ABORT_MASK	(RESOURCE_CMD_ALLOC | RESOURCE_CMD_ACCESS)
 
-        return &g_nowt;
-}
-#endif
+typedef void (*resource_func_t)(stress_resource_t *resource, const stress_resource_info_t *info, const int cmd);
+
+typedef struct resource_funcs {
+	const size_t max;		/* max number of allocations */
+	const resource_func_t func;	/* resource handling function */
+} resource_funcs_t;
 
 /*
- *  stress_resources_init()
- *	helper function to set resources to initial 'unallocated' values
+ *  resources_f_getfl()
+ * 	get a fd's flags, only when the fd is valid
  */
-static void stress_resources_init(stress_resources_t *resources, const size_t num_resources)
+static inline void resources_f_getfl(int fd)
 {
-	size_t i;
+#if defined(F_GETFL)
+	if (fd >= 0)
+		VOID_RET(int, fcntl(fd, F_GETFL, 0));
+#else
+	(void)fd;
+#endif
+}
 
-	for (i = 0; i < num_resources; i++) {
-		resources[i].m_malloc = NULL;
-		resources[i].m_malloc_size = 0;
-		resources[i].m_sbrk = NULL;
-		resources[i].m_sbrk_size = 0;
-		resources[i].m_mmap = MAP_FAILED;
-		resources[i].m_mmap_size = 0;
-		resources[i].fd_pipe[0] = -1;
-		resources[i].fd_pipe[1] = -1;
-		resources[i].pipe_ret = -1;
-		resources[i].fd_open = -1;
-		resources[i].fd_sock = -1;
-		resources[i].fd_socketpair[0] = -1;
-		resources[i].fd_socketpair[1] = -1;
-#if defined(HAVE_EVENTFD)
-		resources[i].fd_ev = -1;
-#endif
-#if defined(HAVE_MEMFD_CREATE)
-		resources[i].fd_memfd = -1;
-		resources[i].ptr_memfd = MAP_FAILED;
-#endif
-#if defined(__NR_memfd_secret)
-		resources[i].fd_memfd_secret = -1;
-		resources[i].ptr_memfd_secret = MAP_FAILED;
-#endif
-#if defined(HAVE_USERFAULTFD)
-		resources[i].fd_uf = -1;
-#endif
-#if defined(O_TMPFILE)
-		resources[i].fd_tmp = -1;
-#endif
-#if defined(HAVE_LIB_PTHREAD)
-		resources[i].pthread_ret = -1;
-		resources[i].pthread = (pthread_t)0;
-#endif
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_PTHREAD_MUTEX_T) &&	\
-    defined(HAVE_PTHREAD_MUTEX_INIT) &&	\
-    defined(HAVE_PTHREAD_MUTEX_DESTROY)
-		(void)shim_memset(&resources[i].mutex, 0, sizeof(resources[i].mutex));
-		resources[i].mutex_ret = -1;
-#endif
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_THREADS_H) &&		\
-    defined(HAVE_MTX_T) &&		\
-    defined(HAVE_MTX_DESTROY) &&	\
-    defined(HAVE_MTX_INIT)
-		(void)shim_memset(&resources[i].mtx, 0, sizeof(resources[i].mtx));
-		resources[i].mtx_ret = -1;
-#endif
-#if defined(HAVE_LIB_RT) &&		\
-    defined(HAVE_TIMER_CREATE) &&	\
-    defined(HAVE_TIMER_DELETE) &&	\
-    defined(SIGUNUSED)
-		resources[i].timerok = false;
-#endif
-#if defined(HAVE_SYS_TIMERFD_H) &&	\
-    defined(HAVE_TIMERFD_CREATE) &&	\
-    defined(HAVE_TIMERFD_GETTIME) &&	\
-    defined(HAVE_TIMERFD_SETTIME) &&	\
-    defined(CLOCK_REALTIME)
-		resources[i].timer_fd = -1;
-#endif
-#if defined(HAVE_SYS_INOTIFY)
-		resources[i].wd_inotify = -1;
-		resources[i].fd_inotify = -1;
-#endif
-#if defined(HAVE_PTSNAME)
-		resources[i].pty = -1;
-		resources[i].pty_mtx = -1;
-#endif
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_SEM_POSIX)
-		resources[i].semok = false;
-#endif
-#if defined(HAVE_SEM_SYSV)
-		resources[i].sem_id = -1;
-#endif
-#if defined(HAVE_MQ_SYSV) &&	\
-    defined(HAVE_SYS_IPC_H) &&	\
-    defined(HAVE_SYS_MSG_H)
-		resources[i].msgq_id = -1;
-#endif
-#if defined(HAVE_LIB_RT) &&	\
-    defined(HAVE_MQ_POSIX) &&	\
-    defined(HAVE_MQUEUE_H)
-		resources[i].mq = -1;
-		resources[i].mq_name[0] = '\0';
-#endif
-#if defined(HAVE_PKEY_ALLOC) &&	\
-    defined(HAVE_PKEY_FREE)
-		resources[i].pkey = -1;
-#endif
-#if defined(HAVE_PIDFD_OPEN)
-		resources[i].pid_fd = -1;
-#if defined(HAVE_PIDFD_GETFD)
-		resources[i].pid_fd_getfd = -1;
-#endif
-#endif
-		resources[i].pid = 0;
+/*
+ *  resources_close()
+ *	close a fd, only when the fd is valid
+ */
+static inline void resources_close(int fd)
+{
+	if (fd >= 0)
+		(void)close(fd);
+}
+
+/*
+ *  resources_low_mem()
+ * 	return true if resources are too loo to allocate resources
+ */
+static bool resources_low_mem(const stress_resource_info_t *info)
+{
+	stress_memory_info_t mem_info;
+
+	stress_memory_info_get(&mem_info);
+	return ((mem_info.freemem > 0) && (mem_info.freemem < info->min_mem_free));
+}
+
+static void resources_m_malloc(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->m_malloc = NULL;
+		r->m_malloc_size = 0;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		if (LIKELY((stress_mwc8() & 0xf) != 0))
+			break;
+		if (resources_low_mem(info))
+			break;
+		r->m_malloc = calloc(1, info->page_size);
+		r->m_malloc_size = info->page_size;
+		break;
+	case RESOURCE_CMD_ACCESS:
+		if (r->m_malloc)
+			(void)shim_memset(r->m_malloc, stress_mwc8(), r->m_malloc_size);
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->m_malloc)
+			free(r->m_malloc);
+		r->m_malloc = NULL;
+		r->m_malloc_size = 0;
+		break;
+	default:
+		break;
 	}
 }
 
-/*
- *  stress_resources_allocate()
- *	allocate a wide range of resources, perform num_resources
- *	resource allocations
- */
-size_t stress_resources_allocate(
-	stress_args_t *args,
-	stress_resources_t *resources,
-        const size_t num_resources,
-	const size_t pipe_size,
-	const size_t min_mem_free,
-	const bool do_fork)
+static void resources_m_mmap(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
 {
-	stress_memory_info_t info;
-#if defined(HAVE_GETRLIMIT) &&	\
-    defined(RLIMIT_MEMLOCK)
-	struct rlimit rlim;
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->m_mmap = MAP_FAILED;
+		r->m_mmap_size = 0;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		if (LIKELY((stress_mwc8() & 0xf) != 0))
+			break;
+		if (resources_low_mem(info))
+			break;
+		r->m_mmap_size = info->page_size * 2;
+		r->m_mmap = stress_mmap_populate(NULL, r->m_mmap_size,
+				PROT_READ | PROT_WRITE,
+				MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
+		if (r->m_mmap == MAP_FAILED)
+			break;
+		stress_memory_anon_name_set(r->m_mmap, r->m_mmap_size, "resources-mmap");
+		(void)stress_madvise_randomize(r->m_mmap, r->m_mmap_size);
+		(void)stress_mincore_touch_pages_interruptible(r->m_mmap, r->m_mmap_size);
+		(void)stress_madvise_mergeable(r->m_mmap, r->m_mmap_size);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		if (r->m_mmap == MAP_FAILED)
+			break;
+		(void)shim_memset(r->m_mmap, stress_mwc8(), r->m_mmap_size);
+#if 0
+		if (r->m_mmap_size > info->page_size) {
+			/* remove last page of mapping */
+			const size_t residual_size = r->m_mmap_size - info->page_size;
+			const uintptr_t last_page_addr = (uintptr_t)r->m_mmap + residual_size;
+
+			(void)munmap((void *)last_page_addr, info->page_size);
+			r->m_mmap_size -= info->page_size;
+		}
 #endif
-	size_t mlock_size;
-	size_t i;
-	size_t n = 0;
-	const pid_t pid = getpid();
-#if defined(HAVE_PIDFD_OPEN)
-	const pid_t ppid = getppid();
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->m_mmap != MAP_FAILED)
+			(void)munmap(r->m_mmap, r->m_mmap_size);
+		r->m_mmap = MAP_FAILED;
+		r->m_mmap_size = 0;
+		break;
+	default:
+		break;
+	}
+}
+
+static void resources_pipe(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	int ret;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_pipe[0] = -1;
+		r->fd_pipe[1] = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		ret = pipe(r->fd_pipe);
+#if defined(F_SETPIPE_SZ)
+		if (ret == 0) {
+			if (resources_low_mem(info))
+				break;
+			(void)fcntl(r->fd_pipe[0], F_SETPIPE_SZ, info->pipe_size);
+			(void)fcntl(r->fd_pipe[1], F_SETPIPE_SZ, info->pipe_size);
+		}
 #endif
-	const size_t page_size = args->page_size;
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_pipe[0]);
+		resources_f_getfl(r->fd_pipe[1]);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_pipe[0]);
+		resources_close(r->fd_pipe[1]);
+		r->fd_pipe[0] = -1;
+		r->fd_pipe[1] = -1;
+		break;
+	default:
+		break;
+	}
+}
+
+static void resources_fd_file(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_file = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->fd_file= open("/dev/null", O_RDONLY);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_file);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_file);
+		r->fd_file = -1;
+		break;
+	default:
+		break;
+	}
+}
+
+static void resources_fd_sock(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
 	static const int domains[] = {
 		AF_INET,
 #if defined(AF_INET6)
 		AF_INET6,
 #endif
 	};
-	static const int types[] = { SOCK_STREAM, SOCK_DGRAM };
+	static const int types[] = {
+		SOCK_STREAM,
+		SOCK_DGRAM
+	};
+	int domain;
+	int type;
+	size_t idx;
 
-	stress_resources_init(resources, num_resources);
-	stress_memory_ksm_merge(1);
+	(void)info;
 
-	(void)pid;
-	(void)page_size;
-
-#if defined(HAVE_GETRLIMIT) &&	\
-    defined(RLIMIT_MEMLOCK)
-	{
-		int ret;
-
-		ret = getrlimit(RLIMIT_MEMLOCK, &rlim);
-		if (ret < 0) {
-			mlock_size = page_size * num_resources;
-		} else {
-			mlock_size = rlim.rlim_cur;
-		}
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_sock = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		idx = stress_mwc32modn((uint32_t)SIZEOF_ARRAY(domains));
+		domain = domains[idx];
+		idx = stress_mwc32modn((uint32_t)SIZEOF_ARRAY(types));
+		type = types[idx];
+		r->fd_sock = socket(domain, type, 0);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_sock);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_sock);
+		r->fd_sock = -1;
+		break;
+	default:
+		break;
 	}
-#else
-	UNEXPECTED
-	mlock_size = page_size * num_resources;
-#endif
+}
 
-#if !(defined(HAVE_LIB_RT) &&	\
-      defined(HAVE_MQ_POSIX) && \
-      defined(HAVE_MQUEUE_H))
-	(void)args;
-#endif
-	stress_memory_info_get(&info);
-	if ((info.freemem > 0) && (info.freemem < min_mem_free))
-		return 0;
+static void resources_fd_socketpair(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
 
-	(void)shim_memset(resources, 0, sizeof(*resources) * num_resources);
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_socketpair[0] = -1;
+		r->fd_socketpair[1] = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		if (socketpair(AF_UNIX, SOCK_STREAM, 0, r->fd_socketpair) < 0) {
+			r->fd_socketpair[0] = -1;
+			r->fd_socketpair[1] = -1;
+		}
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_socketpair[0]);
+		resources_f_getfl(r->fd_socketpair[1]);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_socketpair[0]);
+		resources_close(r->fd_socketpair[1]);
+		r->fd_socketpair[0] = -1;
+		r->fd_socketpair[1] = -1;
+		break;
+	default:
+		break;
+	}
+}
 
-	for (i = 0; i < num_resources; i++) {
-#if defined(HAVE_MEMFD_CREATE)
-		char name[64];
-#endif
-		resources[i].m_malloc = NULL;
-		resources[i].m_malloc_size = 0;
-		resources[i].m_mmap = MAP_FAILED;
-		resources[i].m_mmap_size = 0;
-		resources[i].pipe_ret = -1;
-		resources[i].fd_open = -1;
-		resources[i].fd_sock = -1;
-		resources[i].fd_socketpair[0] = -1;
-		resources[i].fd_socketpair[1] = -1;
-		resources[i].pid = 0;
 #if defined(HAVE_EVENTFD)
-		resources[i].fd_ev = -1;
+static void resources_fd_ev(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_ev = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->fd_ev = eventfd(0, 0);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_ev);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_ev);
+		r->fd_ev = -1;
+		break;
+	default:
+		break;
+	}
+}
 #endif
+
 #if defined(HAVE_MEMFD_CREATE)
-		resources[i].fd_memfd = -1;
-		resources[i].ptr_memfd = MAP_FAILED;
-		resources[i].ptr_memfd_size = 0;
-#endif
-#if defined(__NR_memfd_secret)
-		resources[i].fd_memfd_secret = -1;
-		resources[i].ptr_memfd_secret = MAP_FAILED;
-		resources[i].ptr_memfd_secret_size = 0;
-#endif
-#if defined(HAVE_USERFAULTFD)
-		resources[i].fd_uf = -1;
-#endif
-#if defined(O_TMPFILE)
-		resources[i].fd_tmp = -1;
-#endif
-#if defined(HAVE_LIB_PTHREAD)
-		resources[i].pthread_ret = -1;
-		resources[i].pthread = (pthread_t)0;
-#endif
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_PTHREAD_MUTEX_T) &&	\
-    defined(HAVE_PTHREAD_MUTEX_INIT) &&	\
-    defined(HAVE_PTHREAD_MUTEX_DESTROY)
-		(void)shim_memset(&resources[i].mutex, 0, sizeof(resources[i].mutex));
-		resources[i].mutex_ret = -1;
-#endif
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_THREADS_H) &&		\
-    defined(HAVE_MTX_T) &&		\
-    defined(HAVE_MTX_DESTROY) &&	\
-    defined(HAVE_MTX_INIT)
-		(void)shim_memset(&resources[i].mtx, 0, sizeof(resources[i].mtx));
-		resources[i].mtx_ret = -1;
-#endif
-#if defined(HAVE_SYS_INOTIFY)
-		resources[i].wd_inotify = -1;
-		resources[i].fd_inotify = -1;
-#endif
-#if defined(HAVE_PTSNAME)
-		resources[i].pty = -1;
-		resources[i].pty_mtx = -1;
-#endif
-#if defined(HAVE_LIB_RT) &&		\
-    defined(HAVE_TIMER_CREATE) &&	\
-    defined(HAVE_TIMER_DELETE) &&	\
-    defined(SIGUNUSED)
-		resources[i].timerok = false;
-#endif
-#if defined(HAVE_SYS_TIMERFD_H) &&	\
-    defined(HAVE_TIMERFD_CREATE) &&	\
-    defined(HAVE_TIMERFD_GETTIME) &&	\
-    defined(HAVE_TIMERFD_SETTIME) &&	\
-    defined(CLOCK_REALTIME)
-		resources[i].timer_fd = -1;
-#endif
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_SEM_POSIX)
-		resources[i].semok = false;
-		(void)shim_memset(&resources[i].sem, 0, sizeof(resources[i].sem));
-#endif
-#if defined(HAVE_SEM_SYSV)
-		resources[i].sem_id = -1;
-#endif
-#if defined(HAVE_MQ_SYSV) &&	\
-    defined(HAVE_SYS_IPC_H) &&	\
-    defined(HAVE_SYS_MSG_H)
-		resources[i].msgq_id = -1;
-#endif
-#if defined(HAVE_LIB_RT) &&	\
-    defined(HAVE_MQ_POSIX) &&	\
-    defined(HAVE_MQUEUE_H)
-		resources[i].mq = -1;
-		resources[i].mq_name[0] = '\0';
-#endif
-#if defined(HAVE_PKEY_ALLOC) &&	\
-    defined(HAVE_PKEY_FREE)
-		resources[i].pkey = -1;
-#endif
-#if defined(HAVE_PIDFD_OPEN)
-		resources[i].pid_fd = -1;
-#if defined(HAVE_PIDFD_GETFD)
-		resources[i].pid_fd_getfd = -1;
-#endif
-#endif
-		/*
-		 *  Ensure we tidy half complete resources since n is off by one
-		 *  if we break out of the loop to early
-		 */
-		n = i + 1;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-
-		stress_memory_info_get(&info);
-		if (UNLIKELY((info.freemem > 0) && (info.freemem < min_mem_free)))
-			break;
-
-		if (UNLIKELY((stress_mwc8() & 0xf) == 0)) {
-			resources[i].m_malloc = calloc(1, page_size);
-			resources[i].m_malloc_size = page_size;
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
-		}
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		if (UNLIKELY((stress_mwc8() & 0xf) == 0)) {
-			resources[i].m_sbrk = shim_sbrk((intptr_t)page_size);
-			resources[i].m_sbrk_size = page_size;
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
-		}
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		if (UNLIKELY((stress_mwc8() & 0xf) == 0)) {
-			resources[i].m_mmap_size = page_size * 2;
-			resources[i].m_mmap = mmap(NULL, resources[i].m_mmap_size,
-				PROT_READ | PROT_WRITE, MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
-			if (resources[i].m_mmap != MAP_FAILED) {
-				const size_t locked = STRESS_MINIMUM(mlock_size, resources[i].m_mmap_size);
-
-				stress_memory_anon_name_set(resources[i].m_mmap, resources[i].m_mmap_size, "resources-mmap");
-				(void)stress_madvise_randomize(resources[i].m_mmap, resources[i].m_mmap_size);
-				(void)stress_mincore_touch_pages_interruptible(resources[i].m_mmap, resources[i].m_mmap_size);
-				if (locked > 0) {
-					shim_mlock(resources[i].m_mmap, locked);
-					mlock_size -= locked;
-				}
-				(void)stress_madvise_mergeable(resources[i].m_mmap, resources[i].m_mmap_size);
-			}
-		}
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		resources[i].pipe_ret = pipe(resources[i].fd_pipe);
-#if defined(F_SETPIPE_SZ)
-		if (resources[i].pipe_ret == 0) {
-			(void)fcntl(resources[i].fd_pipe[0], F_SETPIPE_SZ, pipe_size);
-			(void)fcntl(resources[i].fd_pipe[1], F_SETPIPE_SZ, pipe_size);
-		}
-#else
-		UNEXPECTED
-		(void)pipe_size;
-#endif
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		resources[i].fd_open = open("/dev/null", O_RDONLY);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-#if defined(HAVE_EVENTFD)
-		resources[i].fd_ev = eventfd(0, 0);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-#else
-		UNEXPECTED
-#endif
-#if defined(HAVE_MEMFD_CREATE)
-
 #if !defined(MFD_NOEXEC_SEAL)
-#define MFD_NOEXEC_SEAL		0x0008U
+#define MFD_NOEXEC_SEAL		(0x0008U)
 #endif
-		(void)snprintf(name, sizeof(name), "memfd-%" PRIdMAX "-%zu",
-			(intmax_t)pid, i);
+static void resources_memfd(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	char name[64];
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_memfd = -1;
+		r->ptr_memfd = MAP_FAILED;
+		r->ptr_memfd_size = 0;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		(void)snprintf(name, sizeof(name), "memfd-%" PRIdMAX "-%p",
+			(intmax_t)info->pid, r);
+		if (resources_low_mem(info))
+			break;
 		/* Try with MFD_NOEXEC_SEAL */
-		resources[i].fd_memfd = shim_memfd_create(name, MFD_NOEXEC_SEAL);
+		r->fd_memfd = shim_memfd_create(name, MFD_NOEXEC_SEAL);
 		/* ..and if failed, retry with no flags */
-		if (resources[i].fd_memfd == -1)
-			resources[i].fd_memfd = shim_memfd_create(name, 0);
-		if (resources[i].fd_memfd != -1) {
-			if (ftruncate(resources[i].fd_memfd, (off_t)page_size) == 0) {
-				resources[i].ptr_memfd = mmap(NULL, page_size,
+		if (r->fd_memfd < 0)
+			r->fd_memfd = shim_memfd_create(name, 0);
+		/* .. failed, give up! */
+		if (r->fd_memfd < 0)
+			break;
+		if (ftruncate(r->fd_memfd, (off_t)info->page_size) != 0)
+			break;
+		r->ptr_memfd = stress_mmap_populate(NULL, info->page_size,
 					PROT_READ | PROT_WRITE, MAP_SHARED,
-					resources[i].fd_memfd, 0);
-				if (resources[i].ptr_memfd != MAP_FAILED) {
-					resources[i].ptr_memfd_size = page_size;
-					stress_memory_anon_name_set(resources[i].ptr_memfd, page_size, "resources-memfd");
-					(void)stress_mincore_touch_pages_interruptible(resources[i].ptr_memfd, page_size);
-					(void)stress_madvise_mergeable(resources[i].ptr_memfd, page_size);
-				}
-			}
-			shim_fallocate(resources[i].fd_memfd, 0, 0, (off_t)stress_mwc16());
-		}
-		if (UNLIKELY(!stress_continue_flag()))
+					r->fd_memfd, 0);
+		if (r->ptr_memfd == MAP_FAILED)
 			break;
-#else
-		UNEXPECTED
+		r->ptr_memfd_size = info->page_size;
+		stress_memory_anon_name_set(r->ptr_memfd, r->ptr_memfd_size, "resources-memfd");
+		(void)stress_madvise_mergeable(r->ptr_memfd, r->ptr_memfd_size);
+		shim_fallocate(r->fd_memfd, 0, 0, (off_t)r->ptr_memfd_size);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_memfd);
+		if ((r->ptr_memfd != MAP_FAILED) && (r->ptr_memfd_size > 0))
+			(void)shim_memset(r->ptr_memfd, stress_mwc8(), r->ptr_memfd_size);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_memfd);
+		if ((r->ptr_memfd != MAP_FAILED) && (r->ptr_memfd_size > 0))
+			(void)stress_munmap_force(r->ptr_memfd, r->ptr_memfd_size);
+		r->ptr_memfd = MAP_FAILED;
+		r->ptr_memfd_size = 0;
+		break;
+	default:
+		break;
+	}
+}
 #endif
-#if defined(__NR_memfd_secret)
-		resources[i].fd_memfd_secret = shim_memfd_secret(0);
-		if (resources[i].fd_memfd_secret != -1) {
-			if (ftruncate(resources[i].fd_memfd_secret, (off_t)page_size) == 0) {
-				resources[i].ptr_memfd_secret = mmap(NULL,
-					page_size,
-					PROT_READ | PROT_WRITE, MAP_SHARED,
-					resources[i].fd_memfd_secret, 0);
-				if (resources[i].ptr_memfd_secret != MAP_FAILED) {
-					resources[i].ptr_memfd_secret_size = page_size;
-					stress_memory_anon_name_set(resources[i].ptr_memfd_secret, page_size, "resources-memfd-secret");
-					(void)stress_mincore_touch_pages_interruptible(resources[i].ptr_memfd_secret, page_size);
-					(void)stress_madvise_mergeable(resources[i].ptr_memfd_secret, page_size);
-				}
-			}
-		}
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-#endif
-		resources[i].fd_sock = socket(
-			domains[stress_mwc32modn((uint32_t)SIZEOF_ARRAY(domains))],
-			types[stress_mwc32modn((uint32_t)SIZEOF_ARRAY(types))], 0);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
 
-		if (socketpair(AF_UNIX, SOCK_STREAM, 0,
-			resources[i].fd_socketpair) < 0) {
-			resources[i].fd_socketpair[0] = -1;
-			resources[i].fd_socketpair[1] = -1;
-		}
+#if defined(__NR_memfd_secret)
+static void resources_memfd_secret(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_memfd_secret = -1;
+		r->ptr_memfd_secret = MAP_FAILED;
+		r->ptr_memfd_secret_size = 0;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		if (resources_low_mem(info))
+			break;
+		r->fd_memfd_secret = shim_memfd_secret(0);
+		if (r->fd_memfd_secret < 0)
+			break;
+		if (ftruncate(r->fd_memfd_secret, (off_t)info->page_size) != 0)
+			break;
+		r->ptr_memfd_secret = mmap(NULL, info->page_size,
+					PROT_READ | PROT_WRITE, MAP_SHARED,
+					r->fd_memfd_secret, 0);
+		if (r->ptr_memfd_secret == MAP_FAILED)
+			break;
+		r->ptr_memfd_secret_size = info->page_size;
+		stress_memory_anon_name_set(r->ptr_memfd_secret, r->ptr_memfd_secret_size, "resources-memfd-secret");
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_memfd_secret);
+		(void)stress_madvise_mergeable(r->ptr_memfd_secret, r->ptr_memfd_secret_size);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_memfd_secret);
+		if ((r->ptr_memfd_secret != MAP_FAILED) && (r->ptr_memfd_secret_size > 0))
+			(void)stress_munmap_force(r->ptr_memfd_secret, r->ptr_memfd_secret_size);
+		r->fd_memfd_secret = -1;
+		r->ptr_memfd_secret = MAP_FAILED;
+		r->ptr_memfd_secret_size = 0;
+		break;
+	default:
+		break;
+	}
+}
+#endif
 
 #if defined(HAVE_USERFAULTFD)
-		resources[i].fd_uf = shim_userfaultfd(0);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-#else
-		UNEXPECTED
+static void resources_uf(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_uf = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->fd_uf = shim_userfaultfd(0);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_uf);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_uf);
+		r->fd_uf = -1;
+		break;
+	default:
+		break;
+	}
+}
 #endif
+
 #if defined(O_TMPFILE)
-		resources[i].fd_tmp = open("/tmp", O_TMPFILE | O_RDWR,
+static void resources_fd_tmp(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->fd_tmp = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->fd_tmp = open("/tmp", O_TMPFILE | O_RDWR,
 				      S_IRUSR | S_IWUSR);
-		if (UNLIKELY(!stress_continue_flag()))
+		if (r->fd_tmp < 0)
 			break;
-		if (resources[i].fd_tmp != -1) {
-			(void)shim_fallocate(resources[i].fd_tmp, 0, 0, (off_t)page_size);
+		(void)shim_fallocate(r->fd_tmp, 0, 0, (off_t)info->page_size);
 #if defined(F_GETLK) &&		\
     defined(F_SETLK) &&		\
     defined(F_SETLKW) &&	\
     defined(F_WRLCK) &&		\
     defined(F_UNLCK)
-			{
-				struct flock f;
+		{
+			struct flock f;
 
-				f.l_type = F_WRLCK;
-				f.l_whence = SEEK_SET;
-				f.l_start = 0;
-				f.l_len = (off_t)page_size;
-				f.l_pid = pid;
-
-				(void)fcntl(resources[i].fd_tmp, F_SETLK, &f);
-			}
-#else
-		UNEXPECTED
-#endif
+			f.l_type = F_WRLCK;
+			f.l_whence = SEEK_SET;
+			f.l_start = 0;
+			f.l_len = (off_t)info->page_size;
+			f.l_pid = info->pid;
+			(void)fcntl(r->fd_tmp, F_SETLK, &f);
 		}
-#else
-		UNEXPECTED
 #endif
-#if defined(HAVE_SYS_INOTIFY_H)
-		resources[i].fd_inotify = inotify_init();
-		if (resources[i].fd_inotify > -1) {
-			resources[i].wd_inotify = inotify_add_watch(
-				resources[i].fd_inotify, ".",
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->fd_tmp);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->fd_tmp);
+		r->fd_tmp = -1;
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_LIB_PTHREAD)
+static void *stress_resources_pthread_func(void *ctxt)
+{
+        (void)ctxt;
+        (void)sleep(10);
+
+        return &g_nowt;
+}
+
+static void resources_pthread(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->pthread_ret = -1;
+		(void)shim_memset(&r->pthread, 0, sizeof(r->pthread));
+		break;
+	case RESOURCE_CMD_ALLOC:
+		if (resources_low_mem(info))
+			break;
+		r->pthread_ret = pthread_create(&r->pthread, NULL,
+					stress_resources_pthread_func, NULL);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		if (r->pthread_ret == 0)
+			 (void)pthread_kill(r->pthread, 0);
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->pthread_ret == 0) {
+			(void)pthread_cancel(r->pthread);
+			(void)pthread_join(r->pthread, NULL);
+		}
+		r->pthread_ret = -1;
+		(void)shim_memset(&r->pthread, 0, sizeof(r->pthread));
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_LIB_PTHREAD) &&	\
+    defined(HAVE_PTHREAD_MUTEX_T) &&	\
+    defined(HAVE_PTHREAD_MUTEX_INIT) &&	\
+    defined(HAVE_PTHREAD_MUTEX_DESTROY)
+static void resources_mutex(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		(void)shim_memset(&r->mutex, 0, sizeof(r->mutex));
+		r->mutex_ret = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->mutex_ret = pthread_mutex_init(&r->mutex, NULL);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->mutex_ret == 0)
+			(void)pthread_mutex_destroy(&r->mutex);
+		(void)shim_memset(&r->mutex, 0, sizeof(r->mutex));
+		r->mutex_ret = -1;
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_LIB_PTHREAD) &&	\
+    defined(HAVE_THREADS_H) &&		\
+    defined(HAVE_MTX_T) &&		\
+    defined(HAVE_MTX_DESTROY) &&	\
+    defined(HAVE_MTX_INIT)
+static void resources_mtx(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		(void)shim_memset(&r->mtx, 0, sizeof(r->mtx));
+		r->mtx_ret = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->mtx_ret = mtx_init(&r->mtx, mtx_plain);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->mtx_ret == 0)
+			(void)mtx_destroy(&r->mtx);
+		(void)shim_memset(&r->mtx, 0, sizeof(r->mtx));
+		r->mtx_ret = -1;
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_LIB_RT) &&		\
+    defined(HAVE_TIMER_T) &&		\
+    defined(HAVE_TIMER_CREATE) &&	\
+    defined(HAVE_TIMER_DELETE) &&	\
+    defined(SIGUNUSED)
+static void resources_timer(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	struct sigevent sevp;
+
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->timer_ret = -1;
+		r->timer_id = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		sevp.sigev_notify = SIGEV_NONE;
+		sevp.sigev_signo = SIGUNUSED;
+		sevp.sigev_value.sival_ptr = &resources[i].timerid;
+		resources[i].timer_ret = timer_create(CLOCK_REALTIME, &sevp, &r->timerid);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		if (r->timer_ret == 0)
+			(void)timer_getoverrun(r->timerid);
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->timer_ret == 0)
+			(void)timer_delete(r->timerid);
+		r->timer_ret = -1;
+		r->timer_id = -1;
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_SYS_TIMERFD_H) &&	\
+    defined(HAVE_TIMERFD_CREATE) &&	\
+    defined(HAVE_TIMERFD_GETTIME) &&	\
+    defined(HAVE_TIMERFD_SETTIME) &&	\
+    defined(CLOCK_REALTIME)
+static void resources_timerfd(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->timer_fd = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->timer_fd = timerfd_create(CLOCK_REALTIME, 0);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->timer_fd);
+		break;
+	case RESOURCE_CMD_FREE:
+		(void)resources_close(r->timer_fd);
+		r->timer_fd = -1;
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_INOTIFY)
+static void resources_inotify(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->wd_inotify = -1;
+		r->fd_inotify = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->fd_inotify = inotify_init();
+		if (r->fd_inotify >= 0) {
+			r->wd_inotify = inotify_add_watch(
+				r->fd_inotify, ".",
 				0
 #if defined(IN_ACCESS)
 				| IN_ACCESS
@@ -526,171 +743,501 @@ size_t stress_resources_allocate(
 #endif
 				);
 		} else {
-			resources[i].fd_inotify = -1;
-			resources[i].wd_inotify = -1;
+			r->fd_inotify = -1;
+			r->fd_inotify = -1;
 		}
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->wd_inotify);
+		resources_f_getfl(r->fd_inotify);
+			VOID_RET(int, fcntl(r->fd_inotify, F_GETFL, 0));
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->wd_inotify != -1)
+			(void)inotify_rm_watch(r->fd_inotify, r->wd_inotify);
+		if (r->fd_inotify != -1)
+			(void)close(r->fd_inotify);
+		r->wd_inotify = -1;
+		r->fd_inotify = -1;
+		break;
+	default:
+		break;
+	}
+}
 #endif
+
 #if defined(HAVE_PTSNAME)
-		resources[i].pty_mtx = open("/dev/ptmx", O_RDWR);
-		resources[i].pty = -1;
-		if (resources[i].pty_mtx >= 0) {
-			const char *ptyname = ptsname(resources[i].pty_mtx);
+static void resources_pty(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->pty = -1;
+		r->pty_mtx = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->pty = -1;
+		r->pty_mtx = open("/dev/ptmx", O_RDWR);
+		if (r->pty_mtx >= 0) {
+			const char *ptyname = ptsname(r->pty_mtx);
 
 			if (ptyname)
-				resources[i].pty = open(ptyname, O_RDWR);
+				r->pty = open(ptyname, O_RDWR);
 		}
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->pty);
+		resources_f_getfl(r->pty_mtx);
+		break;
+	case RESOURCE_CMD_FREE:
+		(void)resources_close(r->pty_mtx);
+		(void)resources_close(r->pty);
+		r->pty = -1;
+		r->pty_mtx = -1;
+		break;
+	default:
+		break;
+	}
+}
 #endif
 
-#if defined(HAVE_LIB_PTHREAD)
-		if (!i) {
-			resources[i].pthread_ret =
-				pthread_create(&resources[i].pthread, NULL,
-					stress_resources_pthread_func, NULL);
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
+#if defined(HAVE_LIB_PTHREAD) &&	\
+    defined(HAVE_SEM_POSIX)
+static void resources_sem_posix(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->sem_ret = -1;
+		(void)shim_memset(&r->sem, 0, sizeof(r->sem));
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->sem_ret = sem_init(&r->sem, 1, 1);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		if (r->sem_ret == 0) {
+			if (sem_post(&r->sem) == 0)
+				(void)sem_wait(&r->sem);
 		}
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->sem_ret == 0)
+			(void)sem_destroy(&r->sem);
+		r->sem_ret = -1;
+		(void)shim_memset(&r->sem, 0, sizeof(r->sem));
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_SEM_SYSV) &&	\
+    defined(HAVE_KEY_T)
+static void resources_sem_sysv(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	key_t sem_key;
+
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->sem_id = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		/* Use even key so it won't clash with odd global sem key */
+		sem_key = (key_t)stress_mwc32() & ~(key_t)1;
+		r->sem_id = semget(sem_key, 1, IPC_CREAT | S_IRUSR | S_IWUSR);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		/* add sem ops */
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->sem_id != -1)
+			(void)semctl(r->sem_id, 0, IPC_RMID);
+		r->sem_id = -1;
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_MQ_SYSV) &&	\
+    defined(HAVE_SYS_IPC_H) &&	\
+    defined(HAVE_SYS_MSG_H)
+static void resources_mq_sysv(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->msgq_id = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->msgq_id = msgget(IPC_PRIVATE, S_IRUSR | S_IWUSR | IPC_CREAT | IPC_EXCL);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		/* to do mq ops */
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->msgq_id != -1)
+			(void)msgctl(r->msgq_id, IPC_RMID, NULL);
+		r->msgq_id = -1;
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_LIB_RT) &&	\
+    defined(HAVE_MQ_POSIX) &&	\
+    defined(HAVE_MQUEUE_H)
+static void resources_mq_posix(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	struct mq_attr attr;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->mq = -1;
+		(void)shim_memset(r->mq_name, 0, sizeof(r->mq_name));
+		break;
+	case RESOURCE_CMD_ALLOC:
+		(void)snprintf(r->mq_name, sizeof(r->mq_name),
+			"/%s-%" PRIdMAX "-%" PRIu32 "-%p",
+			info->args->name, (intmax_t)info->pid, info->args->instance, r);
+		attr.mq_flags = 0;
+		attr.mq_maxmsg = 1;
+		attr.mq_msgsize = 32;
+		attr.mq_curmsgs = 0;
+		r->mq = mq_open(r->mq_name, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR, &attr);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		/* to do */
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->mq);
+		r->mq = -1;
+		(void)shim_memset(r->mq_name, 0, sizeof(r->mq_name));
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+#if defined(HAVE_PKEY_ALLOC) &&	\
+    defined(HAVE_PKEY_FREE)
+static void resources_pkey(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	(void)info;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->pkey = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->pkey = shim_pkey_alloc(0, 0);
+		break;
+	case RESOURCE_CMD_ACCESS:
+		break;
+	case RESOURCE_CMD_FREE:
+		if (r->pkey != -1)
+			(void)shim_pkey_free(r->pkey);
+		r->pkey = -1;
+		break;
+	}
+}
+#endif
+
+static void resources_fork(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->pid = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		if (info->do_fork) {
+			pid_t pid;
+
+			if (resources_low_mem(info))
+				break;
+			pid = fork();
+			if (pid == 0) {
+				(void)sleep(10);
+				_exit(0);
+			} else {
+				r->pid = pid;
+			}
+		} else {
+			r->pid = -1;
+		}
+		break;
+	case RESOURCE_CMD_ACCESS:
+		if ((info->do_fork) && (r->pid != -1))
+			(void)kill(r->pid, 0);
+		break;
+	case RESOURCE_CMD_FREE:
+		if ((info->do_fork) && (r->pid != -1))
+			(void)stress_kill_pid_wait(r->pid, NULL);
+		r->pid = -1;
+		break;
+	default:
+		break;
+	}
+}
+
+#if defined(HAVE_PIDFD_OPEN)
+static void resources_pid_fd(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->pid_fd = -1;
+		r->pid_fd_getfd = -1;
+		break;
+	case RESOURCE_CMD_ALLOC:
+		r->pid_fd = shim_pidfd_open(info->ppid, 0);
+#if defined(HAVE_PIDFD_GETFD)
+		/* get parent pid stdout */
+		if (r->pid_fd != -1)
+			r->pid_fd_getfd = shim_pidfd_getfd(r->pid_fd, 1, 0);
+#endif
+		break;
+	case RESOURCE_CMD_ACCESS:
+		resources_f_getfl(r->pid_fd);
+		resources_f_getfl(r->pid_fd_getfd);
+		break;
+	case RESOURCE_CMD_FREE:
+		resources_close(r->pid_fd);
+		resources_close(r->pid_fd_getfd);
+		r->pid_fd = -1;
+		r->pid_fd_getfd = -1;
+		break;
+	default:
+		break;
+	}
+}
+#endif
+
+static const resource_funcs_t resource_funcs[] = {
+	{ SIZE_MAX, resources_m_malloc },
+	{ SIZE_MAX, resources_m_mmap },
+	{ SIZE_MAX, resources_pipe },
+	{ SIZE_MAX, resources_fd_file },
+	{ SIZE_MAX, resources_fd_sock },
+	{ SIZE_MAX, resources_fd_socketpair },
+#if defined(HAVE_EVENTFD)
+	{ SIZE_MAX, resources_fd_ev },
+#endif
+#if defined(HAVE_MEMFD_CREATE)
+	{ SIZE_MAX, resources_memfd },
+#endif
+#if defined(__NR_memfd_secret)
+	{ SIZE_MAX, resources_memfd_secret },
+#endif
+#if defined(HAVE_USERFAULTFD)
+	{ SIZE_MAX, resources_uf },
+#endif
+#if defined(O_TMPFILE)
+	{ SIZE_MAX, resources_fd_tmp },
+#endif
+#if defined(HAVE_LIB_PTHREAD)
+	{ 1,  resources_pthread	},
 #endif
 #if defined(HAVE_LIB_PTHREAD) &&	\
     defined(HAVE_PTHREAD_MUTEX_T) &&	\
     defined(HAVE_PTHREAD_MUTEX_INIT) &&	\
     defined(HAVE_PTHREAD_MUTEX_DESTROY)
-		resources[i].mutex_ret = pthread_mutex_init(&resources[i].mutex, NULL);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
+	{ SIZE_MAX,  resources_mutex },
 #endif
 #if defined(HAVE_LIB_PTHREAD) &&	\
     defined(HAVE_THREADS_H) &&		\
     defined(HAVE_MTX_T) &&		\
     defined(HAVE_MTX_DESTROY) &&	\
     defined(HAVE_MTX_INIT)
-		resources[i].mtx_ret = mtx_init(&resources[i].mtx, mtx_plain);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
+	{ SIZE_MAX, resources_mtx },
 #endif
 #if defined(HAVE_LIB_RT) &&		\
     defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(SIGUNUSED)
-		if (!i) {
-			struct sigevent sevp;
-
-			sevp.sigev_notify = SIGEV_NONE;
-			sevp.sigev_signo = SIGUNUSED;
-			sevp.sigev_value.sival_ptr = &resources[i].timerid;
-			resources[i].timerok =
-				(timer_create(CLOCK_REALTIME, &sevp, &resources[i].timerid) == 0);
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
-		}
+	{ 1,  resources_timer },
 #endif
-
 #if defined(HAVE_SYS_TIMERFD_H) &&	\
     defined(HAVE_TIMERFD_CREATE) &&	\
     defined(HAVE_TIMERFD_GETTIME) &&	\
     defined(HAVE_TIMERFD_SETTIME) &&	\
     defined(CLOCK_REALTIME)
-		if (!i) {
-			resources[i].timer_fd = timerfd_create(CLOCK_REALTIME, 0);
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
-		}
+	{ 1,  resources_timerfd },
 #endif
-
+#if defined(HAVE_INOTIFY)
+	{ SIZE_MAX,  resources_inotify },
+#endif
+#if defined(HAVE_PTSNAME)
+	{ SIZE_MAX, resources_pty },
+#endif
 #if defined(HAVE_LIB_PTHREAD) &&	\
     defined(HAVE_SEM_POSIX)
-		resources[i].semok = (sem_init(&resources[i].sem, 1, 1) >= 0);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
+	{ SIZE_MAX, resources_sem_posix },
 #endif
-
 #if defined(HAVE_SEM_SYSV) &&	\
     defined(HAVE_KEY_T)
-		{
-			/* Use even key so it won't clash with odd global sem key */
-			const key_t sem_key = (key_t)stress_mwc32() & ~(key_t)1;
-
-			resources[i].sem_id = semget(sem_key, 1,
-				IPC_CREAT | S_IRUSR | S_IWUSR);
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
-		}
+	{ SIZE_MAX, resources_sem_sysv },
 #endif
-
 #if defined(HAVE_MQ_SYSV) &&	\
     defined(HAVE_SYS_IPC_H) &&	\
     defined(HAVE_SYS_MSG_H)
-		resources[i].msgq_id = msgget(IPC_PRIVATE,
-				S_IRUSR | S_IWUSR | IPC_CREAT | IPC_EXCL);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
+	{ SIZE_MAX, resources_mq_sysv },
 #endif
-
 #if defined(HAVE_LIB_RT) &&	\
     defined(HAVE_MQ_POSIX) &&	\
     defined(HAVE_MQUEUE_H)
-		{
-			struct mq_attr attr;
-
-			(void)snprintf(resources[i].mq_name, sizeof(resources[i].mq_name),
-				"/%s-%" PRIdMAX "-%" PRIu32 "-%zu",
-				args->name, (intmax_t)pid, args->instance, i);
-			attr.mq_flags = 0;
-			attr.mq_maxmsg = 1;
-			attr.mq_msgsize = 32;
-			attr.mq_curmsgs = 0;
-
-			resources[i].mq = mq_open(resources[i].mq_name,
-				O_CREAT | O_RDWR, S_IRUSR | S_IWUSR, &attr);
-			if (UNLIKELY(!stress_continue_flag()))
-				break;
-		}
+	{ SIZE_MAX, resources_mq_posix },
 #endif
 #if defined(HAVE_PKEY_ALLOC) &&	\
     defined(HAVE_PKEY_FREE)
-		resources[i].pkey = shim_pkey_alloc(0, 0);
+	{ SIZE_MAX, resources_pkey },
 #endif
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-
+	{ 1, resources_fork },
 #if defined(HAVE_PIDFD_OPEN)
-		resources[i].pid_fd = shim_pidfd_open(ppid, 0);
-#if defined(HAVE_PIDFD_GETFD)
-		/* get parent pid stdout */
-		resources[i].pid_fd_getfd = shim_pidfd_getfd(resources[i].pid_fd, 1, 0);
+	{ SIZE_MAX, resources_pid_fd },
 #endif
-#endif
-		if (do_fork) {
-			resources[i].pid = fork();
-			if (resources[i].pid == 0) {
-				(void)sleep(10);
-				_exit(0);
-			}
-		} else {
-			resources[i].pid = 0;
+};
+
+STRESS_SHUFFLE(stress_resources_order_shuffle, size_t)
+
+static bool stress_resources_continue(void)
+{
+	if (stress_signal_alrm_pending())
+		return false;
+	return stress_continue_flag();
+}
+
+/*
+ *  stress_resources_cmd()
+ *	issue resource command over all the resources
+ */
+static void OPTIMIZE3 stress_resources_cmd(
+	stress_resources_t *resources,
+	const int cmd)
+{
+	size_t i;
+	const stress_resource_info_t *info = &resources->info;
+	const size_t num_resources = resources->num_resources;
+	const size_t num_funcs = SIZEOF_ARRAY(resource_funcs);
+	size_t order[num_funcs];
+
+	if (num_resources == 0)
+		return;
+
+	for (i = 0; i < num_funcs; i++)
+		order[i] = i;
+	stress_resources_order_shuffle(order, num_funcs);
+
+	for (i = 0; i < SIZEOF_ARRAY(resource_funcs); i++) {
+		const size_t idx = order[i];
+		const resource_funcs_t *rf = &resource_funcs[idx];
+		const resource_func_t func = rf->func;
+		size_t max = STRESS_MINIMUM(num_resources, rf->max);
+		size_t j;
+
+		for (j = 0; j < max; j++)  {
+			stress_resource_t *r = &resources->resource[j];
+
+			func(r, info, cmd);
 		}
+		if (!stress_resources_continue() && ((cmd & RESOURCE_CMD_ABORT_MASK) != 0))
+			return;
+	}
+}
+
+/*
+ *  stress_resources_allocate()
+ *	allocate a wide range of resources, perform num_resources
+ *	resource allocations
+ */
+size_t stress_resources_allocate(
+	stress_args_t *args,
+	stress_resources_t *resources,
+        const size_t num_resources,
+	const size_t pipe_size,
+	const size_t min_mem_free,
+	const bool do_fork)
+{
+	stress_memory_info_t mem_info;
+	stress_resource_info_t *info;
+	const size_t sz = num_resources * sizeof(*resources->resource);
+
+	if (!resources)
+		return 0;
+
+	stress_memory_info_get(&mem_info);
+	if ((mem_info.freemem > 0) && (mem_info.freemem < min_mem_free))
+		return 0;
+
+	resources->resource = stress_mmap_populate(NULL, sz,
+					PROT_READ | PROT_WRITE,
+					MAP_ANONYMOUS | MAP_SHARED, -1, 0);
+	if (resources->resource == MAP_FAILED) {
+		resources->num_resources = 0;
+		resources->resource_size = 0;
+		return 0;
 	}
 
-	/*
-	 *  Create mmap holes
-	 */
-	for (i = 0; i < num_resources; i++) {
-		if (resources[i].m_mmap && (resources[i].m_mmap != MAP_FAILED)) {
-			if (resources[i].m_mmap_size > page_size) {
-				const size_t free_size = resources[i].m_mmap_size - page_size;
-				const uintptr_t addr = (uintptr_t)resources[i].m_mmap + page_size;
+	resources->num_resources = num_resources;
+	resources->resource_size = sz;
 
-				(void)munmap((void *)addr, free_size);
-				resources[i].m_mmap_size -= page_size;
-			}
-		}
-	}
+	stress_memory_ksm_merge(1);
 
-	return STRESS_MINIMUM(num_resources, n);
+	info = &resources->info;
+	(void)shim_memset(info, 0, sizeof(*info));
+	info->args = args;
+	info->page_size = args->page_size;
+	info->pipe_size = pipe_size;
+	info->pid = getpid();
+	info->ppid = getppid();
+	info->do_fork = do_fork;
+
+	stress_resources_cmd(resources, RESOURCE_CMD_INIT);
+	stress_resources_cmd(resources, RESOURCE_CMD_ALLOC);
+	return num_resources;
+}
+
+/*
+ *  stress_resources_access()
+ *	access a wide range of resources
+ */
+void stress_resources_access(stress_resources_t *resources)
+{
+	if (!resources)
+		return;
+	stress_resources_cmd(resources, RESOURCE_CMD_ACCESS);
 }
 
 /*
@@ -698,323 +1245,12 @@ size_t stress_resources_allocate(
  *	free a wide range of resources, perform num_resources
  *	resource frees
  */
-void stress_resources_free(
-	const stress_args_t *args,
-	stress_resources_t *resources,
-        const size_t num_resources)
+void stress_resources_free(stress_resources_t *resources)
 {
-	const size_t page_size = args->page_size;
-	size_t i;
-
-	(void)page_size;
-
-	for (i = 0; i < num_resources; i++) {
-		if (resources[i].m_malloc) {
-			free(resources[i].m_malloc);
-			resources[i].m_malloc = NULL;
-		}
-		if (resources[i].m_mmap && (resources[i].m_mmap != MAP_FAILED)) {
-			(void)shim_munlock(resources[i].m_mmap, resources[i].m_mmap_size);
-			(void)stress_munmap_force(resources[i].m_mmap, resources[i].m_mmap_size);
-			resources[i].m_mmap = MAP_FAILED;
-		}
-		if (resources[i].pipe_ret != -1) {
-			(void)close(resources[i].fd_pipe[0]);
-			(void)close(resources[i].fd_pipe[1]);
-			resources[i].fd_pipe[0] = -1;
-			resources[i].fd_pipe[1] = -1;
-		}
-		if (resources[i].fd_open != -1) {
-			(void)close(resources[i].fd_open);
-			resources[i].fd_open = -1;
-		}
-#if defined(HAVE_EVENTFD)
-		if (resources[i].fd_ev != -1) {
-			(void)close(resources[i].fd_ev);
-			resources[i].fd_ev = -1;
-		}
-#endif
-#if defined(HAVE_MEMFD_CREATE)
-		if (resources[i].fd_memfd != -1) {
-			(void)close(resources[i].fd_memfd);
-			resources[i].fd_memfd = -1;
-		}
-		if (resources[i].ptr_memfd != MAP_FAILED) {
-			(void)stress_munmap_force(resources[i].ptr_memfd,
-						  resources[i].ptr_memfd_size);
-			resources[i].ptr_memfd = MAP_FAILED;
-		}
-#endif
-#if defined(__NR_memfd_secret)
-		if (resources[i].fd_memfd_secret != -1) {
-			(void)close(resources[i].fd_memfd_secret);
-			resources[i].fd_memfd_secret = -1;
-		}
-		if (resources[i].ptr_memfd_secret != MAP_FAILED) {
-			(void)stress_munmap_force(resources[i].ptr_memfd_secret,
-						  resources[i].ptr_memfd_secret_size);
-			resources[i].ptr_memfd_secret = MAP_FAILED;
-		}
-#endif
-		if (resources[i].fd_sock != -1) {
-			(void)close(resources[i].fd_sock);
-			resources[i].fd_sock = -1;
-		}
-		if (resources[i].fd_socketpair[0] != -1) {
-			(void)close(resources[i].fd_socketpair[0]);
-			resources[i].fd_socketpair[0] = -1;
-		}
-		if (resources[i].fd_socketpair[1] != -1) {
-			(void)close(resources[i].fd_socketpair[1]);
-			resources[i].fd_socketpair[1] = -1;
-		}
-
-#if defined(HAVE_USERFAULTFD)
-		if (resources[i].fd_uf != -1) {
-			(void)close(resources[i].fd_uf);
-			resources[i].fd_uf = -1;
-		}
-#endif
-#if defined(O_TMPFILE)
-		if (resources[i].fd_tmp != -1) {
-			(void)close(resources[i].fd_tmp);
-			resources[i].fd_tmp = -1;
-		}
-#endif
-#if defined(HAVE_LIB_PTHREAD)
-		if ((!i) && (!resources[i].pthread_ret) && (resources[i].pthread)) {
-			(void)pthread_join(resources[i].pthread, NULL);
-			resources[i].pthread = (pthread_t)0;
-		}
-#endif
-#if defined(HAVE_LIB_PTHREAD) && 	\
-    defined(HAVE_PTHREAD_MUTEX_T) &&	\
-    defined(HAVE_PTHREAD_MUTEX_INIT) &&	\
-    defined(HAVE_PTHREAD_MUTEX_DESTROY)
-		(void)pthread_mutex_destroy(&resources[i].mutex);
-		(void)shim_memset(&resources[i].mutex, 0, sizeof(resources[i].mutex));
-#endif
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_THREADS_H) &&		\
-    defined(HAVE_MTX_T) &&		\
-    defined(HAVE_MTX_DESTROY) &&	\
-    defined(HAVE_MTX_INIT)
-		if (resources[i].mtx_ret == 0) {
-			mtx_destroy(&resources[i].mtx);
-			(void)shim_memset(&resources[i].mtx, 0, sizeof(resources[i].mtx));
-		}
-#endif
-#if defined(HAVE_LIB_RT) &&		\
-    defined(HAVE_TIMER_T) &&		\
-    defined(HAVE_TIMER_CREATE) &&	\
-    defined(HAVE_TIMER_DELETE) &&	\
-    defined(SIGUNUSED)
-		if ((!i) && (resources[i].timerok)) {
-			(void)timer_delete(resources[i].timerid);
-			resources[i].timerok = false;
-		}
-#endif
-
-#if defined(HAVE_SYS_TIMERFD_H) &&	\
-    defined(HAVE_TIMERFD_CREATE) &&	\
-    defined(HAVE_TIMERFD_GETTIME) &&	\
-    defined(HAVE_TIMERFD_SETTIME) &&	\
-    defined(CLOCK_REALTIME)
-		if ((!i) && (resources[i].timer_fd != -1)) {
-			(void)close(resources[i].timer_fd);
-			resources[i].timer_fd = -1;
-		}
-#endif
-
-#if defined(HAVE_SYS_INOTIFY)
-		if (resources[i].wd_inotify != -1) {
-			(void)inotify_rm_watch(resources[i].fd_inotify, resources[i].wd_inotify);
-			resources[i].wd_inotify = -1;
-		}
-		if (resources[i].fd_inotify != -1) {
-			(void)close(resources[i].fd_inotify);
-			resources[i].fd_inotify = -1;
-		}
-#endif
-
-#if defined(HAVE_PTSNAME)
-		if (resources[i].pty != -1) {
-			(void)close(resources[i].pty);
-			resources[i].pty = -1;
-		}
-		if (resources[i].pty_mtx != -1) {
-			(void)close(resources[i].pty_mtx);
-			resources[i].pty_mtx = -1;
-		}
-#endif
-
-#if defined(HAVE_LIB_PTHREAD) &&	\
-    defined(HAVE_SEM_POSIX)
-		if (resources[i].semok) {
-			(void)sem_destroy(&resources[i].sem);
-			resources[i].semok = false;
-		}
-#endif
-
-#if defined(HAVE_SEM_SYSV)
-		if (resources[i].sem_id >= 0) {
-			(void)semctl(resources[i].sem_id, 0, IPC_RMID);
-			resources[i].sem_id = -1;
-		}
-#endif
-
-#if defined(HAVE_MQ_SYSV) &&	\
-    defined(HAVE_SYS_IPC_H) &&	\
-    defined(HAVE_SYS_MSG_H)
-		if (resources[i].msgq_id >= 0) {
-			(void)msgctl(resources[i].msgq_id, IPC_RMID, NULL);
-			resources[i].msgq_id = -1;
-		}
-#endif
-
-#if defined(HAVE_LIB_RT) &&	\
-    defined(HAVE_MQ_POSIX) &&	\
-    defined(HAVE_MQUEUE_H)
-		if (resources[i].mq >= 0) {
-			(void)mq_close(resources[i].mq);
-			resources[i].mq = -1;
-		}
-		if (resources[i].mq_name[0]) {
-			(void)mq_unlink(resources[i].mq_name);
-			resources[i].mq_name[0] = '\0';
-		}
-#endif
-#if defined(HAVE_PKEY_ALLOC) &&	\
-    defined(HAVE_PKEY_FREE)
-		if (resources[i].pkey > -1) {
-			 (void)shim_pkey_free(resources[i].pkey);
-			 resources[i].pkey = -1;
-		}
-#endif
-
-#if defined(HAVE_PIDFD_OPEN)
-		if (resources[i].pid_fd > -1) {
-			(void)close(resources[i].pid_fd);
-			resources[i].pid_fd = -1;
-#if defined(HAVE_PIDFD_GETFD)
-		if (resources[i].pid_fd_getfd > -1) {
-			(void)close(resources[i].pid_fd_getfd);
-			resources[i].pid_fd_getfd = -1;
-		}
-#endif
-		}
-#endif
-		if (resources[i].pid > 0) {
-			(void)stress_kill_pid_wait(resources[i].pid, NULL);
-			resources[i].pid = 0;
-		}
-	}
+	if (!resources)
+		return;
+	stress_resources_cmd(resources, RESOURCE_CMD_FREE);
+	if (resources->resource != MAP_FAILED)
+		(void)munmap((void *)resources->resource, resources->resource_size);
 }
 
-/*
- *  stress_resources_access()
- *	access a wide range of resources
- */
-void stress_resources_access(
-	const stress_args_t *args,
-	stress_resources_t *resources,
-        const size_t num_resources)
-{
-	const size_t page_size = args->page_size;
-	size_t i;
-
-	(void)page_size;
-
-	for (i = 0; (i < num_resources) && stress_continue(args); i++) {
-		if (resources[i].m_malloc)
-			(void)shim_memset(resources[i].m_malloc, (int)i, resources[i].m_malloc_size);
-		if (resources[i].m_mmap && (resources[i].m_mmap != MAP_FAILED))
-			(void)shim_memset(resources[i].m_mmap, (int)i, resources[i].m_mmap_size);
-#if defined(F_GETFL)
-		if (resources[i].pipe_ret != -1) {
-			VOID_RET(int, fcntl(resources[i].fd_pipe[0], F_GETFL, 0));
-			VOID_RET(int, fcntl(resources[i].fd_pipe[1], F_GETFL, 0));
-		}
-#endif
-#if defined(F_GETFL)
-		if (resources[i].fd_open != -1)
-			VOID_RET(int, fcntl(resources[i].fd_open, F_GETFL, 0));
-#endif
-
-#if defined(HAVE_EVENTFD) && 	\
-    defined(F_GETFL)
-		if (resources[i].fd_ev != -1)
-			VOID_RET(int, fcntl(resources[i].fd_ev, F_GETFL, 0));
-#endif
-#if defined(HAVE_MEMFD_CREATE)
-#if defined(F_GETFL)
-		if (resources[i].fd_memfd != -1)
-			VOID_RET(int, fcntl(resources[i].fd_memfd, F_GETFL, 0));
-#endif
-		if (resources[i].ptr_memfd && (resources[i].ptr_memfd != MAP_FAILED))
-			(void)shim_memset(resources[i].ptr_memfd, (int)i, resources[i].ptr_memfd_size);
-#endif
-#if defined(__NR_memfd_secret)
-#if defined(F_GETFL)
-		if (resources[i].fd_memfd_secret != -1)
-			VOID_RET(int, fcntl(resources[i].fd_memfd_secret, F_GETFL, 0));
-#endif
-		if (resources[i].ptr_memfd_secret && (resources[i].ptr_memfd_secret != MAP_FAILED))
-			(void)shim_memset(resources[i].ptr_memfd_secret, (int)i, resources[i].ptr_memfd_secret_size);
-#endif
-#if defined(F_GETFL)
-		if (resources[i].fd_sock != -1)
-			 VOID_RET(int, fcntl(resources[i].fd_sock, F_GETFL, 0));
-#endif
-#if defined(F_GETFL)
-		if (resources[i].fd_socketpair[0] != -1)
-			 VOID_RET(int, fcntl(resources[i].fd_socketpair[0], F_GETFL, 0));
-		if (resources[i].fd_socketpair[1] != -1)
-			 VOID_RET(int, fcntl(resources[i].fd_socketpair[1], F_GETFL, 0));
-#endif
-#if defined(HAVE_USERFAULTFD) &&	\
-    defined(F_GETFL)
-		if (resources[i].fd_uf != -1)
-			 VOID_RET(int, fcntl(resources[i].fd_uf, F_GETFL, 0));
-#endif
-#if defined(O_TMPFILE) &&		\
-    defined(F_GETFL)
-		if (resources[i].fd_tmp != -1)
-			 VOID_RET(int, fcntl(resources[i].fd_tmp, F_GETFL, 0));
-#endif
-#if defined(HAVE_SYS_TIMERFD_H) &&	\
-    defined(HAVE_TIMERFD_CREATE) &&	\
-    defined(HAVE_TIMERFD_GETTIME) &&	\
-    defined(HAVE_TIMERFD_SETTIME) &&	\
-    defined(CLOCK_REALTIME) &&		\
-    defined(F_GETFL)
-		if ((!i) && (resources[i].timer_fd != -1))
-			 VOID_RET(int, fcntl(resources[i].timer_fd, F_GETFL, 0));
-#endif
-#if defined(HAVE_SYS_INOTIFY) &&	\
-    defined(F_GETFL)
-		if (resources[i].wd_inotify != -1)
-			VOID_RET(int, fcntl(resources[i].wd_inotify, F_GETFL, 0));
-		if (resources[i].fd_inotify != -1)
-			VOID_RET(int, fcntl(resources[i].fd_inotify, F_GETFL, 0));
-#endif
-#if defined(HAVE_PTSNAME) &&		\
-    defined(F_GETFL)
-		if (resources[i].pty != -1)
-			VOID_RET(int, fcntl(resources[i].pty, F_GETFL, 0));
-		if (resources[i].pty_mtx != -1)
-			VOID_RET(int, fcntl(resources[i].pty_mtx, F_GETFL, 0));
-#endif
-#if defined(HAVE_PIDFD_OPEN) &&		\
-    defined(F_GETFL)
-		if (resources[i].pid_fd > -1)
-			VOID_RET(int, fcntl(resources[i].pid_fd, F_GETFL, 0));
-#if defined(HAVE_PIDFD_GETFD)
-		if (resources[i].pid_fd_getfd > -1)
-			VOID_RET(int, fcntl(resources[i].pid_fd_getfd, F_GETFL, 0));
-#endif
-#endif
-		if (resources[i].pid > 0)
-			(void)kill(resources[i].pid, 0);
-	}
-}

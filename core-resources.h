@@ -65,16 +65,23 @@
 #include <threads.h>
 #endif
 
-typedef struct {
+typedef struct stress_resource_info {
+	stress_args_t *args;		/* stressor args */
+	size_t page_size;		/* page size */
+	size_t pipe_size;		/* max pipe size */
+	size_t min_mem_free;		/* minimum free mem threshold */
+	pid_t pid;			/* stressor PID */
+	pid_t ppid;			/* stessor parent PID */
+	bool do_fork;			/* fork or not to fork */
+} stress_resource_info_t;
+
+typedef struct stress_resource_t {
 	void *m_malloc;
 	size_t m_malloc_size;
-	void *m_sbrk;
-	size_t m_sbrk_size;
 	void *m_mmap;
 	size_t m_mmap_size;
 	int fd_pipe[2];
-	int pipe_ret;
-	int fd_open;
+	int fd_file;
 	int fd_sock;
 	int fd_socketpair[2];
 	pid_t pid;
@@ -129,7 +136,7 @@ typedef struct {
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
     defined(SIGUNUSED)
-	bool timerok;
+	bool timer_ret;
 	timer_t timerid;
 #endif
 #if defined(HAVE_SYS_TIMERFD_H) &&	\
@@ -141,8 +148,7 @@ typedef struct {
 #endif
 #if defined(HAVE_LIB_PTHREAD) &&	\
     defined(HAVE_SEM_POSIX)
-	bool semok;
-	uint8_t padding[3];
+	int sem_ret;
 	sem_t sem;
 #endif
 #if defined(HAVE_SEM_SYSV)
@@ -169,14 +175,19 @@ typedef struct {
 	int pid_fd_getfd;
 #endif
 #endif
+} stress_resource_t;
+
+typedef struct stress_resources {
+	stress_resource_t *resource;
+	size_t num_resources;
+	size_t resource_size;
+	stress_resource_info_t info;
 } stress_resources_t;
 
 extern size_t stress_resources_allocate(stress_args_t *args, stress_resources_t *resources,
         const size_t num_resources, const size_t pipe_size, const size_t min_mem_free,
 	const bool do_fork);
-extern void stress_resources_access(const stress_args_t *args, stress_resources_t *resources,
-        const size_t num_resources);
-extern void stress_resources_free(const stress_args_t *args, stress_resources_t *resources,
-        const size_t num_resources);
+extern void stress_resources_access(stress_resources_t *resources);
+extern void stress_resources_free(stress_resources_t *resources);
 
 #endif

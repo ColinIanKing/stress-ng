@@ -72,7 +72,7 @@ static int stress_resources(stress_args_t *args)
 	size_t min_mem_free;
 	size_t resources_num = DEFAULT_RESOURCES_NUM;
 	size_t resources_procs = DEFAULT_RESOURCES_PROCS;
-	stress_resources_t *resources;
+	stress_resources_t resources;
 	stress_pid_t *s_pids;
 	bool resources_mlock = false;
 	bool report_freeing = true;
@@ -113,14 +113,6 @@ static int stress_resources(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 
-	resources = (stress_resources_t *)calloc(resources_num, sizeof(*resources));
-	if (!resources) {
-		pr_inf_skip("%s: allocate %zu resource structures failed%s, skipping stressor\n",
-			args->name, resources_num, stress_memory_free_get());
-		(void)stress_sync_s_pids_munmap(s_pids, resources_procs);
-		return EXIT_NO_RESOURCE;
-	}
-
 	pr_inf_once("%s: using %zu resource%s and spawning %zu child process%s per instance\n",
 		args->name,
 		resources_num, resources_num == 1 ? "" : "s",
@@ -149,8 +141,6 @@ static int stress_resources(stress_args_t *args)
 				break;
 			pid = fork();
 			if (pid == 0) {
-				size_t n;
-
 				stress_proc_state_set(args->name, STRESS_STATE_RUN);
 				stress_set_oom_adjustment(args, true);
 				VOID_RET(int, stress_capabilities_drop(args->name));
@@ -159,14 +149,13 @@ static int stress_resources(stress_args_t *args)
 
 				if (!stress_continue(args))
 					_exit(0);
-				n = stress_resources_allocate(args, resources, resources_num, pipe_size, min_mem_free, true);
+				(void)stress_resources_allocate(args, &resources, resources_num, pipe_size, min_mem_free, true);
 				if (stress_continue(args)) {
 					shim_sched_yield();
-					stress_resources_access(args, resources, n);
+					stress_resources_access(&resources);
 				}
 				shim_sched_yield();
-				stress_resources_free(args, resources, n);
-				free(resources);
+				stress_resources_free(&resources);
 				_exit(0);
 			} else if (pid > 0) {
 				forked++;
@@ -207,7 +196,6 @@ static int stress_resources(stress_args_t *args)
 	} while (stress_continue(args));
 
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
-	free(resources);
 	(void)stress_sync_s_pids_munmap(s_pids, resources_procs);
 
 	return EXIT_SUCCESS;

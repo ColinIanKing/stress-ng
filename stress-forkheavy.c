@@ -36,7 +36,7 @@
 typedef struct stress_forkheavy_args {
 	stress_args_t *args;
 	stress_metrics_t *metrics;
-	stress_resources_t *resources;
+	stress_resources_t resources;
 	size_t num_resources;
 	size_t pipe_size;
 } stress_forkheavy_args_t;
@@ -147,7 +147,7 @@ static void stress_forkheavy_free(void)
 static int stress_forkheavy_child(stress_args_t *args, void *context)
 {
 	stress_memory_info_t info;
-	const stress_forkheavy_args_t *forkheavy_args = (stress_forkheavy_args_t *)context;
+	stress_forkheavy_args_t *forkheavy_args = (stress_forkheavy_args_t *)context;
 	stress_metrics_t *metrics = forkheavy_args->metrics;
 	uint32_t forkheavy_allocs = DEFAULT_FORKHEAVY_ALLOCS;
 	uint32_t forkheavy_procs = DEFAULT_FORKHEAVY_PROCS;
@@ -181,7 +181,7 @@ static int stress_forkheavy_child(stress_args_t *args, void *context)
 	UNEXPECTED
 #endif
 	num_resources = stress_resources_allocate(args,
-				forkheavy_args->resources,
+				&forkheavy_args->resources,
 				forkheavy_args->num_resources,
 				forkheavy_args->pipe_size, min_mem_free, false);
 
@@ -243,7 +243,7 @@ static int stress_forkheavy_child(stress_args_t *args, void *context)
 	/* And free */
 	stress_forkheavy_free();
 	if (num_resources > 0)
-		stress_resources_free(args, forkheavy_args->resources, num_resources);
+		stress_resources_free(&forkheavy_args->resources);
 
 	return EXIT_SUCCESS;
 }
@@ -262,18 +262,11 @@ static int stress_forkheavy(stress_args_t *args)
 	(void)shim_memset(&forkheavy_args, 0, sizeof(forkheavy_args));
 	forkheavy_args.pipe_size = stress_fs_max_pipe_size_get();
 	forkheavy_args.num_resources = DEFAULT_FORKHEAVY_ALLOCS;
-	forkheavy_args.resources = (stress_resources_t *)calloc(forkheavy_args.num_resources, sizeof(*forkheavy_args.resources));
-	if (!forkheavy_args.resources) {
-		pr_inf_skip("%s: cannot allocate %zu resource structures, skipping stressor\n",
-			args->name, forkheavy_args.num_resources);
-		return EXIT_NO_RESOURCE;
-	}
 
 	metrics = (stress_metrics_t *)stress_mmap_anon_shared(sizeof(*metrics), PROT_READ | PROT_WRITE);
 	if (metrics == MAP_FAILED) {
 		pr_inf_skip("%s: failed to memory map %zu bytes%s, skipping stressor\n",
 			args->name, sizeof(*metrics), stress_memory_free_get());
-		free(forkheavy_args.resources);
 		return EXIT_NO_RESOURCE;
 	}
 	stress_memory_anon_name_set(metrics, sizeof(*metrics), "metrics");
@@ -293,7 +286,6 @@ static int stress_forkheavy(stress_args_t *args)
 		average * 1000000, STRESS_METRIC_HARMONIC_MEAN);
 
 	(void)stress_munmap_anon_shared((void *)metrics, sizeof(*metrics));
-	free(forkheavy_args.resources);
 
 	return rc;
 }
