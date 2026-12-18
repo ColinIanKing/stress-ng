@@ -2556,8 +2556,8 @@ static size_t TARGET_CLONES stress_vm_rowhammer(const stress_vm_info_t *info)
 	uint64_t mask = ~(uint64_t)(info->args->page_size - 1);
 
 	if (UNLIKELY(!n)) {
-		pr_dbg("stress-vm: rowhammer: zero uint32_t integers could "
-			"be hammered, aborting\n");
+		pr_dbg("%s: rowhammer: zero uint32_t integers could "
+			"be hammered, aborting\n", info->args->name);
 		return 0;
 	}
 
@@ -2618,8 +2618,9 @@ static size_t TARGET_CLONES stress_vm_rowhammer(const stress_vm_info_t *info)
 			errors++;
 	if (errors) {
 		bit_errors += errors;
-		pr_dbg("stress-vm: rowhammer: %zu errors on addresses "
-			"%p and %p\n", errors, (volatile void *)addr0, (volatile void *)addr1);
+		pr_dbg("%s: rowhammer: %zu errors on addresses "
+			"%p and %p\n", info->args->name, errors,
+			(volatile void *)addr0, (volatile void *)addr1);
 	}
 	stress_bogo_add(info->args, VM_ROWHAMMER_LOOPS);
 	val = (val >> 31) | (val << 1);
