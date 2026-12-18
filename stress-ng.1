@@ -3446,7 +3446,7 @@ and deletion.
 stop after N falsesharing bogo operations.
 .TP
 .B \-\-falsesahring\-stride N
-specify stride in bytes between adjacent atomtic add operations. A stride of
+specify stride in bytes between adjacent atomic add operations. A stride of
 1 is the default (totally adjacent memory), range 1 to 256. A value of 0 will
 default to the L1 cache line size. A cache line sized stride will minimize
 the false sharing impact on the cache, a 1 byte stride maximizes the impact.

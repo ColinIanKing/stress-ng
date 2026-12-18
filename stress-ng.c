@@ -3685,7 +3685,7 @@ static void COLD stress_stressors_random_enable(void)
 		if (stressor->info->stressor == stress_unimplemented)
 			continue;
 
-		/* Don't selecte stressor if it's not supported */
+		/* Don't select stressor if it's not supported */
 		pr_silent(true);
 		if (stressor->info->supported && stressor->info->supported(stressor->name) < 0) {
 			pr_silent(false);

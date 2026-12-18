@@ -98,7 +98,7 @@ unlock:
 
 /*
  *  pr_silent()
- *  	set silent flag, true = no pr_* messgaes, false = write pr_* messages
+ *  	set silent flag, true = no pr_* messages, false = write pr_* messages
  */
 void pr_silent(const bool flag)
 {

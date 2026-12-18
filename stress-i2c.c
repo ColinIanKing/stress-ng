@@ -69,7 +69,7 @@ typedef struct {
 	stress_i2c_target_t targets[TARGETS_SIZE];
 	uint8_t probed:1;		/* 1 = probed */
 	uint8_t cannot_access:1;	/* 1 = EACCES on device open */
-	uint8_t cannot_open:1;		/* 1 = devic open failed */
+	uint8_t cannot_open:1;		/* 1 = device open failed */
 	uint8_t cannot_probe:1;		/* 1 = cannot probe targe */
 } stress_i2c_dev_t;
 
@@ -277,7 +277,7 @@ static inline ALWAYS_INLINE void stress_i2c_dev_target_probe(
 			break;
 
 		/*
-		 *  focused mode, only proble targets that have beeb successfull
+		 *  focused mode, only probe targets that have been successfully
 		 *  probed in the past
 		 */
 		if (i2c_focused && dev->targets[i].probed && !dev->targets[i].probed_found)
