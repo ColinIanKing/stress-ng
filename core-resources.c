@@ -24,6 +24,10 @@
 #include "core-resources.h"
 #include "core-sort.h"
 
+#if defined(HAVE_POLL_H)
+#include <poll.h>
+#endif
+
 #define RESOURCE_CMD_INIT	(0x01)
 #define RESOURCE_CMD_ALLOC	(0x02)
 #define RESOURCE_CMD_ACCESS	(0x04)
@@ -50,6 +54,31 @@ static inline void resources_f_getfl(int fd)
 	(void)fd;
 #endif
 }
+
+/*
+ *  resources_poll()
+ *	zero timeout poll system call on a fd
+ */
+#if defined(HAVE_POLL_H) &&     \
+    defined(HAVE_POLL)
+static void resources_poll(int fd)
+{
+	struct pollfd pfd;
+
+	pfd.fd = fd;
+	pfd.events = POLLIN | POLLOUT;
+	pfd.revents = 0;
+
+	errno = 0;
+	VOID_RET(int, poll(&pfd, (nfds_t)1, 0));
+
+}
+#else
+static inline lvoid resources_poll(int fd)
+{
+	(void)fd;
+}
+#endif
 
 /*
  *  resources_close()
@@ -181,7 +210,9 @@ static void resources_pipe(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_pipe[0]);
+		resources_poll(r->fd_pipe[0]);
 		resources_f_getfl(r->fd_pipe[1]);
+		resources_poll(r->fd_pipe[1]);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_pipe[0]);
@@ -210,6 +241,7 @@ static void resources_fd_file(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_file);
+		resources_poll(r->fd_file);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_file);
@@ -254,6 +286,7 @@ static void resources_fd_sock(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_sock);
+		resources_poll(r->fd_sock);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_sock);
@@ -284,7 +317,9 @@ static void resources_fd_socketpair(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_socketpair[0]);
+		resources_poll(r->fd_socketpair[0]);
 		resources_f_getfl(r->fd_socketpair[1]);
+		resources_poll(r->fd_socketpair[1]);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_socketpair[0]);
@@ -314,6 +349,7 @@ static void resources_fd_ev(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_ev);
+		resources_poll(r->fd_ev);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_ev);
@@ -368,6 +404,7 @@ static void resources_memfd(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_memfd);
+		resources_poll(r->fd_memfd);
 		if ((r->ptr_memfd != MAP_FAILED) && (r->ptr_memfd_size > 0))
 			(void)shim_memset(r->ptr_memfd, stress_mwc8(), r->ptr_memfd_size);
 		break;
@@ -414,6 +451,7 @@ static void resources_memfd_secret(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_memfd_secret);
+		resources_poll(r->fd_memfd_secret);
 		(void)stress_madvise_mergeable(r->ptr_memfd_secret, r->ptr_memfd_secret_size);
 		break;
 	case RESOURCE_CMD_FREE:
@@ -447,6 +485,7 @@ static void resources_uf(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_uf);
+		resources_poll(r->fd_uf);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_uf);
@@ -493,6 +532,7 @@ static void resources_fd_tmp(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_tmp);
+		resources_poll(r->fd_tmp);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_tmp);
@@ -678,6 +718,7 @@ static void resources_timerfd(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->timer_fd);
+		resources_poll(r->timer_fd);
 		break;
 	case RESOURCE_CMD_FREE:
 		(void)resources_close(r->timer_fd);
@@ -747,7 +788,9 @@ static void resources_inotify(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->wd_inotify);
+		resources_poll(r->wd_inotify);
 		resources_f_getfl(r->fd_inotify);
+		resources_poll(r->fd_inotify);
 			VOID_RET(int, fcntl(r->fd_inotify, F_GETFL, 0));
 		break;
 	case RESOURCE_CMD_FREE:
@@ -789,7 +832,9 @@ static void resources_pty(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->pty);
+		resources_poll(r->pty);
 		resources_f_getfl(r->pty_mtx);
+		resources_poll(r->pty_mtx);
 		break;
 	case RESOURCE_CMD_FREE:
 		(void)resources_close(r->pty_mtx);
@@ -1028,7 +1073,9 @@ static void resources_pid_fd(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->pid_fd);
+		resources_poll(r->pid_fd);
 		resources_f_getfl(r->pid_fd_getfd);
+		resources_poll(r->pid_fd_getfd);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->pid_fd);
