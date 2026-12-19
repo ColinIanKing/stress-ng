@@ -136,7 +136,6 @@ static void resources_m_mmap(
 		if (r->m_mmap == MAP_FAILED)
 			break;
 		(void)shim_memset(r->m_mmap, stress_mwc8(), r->m_mmap_size);
-#if 0
 		if (r->m_mmap_size > info->page_size) {
 			/* remove last page of mapping */
 			const size_t residual_size = r->m_mmap_size - info->page_size;
@@ -145,7 +144,6 @@ static void resources_m_mmap(
 			(void)munmap((void *)last_page_addr, info->page_size);
 			r->m_mmap_size -= info->page_size;
 		}
-#endif
 		break;
 	case RESOURCE_CMD_FREE:
 		if (r->m_mmap != MAP_FAILED)
