@@ -192,6 +192,8 @@ static void resources_pipe(
 {
 	int ret;
 
+	(void)info;
+
 	switch (cmd) {
 	case RESOURCE_CMD_INIT:
 		r->fd_pipe[0] = -1;
@@ -199,14 +201,34 @@ static void resources_pipe(
 		break;
 	case RESOURCE_CMD_ALLOC:
 		ret = pipe(r->fd_pipe);
-#if defined(F_SETPIPE_SZ)
+
 		if (ret == 0) {
+#if defined(F_SETPIPE_SZ)
 			if (resources_low_mem(info))
 				break;
 			(void)fcntl(r->fd_pipe[0], F_SETPIPE_SZ, info->pipe_size);
 			(void)fcntl(r->fd_pipe[1], F_SETPIPE_SZ, info->pipe_size);
-		}
+#if defined(F_SETFL) &&	\
+    defined(O_NONBLOCK)
+#if defined(F_GETPIPE_SZ)
+			{
+				ssize_t pipe_size = (size_t)fcntl(r->fd_pipe[1], F_GETPIPE_SZ);
+
+				if (pipe_size < 0)
+					pipe_size = (ssize_t)info->args->page_size;
+#else
+				pipe_size = (ssize_t)info->args->page_size;
 #endif
+				if (pipe_size > (ssize_t)info->pipe_size)
+					pipe_size = (ssize_t)info->pipe_size;
+
+				if ((info->pipe_buffer != MAP_FAILED) &&
+				    (fcntl(r->fd_pipe[1], F_SETFL, O_NONBLOCK) == 0))
+					VOID_RET(ssize_t, write(r->fd_pipe[1], info->pipe_buffer, (size_t)pipe_size));
+			}
+#endif
+#endif
+		}
 		break;
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_pipe[0]);
@@ -1268,6 +1290,15 @@ size_t stress_resources_allocate(
 	info->pid = getpid();
 	info->ppid = getppid();
 	info->do_fork = do_fork;
+	/*
+	 *  Don't worry about pipe buffer not allocating, this is checked fork
+	 *  before use and when unmapped later. It's not a must have requirement.
+	 */
+	info->pipe_buffer = stress_mmap_populate(NULL, info->pipe_size,
+					PROT_READ | PROT_WRITE,
+					MAP_ANONYMOUS | MAP_SHARED, -1, 0);
+	if (info->pipe_buffer != MAP_FAILED)
+		(void)memset(info->pipe_buffer, stress_mwc8() | 1, info->pipe_size);
 
 	stress_resources_cmd(resources, RESOURCE_CMD_INIT);
 	stress_resources_cmd(resources, RESOURCE_CMD_ALLOC);
@@ -1295,7 +1326,12 @@ void stress_resources_free(stress_resources_t *resources)
 	if (!resources)
 		return;
 	stress_resources_cmd(resources, RESOURCE_CMD_FREE);
-	if (resources->resource != MAP_FAILED)
+	if (resources->resource != MAP_FAILED) {
+		stress_resource_info_t *info = &resources->info;
+
+		if (info->pipe_buffer != MAP_FAILED)
+			(void)munmap((void *)info->pipe_buffer, info->pipe_size);
 		(void)munmap((void *)resources->resource, resources->resource_size);
+	}
 }
 

@@ -73,6 +73,7 @@ typedef struct stress_resource_info {
 	pid_t pid;			/* stressor PID */
 	pid_t ppid;			/* stessor parent PID */
 	bool do_fork;			/* fork or not to fork */
+	char *pipe_buffer;		/* pipe write buffer */
 } stress_resource_info_t;
 
 typedef struct stress_resource_t {
