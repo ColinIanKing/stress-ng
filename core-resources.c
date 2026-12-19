@@ -1117,6 +1117,43 @@ static void resources_pid_fd(
 }
 #endif
 
+static void resources_negative_dentry(
+	stress_resource_t *r,
+	const stress_resource_info_t *info,
+	const int cmd)
+{
+	int i;
+	uint64_t gray_code;
+
+	switch (cmd) {
+	case RESOURCE_CMD_INIT:
+		r->dentry_num = stress_mwc64();
+		break;
+	case RESOURCE_CMD_ALLOC:
+		break;
+	case RESOURCE_CMD_ACCESS:
+		/*
+		 *  access files that don't exist to fill up
+		 *  the negative dentry cache, this eats up
+		 *  free memory and will get dropped when memory
+		 *  pressure increases.
+		 */
+		for (i = 0; i < 64; i++) {
+			gray_code = (r->dentry_num >> 1) ^ r->dentry_num;
+			r->dentry_num++;
+			stress_fs_temp_filename_args(info->args, r->dentry_path,
+				sizeof(r->dentry_path), gray_code);
+			(void)access(r->dentry_path, R_OK);
+		}
+		break;
+	case RESOURCE_CMD_FREE:
+		r->dentry_num = 0;
+		break;
+	default:
+		break;
+	}
+}
+
 static const resource_funcs_t resource_funcs[] = {
 	{ SIZE_MAX, resources_m_malloc },
 	{ SIZE_MAX, resources_m_mmap },
@@ -1201,6 +1238,7 @@ static const resource_funcs_t resource_funcs[] = {
 #if defined(HAVE_PIDFD_OPEN)
 	{ SIZE_MAX, resources_pid_fd },
 #endif
+	{ SIZE_MAX, resources_negative_dentry },
 };
 
 STRESS_SHUFFLE(stress_resources_order_shuffle, size_t)

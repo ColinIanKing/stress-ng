@@ -176,6 +176,8 @@ typedef struct stress_resource_t {
 	int pid_fd_getfd;
 #endif
 #endif
+	char dentry_path[PATH_MAX];
+	uint64_t dentry_num;
 } stress_resource_t;
 
 typedef struct stress_resources {
