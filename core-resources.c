@@ -955,7 +955,13 @@ static void resources_mq_sysv(
 		r->msgq_id = msgget(IPC_PRIVATE, S_IRUSR | S_IWUSR | IPC_CREAT | IPC_EXCL);
 		break;
 	case RESOURCE_CMD_ACCESS:
-		/* to do mq ops */
+#if defined(IPC_STAT)
+		if (LIKELY(r->msgq_id != -1)) {
+			struct msqid_ds buf;
+
+			VOID_RET(int, msgctl(r->msgq_id, IPC_STAT, &buf));
+		}
+#endif
 		break;
 	case RESOURCE_CMD_FREE:
 		if (LIKELY(r->msgq_id != -1))
