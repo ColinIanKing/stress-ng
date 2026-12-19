@@ -17,6 +17,7 @@
  *
  */
 #include "stress-ng.h"
+#include "core-bitops.h"
 #include "core-builtin.h"
 #include "core-madvise.h"
 #include "core-mincore.h"
@@ -983,6 +984,7 @@ static void resources_mq_posix(
 	const int cmd)
 {
 	struct mq_attr attr;
+	uint64_t num;
 
 	switch (cmd) {
 	case RESOURCE_CMD_INIT:
@@ -990,20 +992,28 @@ static void resources_mq_posix(
 		(void)shim_memset(r->mq_name, 0, sizeof(r->mq_name));
 		break;
 	case RESOURCE_CMD_ALLOC:
+		num = ((uint64_t)info->pid) ^
+		      (((uint64_t)stress_bitops_reverse32(info->args->instance)) << 32)  ^
+		      ((uint64_t)((uintptr_t)r & 0xffffffUL) << 32);
 		(void)snprintf(r->mq_name, sizeof(r->mq_name),
-			"/%s-%" PRIdMAX "-%" PRIu32 "-%p",
-			info->args->name, (intmax_t)info->pid, info->args->instance, r);
+			"/mq-%16.16" PRIx64, num);
+		(void)memset(&attr, 0, sizeof(attr));
 		attr.mq_flags = 0;
 		attr.mq_maxmsg = 1;
 		attr.mq_msgsize = 32;
 		attr.mq_curmsgs = 0;
+		errno = 0;
 		r->mq = mq_open(r->mq_name, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR, &attr);
 		break;
 	case RESOURCE_CMD_ACCESS:
-		/* to do */
+		if (r->mq != -1)
+			VOID_RET(int, mq_getattr(r->mq, &attr));
 		break;
 	case RESOURCE_CMD_FREE:
-		resources_close(r->mq);
+		if (r->mq != -1) {
+			(void)mq_close(r->mq);
+			(void)mq_unlink(r->mq_name);
+		}
 		r->mq = -1;
 		(void)shim_memset(r->mq_name, 0, sizeof(r->mq_name));
 		break;
