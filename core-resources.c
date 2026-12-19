@@ -48,7 +48,7 @@ typedef struct resource_funcs {
 static inline void resources_f_getfl(int fd)
 {
 #if defined(F_GETFL)
-	if (fd >= 0)
+	if (LIKELY(fd >= 0))
 		VOID_RET(int, fcntl(fd, F_GETFL, 0));
 #else
 	(void)fd;
@@ -86,7 +86,7 @@ static inline lvoid resources_poll(int fd)
  */
 static inline void resources_close(int fd)
 {
-	if (fd >= 0)
+	if (LIKELY(fd >= 0))
 		(void)close(fd);
 }
 
@@ -121,11 +121,11 @@ static void resources_m_malloc(
 		r->m_malloc_size = info->page_size;
 		break;
 	case RESOURCE_CMD_ACCESS:
-		if (r->m_malloc)
+		if (LIKELY(r->m_malloc != NULL))
 			(void)shim_memset(r->m_malloc, stress_mwc8(), r->m_malloc_size);
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->m_malloc)
+		if (LIKELY(r->m_malloc != NULL))
 			free(r->m_malloc);
 		r->m_malloc = NULL;
 		r->m_malloc_size = 0;
@@ -154,7 +154,7 @@ static void resources_m_mmap(
 		r->m_mmap = stress_mmap_populate(NULL, r->m_mmap_size,
 				PROT_READ | PROT_WRITE,
 				MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
-		if (r->m_mmap == MAP_FAILED)
+		if (UNLIKELY(r->m_mmap == MAP_FAILED))
 			break;
 		stress_memory_anon_name_set(r->m_mmap, r->m_mmap_size, "resources-mmap");
 		(void)stress_madvise_randomize(r->m_mmap, r->m_mmap_size);
@@ -162,10 +162,10 @@ static void resources_m_mmap(
 		(void)stress_madvise_mergeable(r->m_mmap, r->m_mmap_size);
 		break;
 	case RESOURCE_CMD_ACCESS:
-		if (r->m_mmap == MAP_FAILED)
+		if (UNLIKELY(r->m_mmap == MAP_FAILED))
 			break;
 		(void)shim_memset(r->m_mmap, stress_mwc8(), r->m_mmap_size);
-		if (r->m_mmap_size > info->page_size) {
+		if (LIKELY(r->m_mmap_size > info->page_size)) {
 			/* remove last page of mapping */
 			const size_t residual_size = r->m_mmap_size - info->page_size;
 			const uintptr_t last_page_addr = (uintptr_t)r->m_mmap + residual_size;
@@ -175,7 +175,7 @@ static void resources_m_mmap(
 		}
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->m_mmap != MAP_FAILED)
+		if (UNLIKELY(r->m_mmap != MAP_FAILED))
 			(void)munmap(r->m_mmap, r->m_mmap_size);
 		r->m_mmap = MAP_FAILED;
 		r->m_mmap_size = 0;
@@ -202,7 +202,7 @@ static void resources_pipe(
 	case RESOURCE_CMD_ALLOC:
 		ret = pipe(r->fd_pipe);
 
-		if (ret == 0) {
+		if (LIKELY(ret == 0)) {
 #if defined(F_SETPIPE_SZ)
 			if (resources_low_mem(info))
 				break;
@@ -214,12 +214,12 @@ static void resources_pipe(
 			{
 				ssize_t pipe_size = (size_t)fcntl(r->fd_pipe[1], F_GETPIPE_SZ);
 
-				if (pipe_size < 0)
+				if (UNLIKELY(pipe_size < 0))
 					pipe_size = (ssize_t)info->args->page_size;
 #else
 				pipe_size = (ssize_t)info->args->page_size;
 #endif
-				if (pipe_size > (ssize_t)info->pipe_size)
+				if (UNLIKELY(pipe_size > (ssize_t)info->pipe_size))
 					pipe_size = (ssize_t)info->pipe_size;
 
 				if ((info->pipe_buffer != MAP_FAILED) &&
@@ -332,7 +332,7 @@ static void resources_fd_socketpair(
 		r->fd_socketpair[1] = -1;
 		break;
 	case RESOURCE_CMD_ALLOC:
-		if (socketpair(AF_UNIX, SOCK_STREAM, 0, r->fd_socketpair) < 0) {
+		if (UNLIKELY(socketpair(AF_UNIX, SOCK_STREAM, 0, r->fd_socketpair) < 0)) {
 			r->fd_socketpair[0] = -1;
 			r->fd_socketpair[1] = -1;
 		}
@@ -410,14 +410,14 @@ static void resources_memfd(
 		if (r->fd_memfd < 0)
 			r->fd_memfd = shim_memfd_create(name, 0);
 		/* .. failed, give up! */
-		if (r->fd_memfd < 0)
+		if (UNLIKELY(r->fd_memfd < 0))
 			break;
-		if (ftruncate(r->fd_memfd, (off_t)info->page_size) != 0)
+		if (UNLIKELY(ftruncate(r->fd_memfd, (off_t)info->page_size) != 0))
 			break;
 		r->ptr_memfd = stress_mmap_populate(NULL, info->page_size,
 					PROT_READ | PROT_WRITE, MAP_SHARED,
 					r->fd_memfd, 0);
-		if (r->ptr_memfd == MAP_FAILED)
+		if (UNLIKELY(r->ptr_memfd == MAP_FAILED))
 			break;
 		r->ptr_memfd_size = info->page_size;
 		stress_memory_anon_name_set(r->ptr_memfd, r->ptr_memfd_size, "resources-memfd");
@@ -427,12 +427,12 @@ static void resources_memfd(
 	case RESOURCE_CMD_ACCESS:
 		resources_f_getfl(r->fd_memfd);
 		resources_poll(r->fd_memfd);
-		if ((r->ptr_memfd != MAP_FAILED) && (r->ptr_memfd_size > 0))
+		if (LIKELY((r->ptr_memfd != MAP_FAILED) && (r->ptr_memfd_size > 0)))
 			(void)shim_memset(r->ptr_memfd, stress_mwc8(), r->ptr_memfd_size);
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_memfd);
-		if ((r->ptr_memfd != MAP_FAILED) && (r->ptr_memfd_size > 0))
+		if (LIKELY((r->ptr_memfd != MAP_FAILED) && (r->ptr_memfd_size > 0)))
 			(void)stress_munmap_force(r->ptr_memfd, r->ptr_memfd_size);
 		r->ptr_memfd = MAP_FAILED;
 		r->ptr_memfd_size = 0;
@@ -459,14 +459,14 @@ static void resources_memfd_secret(
 		if (resources_low_mem(info))
 			break;
 		r->fd_memfd_secret = shim_memfd_secret(0);
-		if (r->fd_memfd_secret < 0)
+		if (UNLIKELY(r->fd_memfd_secret < 0))
 			break;
-		if (ftruncate(r->fd_memfd_secret, (off_t)info->page_size) != 0)
+		if (UNLIKELY(ftruncate(r->fd_memfd_secret, (off_t)info->page_size) != 0))
 			break;
 		r->ptr_memfd_secret = mmap(NULL, info->page_size,
 					PROT_READ | PROT_WRITE, MAP_SHARED,
 					r->fd_memfd_secret, 0);
-		if (r->ptr_memfd_secret == MAP_FAILED)
+		if (UNLIKELY(r->ptr_memfd_secret == MAP_FAILED))
 			break;
 		r->ptr_memfd_secret_size = info->page_size;
 		stress_memory_anon_name_set(r->ptr_memfd_secret, r->ptr_memfd_secret_size, "resources-memfd-secret");
@@ -478,7 +478,7 @@ static void resources_memfd_secret(
 		break;
 	case RESOURCE_CMD_FREE:
 		resources_close(r->fd_memfd_secret);
-		if ((r->ptr_memfd_secret != MAP_FAILED) && (r->ptr_memfd_secret_size > 0))
+		if (LIKELY((r->ptr_memfd_secret != MAP_FAILED) && (r->ptr_memfd_secret_size > 0)))
 			(void)stress_munmap_force(r->ptr_memfd_secret, r->ptr_memfd_secret_size);
 		r->fd_memfd_secret = -1;
 		r->ptr_memfd_secret = MAP_FAILED;
@@ -532,7 +532,7 @@ static void resources_fd_tmp(
 	case RESOURCE_CMD_ALLOC:
 		r->fd_tmp = open("/tmp", O_TMPFILE | O_RDWR,
 				      S_IRUSR | S_IWUSR);
-		if (r->fd_tmp < 0)
+		if (UNLIKELY(r->fd_tmp < 0))
 			break;
 		(void)shim_fallocate(r->fd_tmp, 0, 0, (off_t)info->page_size);
 #if defined(F_GETLK) &&		\
@@ -594,11 +594,11 @@ static void resources_pthread(
 					stress_resources_pthread_func, NULL);
 		break;
 	case RESOURCE_CMD_ACCESS:
-		if (r->pthread_ret == 0)
+		if (LIKELY(r->pthread_ret == 0))
 			 (void)pthread_kill(r->pthread, 0);
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->pthread_ret == 0) {
+		if (LIKELY(r->pthread_ret == 0)) {
 			(void)pthread_cancel(r->pthread);
 			(void)pthread_join(r->pthread, NULL);
 		}
@@ -633,7 +633,7 @@ static void resources_mutex(
 	case RESOURCE_CMD_ACCESS:
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->mutex_ret == 0)
+		if (LIKELY(r->mutex_ret == 0))
 			(void)pthread_mutex_destroy(&r->mutex);
 		(void)shim_memset(&r->mutex, 0, sizeof(r->mutex));
 		r->mutex_ret = -1;
@@ -667,7 +667,7 @@ static void resources_mtx(
 	case RESOURCE_CMD_ACCESS:
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->mtx_ret == 0)
+		if (LIKELY(r->mtx_ret == 0))
 			(void)mtx_destroy(&r->mtx);
 		(void)shim_memset(&r->mtx, 0, sizeof(r->mtx));
 		r->mtx_ret = -1;
@@ -704,11 +704,11 @@ static void resources_timer(
 		resources[i].timer_ret = timer_create(CLOCK_REALTIME, &sevp, &r->timerid);
 		break;
 	case RESOURCE_CMD_ACCESS:
-		if (r->timer_ret == 0)
+		if (LIKELY(r->timer_ret == 0))
 			(void)timer_getoverrun(r->timerid);
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->timer_ret == 0)
+		if (LIKELY(r->timer_ret == 0))
 			(void)timer_delete(r->timerid);
 		r->timer_ret = -1;
 		r->timer_id = -1;
@@ -765,7 +765,7 @@ static void resources_inotify(
 		break;
 	case RESOURCE_CMD_ALLOC:
 		r->fd_inotify = inotify_init();
-		if (r->fd_inotify >= 0) {
+		if (LIKELY(r->fd_inotify >= 0)) {
 			r->wd_inotify = inotify_add_watch(
 				r->fd_inotify, ".",
 				0
@@ -816,9 +816,9 @@ static void resources_inotify(
 			VOID_RET(int, fcntl(r->fd_inotify, F_GETFL, 0));
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->wd_inotify != -1)
+		if (LIKELY(r->wd_inotify != -1))
 			(void)inotify_rm_watch(r->fd_inotify, r->wd_inotify);
-		if (r->fd_inotify != -1)
+		if (LIKELY(r->fd_inotify != -1))
 			(void)close(r->fd_inotify);
 		r->wd_inotify = -1;
 		r->fd_inotify = -1;
@@ -888,13 +888,13 @@ static void resources_sem_posix(
 		r->sem_ret = sem_init(&r->sem, 1, 1);
 		break;
 	case RESOURCE_CMD_ACCESS:
-		if (r->sem_ret == 0) {
-			if (sem_post(&r->sem) == 0)
+		if (LIKELY((r->sem_ret == 0))) {
+			if (LIKELY(sem_post(&r->sem) == 0))
 				(void)sem_wait(&r->sem);
 		}
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->sem_ret == 0)
+		if (LIKELY(r->sem_ret == 0))
 			(void)sem_destroy(&r->sem);
 		r->sem_ret = -1;
 		(void)shim_memset(&r->sem, 0, sizeof(r->sem));
@@ -927,7 +927,7 @@ static void resources_sem_sysv(
 		/* add sem ops */
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->sem_id != -1)
+		if (LIKELY(r->sem_id != -1))
 			(void)semctl(r->sem_id, 0, IPC_RMID);
 		r->sem_id = -1;
 		break;
@@ -958,7 +958,7 @@ static void resources_mq_sysv(
 		/* to do mq ops */
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->msgq_id != -1)
+		if (LIKELY(r->msgq_id != -1))
 			(void)msgctl(r->msgq_id, IPC_RMID, NULL);
 		r->msgq_id = -1;
 		break;
@@ -1026,7 +1026,7 @@ static void resources_pkey(
 	case RESOURCE_CMD_ACCESS:
 		break;
 	case RESOURCE_CMD_FREE:
-		if (r->pkey != -1)
+		if (LIKELY(r->pkey != -1))
 			(void)shim_pkey_free(r->pkey);
 		r->pkey = -1;
 		break;
@@ -1089,7 +1089,7 @@ static void resources_pid_fd(
 		r->pid_fd = shim_pidfd_open(info->ppid, 0);
 #if defined(HAVE_PIDFD_GETFD)
 		/* get parent pid stdout */
-		if (r->pid_fd != -1)
+		if (LIKELY(r->pid_fd != -1))
 			r->pid_fd_getfd = shim_pidfd_getfd(r->pid_fd, 1, 0);
 #endif
 		break;
@@ -1220,7 +1220,7 @@ static void OPTIMIZE3 stress_resources_cmd(
 	const size_t num_funcs = SIZEOF_ARRAY(resource_funcs);
 	size_t order[num_funcs];
 
-	if (num_resources == 0)
+	if (UNLIKELY(num_resources == 0))
 		return;
 
 	for (i = 0; i < num_funcs; i++)
@@ -1261,7 +1261,7 @@ size_t stress_resources_allocate(
 	stress_resource_info_t *info;
 	const size_t sz = num_resources * sizeof(*resources->resource);
 
-	if (!resources)
+	if (UNLIKELY(!resources))
 		return 0;
 
 	stress_memory_info_get(&mem_info);
@@ -1271,7 +1271,7 @@ size_t stress_resources_allocate(
 	resources->resource = stress_mmap_populate(NULL, sz,
 					PROT_READ | PROT_WRITE,
 					MAP_ANONYMOUS | MAP_SHARED, -1, 0);
-	if (resources->resource == MAP_FAILED) {
+	if (UNLIKELY(resources->resource == MAP_FAILED)) {
 		resources->num_resources = 0;
 		resources->resource_size = 0;
 		return 0;
@@ -1311,7 +1311,7 @@ size_t stress_resources_allocate(
  */
 void stress_resources_access(stress_resources_t *resources)
 {
-	if (!resources)
+	if (UNLIKELY(!resources))
 		return;
 	stress_resources_cmd(resources, RESOURCE_CMD_ACCESS);
 }
@@ -1323,13 +1323,13 @@ void stress_resources_access(stress_resources_t *resources)
  */
 void stress_resources_free(stress_resources_t *resources)
 {
-	if (!resources)
+	if (UNLIKELY(!resources))
 		return;
 	stress_resources_cmd(resources, RESOURCE_CMD_FREE);
-	if (resources->resource != MAP_FAILED) {
+	if (UNLIKELY(resources->resource != MAP_FAILED)) {
 		stress_resource_info_t *info = &resources->info;
 
-		if (info->pipe_buffer != MAP_FAILED)
+		if (UNLIKELY(info->pipe_buffer != MAP_FAILED))
 			(void)munmap((void *)info->pipe_buffer, info->pipe_size);
 		(void)munmap((void *)resources->resource, resources->resource_size);
 	}
