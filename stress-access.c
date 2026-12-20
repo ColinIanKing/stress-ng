@@ -153,7 +153,13 @@ static int shim_faccessat(int dir_fd, const char *pathname, int mode, int flags)
  *	exercises acesss on it. There are two of these running
  *	with a lower priority than the main process and these
  *	two processes exercise chmod/access contention on a
- *	single file
+ *	single file.
+ *
+ *	static analyzers will warn about "Time of check time of
+ *	use" (TOCTOU) issues in this function, this is not an
+ *	issue as the function is designed to exercise the access()
+ *	system call rather than rely on it's return for anything
+ *	specific.
  */
 static pid_t stress_access_spawn(
 	stress_args_t *args,
