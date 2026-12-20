@@ -348,7 +348,12 @@ int shim_posix_fallocate(int fd, off_t offset, off_t len)
 		const off_t sz = (len > chunk_len) ? chunk_len : len;
 
 		errno = 0;
-		/* posix fallocate returns err in return and not via errno */
+		/*
+		 *  POSIX fallocate returns error in return and not via errno.
+		 *  Note that offset maybe negative, but that's an expected
+		 *  calling use-case to see if the fallocate family of system
+		 *  calls check this and fail correctly in an invalid offset
+		 */
 		ret = posix_fallocate(fd, offset, sz);
 		if (ret != 0) {
 			/*
@@ -3411,6 +3416,12 @@ long int shim_lrand48(void)
 {
 #if defined(HAVE_LRAND48) &&	\
     defined(HAVE_SRAND48)
+	/*
+	 *  static analysis reports this as a risky
+	 *  function for crypto usage, the use is
+	 *  okay in stress-ng as it's being used
+	 *  for mundane libc CPU exercising.
+	 */
 	return lrand48();
 #else
 	/* Dirty hack */
@@ -3426,6 +3437,12 @@ double shim_drand48(void)
 {
 #if defined(HAVE_DRAND48) &&	\
     defined(HAVE_SRAND48)
+	/*
+	 *  static analysis reports this as a risky
+	 *  function for crypto usage, the use is
+	 *  okay in stress-ng as it's being used
+	 *  for mundane libc CPU exercising.
+	 */
 	return drand48();
 #else
 	/* Dirty hack */
