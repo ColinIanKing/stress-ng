@@ -490,6 +490,7 @@ uint32_t OPTIMIZE3 HOT stress_hash_knuth(const char *str, const size_t len)
 
 PRAGMA_UNROLL_N(4)
 	while (*str) {
+		/* intentionally can overflow and wraparound */
 		hash = ((hash << 5) ^ (hash >> 27)) ^ ((uint8_t)*str++);
 	}
 
@@ -668,6 +669,7 @@ uint32_t OPTIMIZE3 HOT stress_hash_sedgwick(const char *str)
 
 PRAGMA_UNROLL_N(4)
 	while (*str) {
+		/* intentionally can overflow and wraparound */
 		hash = (hash * a) + (uint8_t)*str++;
 		a *= b;
 	}
@@ -684,6 +686,7 @@ uint32_t OPTIMIZE3 HOT stress_hash_sobel(const char *str)
 
 PRAGMA_UNROLL_N(4)
 	while (*str) {
+		/* intentionally can overflow and wraparound */
 		hash ^= ((hash << 5) + (hash >> 2) + (uint8_t)*str++);
 	}
 	return hash;
