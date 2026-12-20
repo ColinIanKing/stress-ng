@@ -18,6 +18,7 @@
  */
 #include "stress-ng.h"
 #include "core-builtin.h"
+#include "core-sort.h"
 
 static const stress_help_t help[] = {
 	{ NULL,	"regex N",	"start N workers exercise POSIX regular expressions" },
@@ -113,6 +114,8 @@ static double stress_regex_rate(const double t[N_REGEXES], const uint64_t c[N_RE
 	return (t_total > 0.0) ? (double)c_total / t_total : 0.0;
 }
 
+STRESS_SHUFFLE(stress_regex_index_shuffle, size_t)
+
 /*
  *  stress_regex()
  *	stress POSIX regular expressions
@@ -126,6 +129,7 @@ static int stress_regex(stress_args_t *args)
 	uint64_t comp_count[N_REGEXES];
 	uint64_t exec_count[N_REGEXES];
 	bool failed[N_REGEXES];
+	size_t index[N_REGEXES];
 
 	for (i = 0; i < N_REGEXES; i++) {
 		comp_times[i] = 0.0;
@@ -135,6 +139,9 @@ static int stress_regex(stress_args_t *args)
 		failed[i] = false;
 	}
 
+	for (i = 0; i < N_REGEXES; i++)
+		index[i] = i;
+
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);
 	stress_proc_state_set(args->name, STRESS_STATE_RUN);
@@ -142,33 +149,36 @@ static int stress_regex(stress_args_t *args)
 	do {
 		int succeeded = 0;
 
-		for (i = 0; LIKELY(i < SIZEOF_ARRAY(stress_posix_regex) && stress_continue(args)); i++) {
+		stress_regex_index_shuffle(index, N_REGEXES);
+
+		for (i = 0; LIKELY((i < N_REGEXES) && stress_continue(args)); i++) {
 			double t;
 			regex_t regex;
 			int ret;
+			size_t idx = index[i];
 
-			if (UNLIKELY(failed[i]))
+			if (UNLIKELY(failed[idx]))
 				continue;
 
 			(void)shim_memset(&regex, 0, sizeof(regex));
 			t = stress_time_now();
-			ret = regcomp(&regex, stress_posix_regex[i].regex, REG_EXTENDED);
+			ret = regcomp(&regex, stress_posix_regex[idx].regex, REG_EXTENDED);
 			if (UNLIKELY(ret != 0)) {
-				if (stress_instance_zero(args) && (!failed[i])) {
+				if (stress_instance_zero(args) && (!failed[idx])) {
 					char errbuf[256];
 
-					failed[i] = true;
+					failed[idx] = true;
 					(void)regerror(ret, &regex, errbuf, sizeof(errbuf));
 					pr_inf("%s: failed to compile %s regex '%s', error %s\n",
-						args->name, stress_posix_regex[i].description,
-						stress_posix_regex[i].regex, errbuf);
+						args->name, stress_posix_regex[idx].description,
+						stress_posix_regex[idx].regex, errbuf);
 
 				}
 			} else {
 				size_t j;
 
-				comp_times[i] += stress_time_now() - t;
-				comp_count[i]++;
+				comp_times[idx] += stress_time_now() - t;
+				comp_count[idx]++;
 				succeeded++;
 
 				for (j = 0; j < SIZEOF_ARRAY(stress_regex_text); j++) {
@@ -178,8 +188,8 @@ static int stress_regex(stress_args_t *args)
 					ret = regexec(&regex, stress_regex_text[j], SIZEOF_ARRAY(regmatch), regmatch, 0);
 					if (UNLIKELY(ret))
 						continue;
-					exec_times[i] += stress_time_now() - t;
-					exec_count[i]++;
+					exec_times[idx] += stress_time_now() - t;
+					exec_count[idx]++;
 				}
 				regfree(&regex);
 			}
