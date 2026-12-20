@@ -171,8 +171,8 @@ static void stress_numa_check_maps(
 	(void)fclose(fp);
 }
 
-STRESS_SHUFFLE(stress_numa_shuffle_addr, void *)
-STRESS_SHUFFLE(stress_numa_shuffle_nodes, int)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_numa_shuffle_addr, void *)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_numa_shuffle_nodes, int)
 
 /*
  *  stress_numa()

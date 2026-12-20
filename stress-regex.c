@@ -114,8 +114,6 @@ static double stress_regex_rate(const double t[N_REGEXES], const uint64_t c[N_RE
 	return (t_total > 0.0) ? (double)c_total / t_total : 0.0;
 }
 
-STRESS_SHUFFLE(stress_regex_index_shuffle, size_t)
-
 /*
  *  stress_regex()
  *	stress POSIX regular expressions
@@ -149,7 +147,7 @@ static int stress_regex(stress_args_t *args)
 	do {
 		int succeeded = 0;
 
-		stress_regex_index_shuffle(index, N_REGEXES);
+		stress_shuffle_array_index(index, N_REGEXES);
 
 		for (i = 0; LIKELY((i < N_REGEXES) && stress_continue(args)); i++) {
 			double t;

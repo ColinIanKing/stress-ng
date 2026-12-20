@@ -119,7 +119,7 @@ static void stress_led_info_free(stress_led_info_t *led_info_list)
 	}
 }
 
-STRESS_SHUFFLE(stress_led_shuffle, struct dirent *)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_led_shuffle, struct dirent *)
 
 /*
  *  stress_led_info_get()

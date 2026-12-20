@@ -493,7 +493,7 @@ static int stress_lockmix_contention(
 	return 0;
 }
 
-STRESS_SHUFFLE(stress_lockmix_shuffle, uint8_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_lockmix_shuffle, uint8_t)
 
 /*
  *  stress_lockmix

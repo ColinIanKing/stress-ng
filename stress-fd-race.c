@@ -99,7 +99,7 @@ static int stress_fd_race_close_range_flag(void)
 #endif
 }
 
-STRESS_SHUFFLE(stress_fd_shuffle, int)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_fd_shuffle, int)
 
 /*
  *  stress_fd_race_close_fds()

@@ -85,7 +85,7 @@ typedef struct {
 	int		ret;			/* pthread create return */
 } stress_tlb_numa_pthread_t;
 
-STRESS_SHUFFLE(stress_tlb_numa_shuffle_pages, uint8_t *)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_tlb_numa_shuffle_pages, uint8_t *)
 
 /*
  *  stress_tlb_numa_change_cpu()

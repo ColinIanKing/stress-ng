@@ -168,13 +168,13 @@ static inline ALWAYS_INLINE size_t stress_i2c_devs_get(stress_i2c_dev_t **devs)
  *  stress_i2c_devs_shuffle()
  *  	shuffle i2c devices to mix up ordering
  */
-STRESS_SHUFFLE(stress_i2c_devs_shuffle, stress_i2c_dev_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_i2c_devs_shuffle, stress_i2c_dev_t)
 
 /*
  *  stress_i2c_targetss_shuffle()
  *  	shuffle i2c devices to mix up ordering
  */
-STRESS_SHUFFLE(stress_i2c_targets_shuffle, stress_i2c_target_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_i2c_targets_shuffle, stress_i2c_target_t)
 
 /*
  *  stress_i2c_devs_free()

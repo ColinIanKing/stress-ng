@@ -234,7 +234,7 @@ done:
 	errno = saved_errno;
 }
 
-STRESS_SHUFFLE(stress_signest_shuffle, stress_signal_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_signest_shuffle, stress_signal_t)
 
 static int stress_signest_cmp(const void *p1, const void *p2)
 {

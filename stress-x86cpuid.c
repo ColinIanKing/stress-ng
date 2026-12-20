@@ -116,7 +116,7 @@ static const stress_cpuid_regs_t ALIGN64 stress_cpuid_regs[] = {
 	{ 0xc0000006, 0x00000000, false },	/* Zhaoxin Feature Information */
 };
 
-STRESS_SHUFFLE(stress_x86cpuid_shuffle, uint8_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_x86cpuid_shuffle, uint8_t)
 
 static void OPTIMIZE3 stress_x86cpuid_reorder_regs(const size_t n, stress_cpuid_regs_t *reordered_cpu_regs)
 {

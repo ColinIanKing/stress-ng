@@ -326,7 +326,7 @@ static int stress_cpu_sched_setscheduler(const pid_t pid)
 	return 0;
 }
 
-STRESS_SHUFFLE(stress_sched_pid_shuffle, stress_pid_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_sched_pid_shuffle, stress_pid_t)
 
 /*
  *  stress_cpu_sched_mix_pids()

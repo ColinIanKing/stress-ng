@@ -343,8 +343,6 @@ static inline bool stress_cgroup_is_numeric(const char *str)
 	return (ptr - str) > 1;
 }
 
-STRESS_SHUFFLE(stress_cgroup_shuffle_index, size_t)
-
 /*
  *  stress_cgroup_new_group()
  *	add a new group
@@ -494,7 +492,7 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 				j++;
 			}
 		}
-		stress_cgroup_shuffle_index(index, j);
+		stress_shuffle_array_index(index, j);
 
 		/* Don't shuffle non-NULL value cgroup settings */
 		for (i = 0; i < SIZEOF_ARRAY(values); i++) {

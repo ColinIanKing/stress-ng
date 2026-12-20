@@ -129,10 +129,10 @@ static void OPTIMIZE3 *stress_falsesharing_pthread(void *arg)
 
 #if defined(HAVE_PTHREAD_SETAFFINITY_NP)
 /* shuffle order of available cpus to set affinity to */
-STRESS_SHUFFLE(stress_falsesharing_cpus_shuffle, uint32_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_falsesharing_cpus_shuffle, uint32_t)
 #endif
 /* shuffle atomic address order */
-STRESS_SHUFFLE(stress_falsesharing_shuffle, uint8_t *)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_falsesharing_shuffle, uint8_t *)
 
 /*
  *  stress_falsesharing_exercise()

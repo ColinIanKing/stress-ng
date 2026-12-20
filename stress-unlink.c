@@ -31,8 +31,6 @@ static const stress_help_t help[] = {
 	{ NULL,	NULL,			NULL }
 };
 
-STRESS_SHUFFLE(stress_unlink_shuffle, size_t)
-
 /*
  *  stress_unlink_exercise()
  *	create files, unlink and close them in randomized order
@@ -80,7 +78,7 @@ static void stress_unlink_exercise(
 		fds[i] = -1;
 	}
 
-	stress_unlink_shuffle(idx, UNLINK_FILES);
+	stress_shuffle_array_index(idx, UNLINK_FILES);
 
 	do {
 		for (i = 0; i < UNLINK_FILES; i++)
@@ -146,7 +144,7 @@ retry:
 		metrics->duration += stress_time_now() - t;
 		metrics->count += (double)n;
 
-		stress_unlink_shuffle(idx, mask);
+		stress_shuffle_array_index(idx, mask);
 
 		/*
 		 *  Close all the rest of the opened files

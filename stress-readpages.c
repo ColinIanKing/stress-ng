@@ -221,7 +221,7 @@ static void OPTIMIZE3 stress_readpages_mapping(
 }
 #endif
 
-STRESS_SHUFFLE(stress_readpages_page_shuffle, uintptr_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_readpages_page_shuffle, uintptr_t)
 
 /*
  *  stress_readpages_order_set()
@@ -303,7 +303,7 @@ static size_t OPTIMIZE3 stress_readpages_exercise(
 	return n_pages;
 }
 
-STRESS_SHUFFLE(stress_readpages_mmap_shuffle, stress_mmap_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_readpages_mmap_shuffle, stress_mmap_t)
 
 #if defined(HAVE_SIGLONGJMP)
 /*

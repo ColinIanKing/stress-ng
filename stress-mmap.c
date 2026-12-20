@@ -389,8 +389,6 @@ static void stress_mmap_invalid(
 		(void)stress_munmap_force(ptr, length);
 }
 
-STRESS_SHUFFLE(stress_mmap_index_shuffle, size_t)
-
 /*
  *  stress_mmap_fast_munmap()
  *      individual page unmappings can be very slow, especially with
@@ -662,7 +660,7 @@ retry:
 		 */
 		for (n = 0; n < pages; n++)
 			idx[n] = n;
-		stress_mmap_index_shuffle(idx, n);
+		stress_shuffle_array_index(idx, n);
 
 		for (n = 0; n < pages; n++) {
 			register const size_t page = idx[n];
@@ -698,7 +696,7 @@ retry:
 		/*
 		 *  Step #2, map them back in random order
 		 */
-		stress_mmap_index_shuffle(idx, n);
+		stress_shuffle_array_index(idx, n);
 
 		for (n = 0; n < pages; n++) {
 			register const size_t page = idx[n];

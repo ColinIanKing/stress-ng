@@ -1271,14 +1271,12 @@ static const stress_v4l2_func_t stress_v4l2_funcs[] = {
 #endif
 };
 
-STRESS_SHUFFLE(stress_v4l2_index_shuffle, size_t)
-
 static int stress_v4l2_dev(stress_args_t *args, stress_v4l2_dev_t *dev, size_t *index)
 {
 	size_t i;
 	int fd;
 
-	stress_v4l2_index_shuffle(index, N_STRESS_V4L2_FUNCS);
+	stress_shuffle_array_index(index, N_STRESS_V4L2_FUNCS);
 
 	fd = open(dev->path, O_RDWR);
 	if (fd < 0) {

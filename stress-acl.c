@@ -200,7 +200,7 @@ static inline void stress_acl_free(acl_t *acls, const size_t acl_count)
 	}
 }
 
-STRESS_SHUFFLE(stress_acl_shuffle, acl_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_acl_shuffle, acl_t)
 
 /*
  *  stress_acl_setup()

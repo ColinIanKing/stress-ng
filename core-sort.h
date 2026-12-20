@@ -130,7 +130,7 @@ STRESS_SORT_CMP_REV(int, int)
 #undef STRESS_SORT_CMP_REV
 
 #define STRESS_SHUFFLE(func_name, type)					\
-static inline void ALWAYS_INLINE func_name(type *data, const size_t n)	\
+void func_name(type *data, const size_t n)				\
 {									\
 	register size_t i;						\
 									\
@@ -143,4 +143,7 @@ static inline void ALWAYS_INLINE func_name(type *data, const size_t n)	\
 	}								\
 }
 
+extern void stress_shuffle_array_index(size_t *index, const size_t n);
+
 #endif
+

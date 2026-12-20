@@ -1241,7 +1241,7 @@ static const resource_funcs_t resource_funcs[] = {
 	{ SIZE_MAX, resources_negative_dentry },
 };
 
-STRESS_SHUFFLE(stress_resources_order_shuffle, size_t)
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_resources_order_shuffle, size_t)
 
 static bool stress_resources_continue(void)
 {
