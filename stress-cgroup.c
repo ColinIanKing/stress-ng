@@ -21,6 +21,7 @@
 #include "core-capabilities.h"
 #include "core-killpid.h"
 #include "core-signal.h"
+#include "core-sort.h"
 
 #include <ctype.h>
 #if defined(HAVE_SYS_MOUNT_H)
@@ -342,6 +343,8 @@ static inline bool stress_cgroup_is_numeric(const char *str)
 	return (ptr - str) > 1;
 }
 
+STRESS_SHUFFLE(stress_cgroup_shuffle_index, size_t)
+
 /*
  *  stress_cgroup_new_group()
  *	add a new group
@@ -372,13 +375,18 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 	} else {
 		int status;
 		size_t i;
+		size_t j;
 		char path[PATH_MAX + 64];
 		DIR *dir;
 		struct dirent *de;
-
 		static const stress_cgroup_values_t values[] = {
 			{ "cpu.stat",			NULL },
 			{ "cpu.stat.local",		NULL },
+			{ "cpu.uclamp.min",		"10.0" },
+			{ "cpu.uclamp.min",		"0.0" },
+			{ "cpu.weight",			NULL },
+			{ "cpu.weight.nice",		NULL },
+			{ "cpu.uclamp.max",		"max" },
 			{ "cpu.weight",			"90" },
 			{ "cpu.weight.nice",		"-4" },
 			{ "cpu.max",			NULL },
@@ -388,6 +396,8 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 			{ "cpu.uclamp.max",		"95.0" },
 			{ "cpu.idle",			"1" },
 			{ "cpu.idle",			"0" },
+			{ "cpuset.cpus.effective",	NULL },
+			{ "cpuset.cpus.partition",	NULL },
 			{ "memory.current",		NULL },
 			{ "memory.min",			"1M" },
 			{ "memory.low",			"2M" },
@@ -462,10 +472,12 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 			{ "cgroup.max.descendants",	NULL },
 			{ "cgroup.max.depth",		NULL },
 			{ "cgroup.stat",		NULL },
-			{ "cgroup.pressure",		NULL },
+			{ "cgroup.pressure",		"0" },	/* disable PSI accounting */
+			{ "cgroup.pressure",		"1" },	/* enable PSI accounting  */
 			{ "cgroup.freeze",		"0" },	/* freeze child */
 			{ "cgroup.freeze",		"1" },	/* unfreeze child */
 		};
+		size_t index[SIZEOF_ARRAY(values)];
 
 		/* Parent, exercise child in the cgroup */
 		(void)snprintf(path, sizeof(path), "%s/stress-ng-%" PRIdMAX, realpathname, (intmax_t)pid);
@@ -475,18 +487,36 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 			return;
 		}
 
+		/* Shuffle NULL value cgroup settings */
+		for (i = 0, j = 0; i < SIZEOF_ARRAY(values); i++) {
+			if (values[i].value == NULL) {
+				index[j] = i;
+				j++;
+			}
+		}
+		stress_cgroup_shuffle_index(index, j);
+
+		/* Don't shuffle non-NULL value cgroup settings */
+		for (i = 0; i < SIZEOF_ARRAY(values); i++) {
+			if (values[i].value != NULL) {
+				index[j] = i;
+				j++;
+			}
+		}
+
 		/*
 		 *  Keep moving pid to/from cgroup while read and adjusting cgroup values
 		 */
 		for (i = 0; i < SIZEOF_ARRAY(values); i++) {
 			char filename[PATH_MAX + 64];
+			const size_t idx = index[i];
 
 			stress_cgroup_add_pid(realpathname, pid);
-			(void)snprintf(filename, sizeof(filename), "%s/stress-ng-%" PRIdMAX "/%s", realpathname, (intmax_t)pid, values[i].name);
+			(void)snprintf(filename, sizeof(filename), "%s/stress-ng-%" PRIdMAX "/%s", realpathname, (intmax_t)pid, values[idx].name);
 			stress_cgroup_read(filename);
 
-			if (values[i].value) {
-				(void)stress_fs_file_write(filename, values[i].value, shim_strlen(values[i].value));
+			if (values[idx].value) {
+				(void)stress_fs_file_write(filename, values[idx].value, shim_strlen(values[idx].value));
 				stress_cgroup_read(filename);
 			}
 			stress_cgroup_del_pid(realpathname, pid);
