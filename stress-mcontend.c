@@ -53,12 +53,12 @@ static uint32_t *cpus;
 #endif
 
 /*
- *  page_write_sync()
+ *  stress_mcontend_page_write_sync()
  *	write a whole page of zeros to the backing file and
  *	ensure it is sync'd to disc for mmap'ing to avoid any
  *	bus errors on the mmap.
  */
-static int page_write_sync(const int fd, const size_t page_size)
+static int stress_mcontend_page_write_sync(const int fd, const size_t page_size)
 {
 	char ALIGN64 buffer[256];
 	size_t n = 0;
@@ -78,7 +78,11 @@ static int page_write_sync(const int fd, const size_t page_size)
 	return 0;
 }
 
-static inline OPTIMIZE3 void read64(uint64_t *data)
+/*
+ *  stress_mcontend_read64()
+ *	read 64 bytes using 64 bit reads
+ */
+static inline OPTIMIZE3 void stress_mcontend_read64(uint64_t *data)
 {
 	register uint64_t v;
 	const volatile uint64_t *vdata = data;
@@ -111,7 +115,11 @@ static inline OPTIMIZE3 void read64(uint64_t *data)
 }
 
 #if defined(HAVE_ASM_X86_LFENCE)
-static inline OPTIMIZE3 void read64_lfence(uint64_t *data)
+/*
+ *  stress_mcontend_read64()
+ *	read 64 bytes using lfences and 64 bit reads
+ */
+static inline OPTIMIZE3 void stress_mcontend_read64_lfence(uint64_t *data)
 {
 	register uint64_t v;
 	const volatile uint64_t *vdata = data;
@@ -150,17 +158,17 @@ static inline OPTIMIZE3 void read64_lfence(uint64_t *data)
 	stress_asm_mb();
 }
 #else
-static inline void read64_lfence(uint64_t *data)
+static inline void stress_mcontend_read64_lfence(uint64_t *data)
 {
 	(void)data;
 }
 #endif
 
 /*
- *  stress_memory_contend()
- *	read a proc file
+ *  stress_mcontend_exercise()
+ *	perform orderly memory writes
  */
-static inline OPTIMIZE3 void stress_memory_contend(const stress_pthread_args_t *pa)
+static inline OPTIMIZE3 void stress_mcontend_exercise(const stress_pthread_args_t *pa)
 {
 	uint64_t **mappings = (uint64_t **)pa->data;
 	volatile uint64_t *vdata0 = mappings[0];
@@ -202,13 +210,13 @@ static inline OPTIMIZE3 void stress_memory_contend(const stress_pthread_args_t *
 		stress_asm_mb();
 		vdata1[7] = (uint64_t)i;
 		stress_asm_mb();
-		read64(data0);
+		stress_mcontend_read64(data0);
 		stress_asm_mb();
-		read64(data1);
+		stress_mcontend_read64(data1);
 		stress_asm_mb();
-		read64_lfence(data0);
+		stress_mcontend_read64_lfence(data0);
 		stress_asm_mb();
-		read64_lfence(data1);
+		stress_mcontend_read64_lfence(data1);
 		stress_asm_mb();
 	}
 
@@ -261,9 +269,9 @@ static inline OPTIMIZE3 void stress_memory_contend(const stress_pthread_args_t *
 		vdata1[7] = (uint64_t)i;
 		shim_mfence();
 		stress_asm_mb();
-		read64(data0);
+		stress_mcontend_read64(data0);
 		stress_asm_mb();
-		read64(data1);
+		stress_mcontend_read64(data1);
 		stress_asm_mb();
 	}
 
@@ -304,9 +312,9 @@ static inline OPTIMIZE3 void stress_memory_contend(const stress_pthread_args_t *
 		stress_asm_mb();
 		shim_clflush(data1);
 		stress_asm_mb();
-		read64(data0);
+		stress_mcontend_read64(data0);
 		stress_asm_mb();
-		read64(data1);
+		stress_mcontend_read64(data1);
 		stress_asm_mb();
 	}
 
@@ -361,9 +369,9 @@ static inline OPTIMIZE3 void stress_memory_contend(const stress_pthread_args_t *
 		vdata1[7] = (uint64_t)i;
 		stress_asm_x86_pause();
 		stress_asm_mb();
-		read64(data0);
+		stress_mcontend_read64(data0);
 		stress_asm_mb();
-		read64(data1);
+		stress_mcontend_read64(data1);
 		stress_asm_mb();
 	}
 #endif
@@ -400,9 +408,9 @@ static inline OPTIMIZE3 void stress_memory_contend(const stress_pthread_args_t *
 		stress_asm_mb();
 		vdata1[7] = (uint64_t)i;
 		stress_asm_mb();
-		read64(data0);
+		stress_mcontend_read64(data0);
 		stress_asm_mb();
-		read64(data1);
+		stress_mcontend_read64(data1);
 		stress_asm_mb();
 	}
 	(void)stress_cpu_cache_data_flush((void *)data0, 64);
@@ -410,9 +418,9 @@ static inline OPTIMIZE3 void stress_memory_contend(const stress_pthread_args_t *
 }
 
 /*
- *  stress_memory_contend_thread
+ *  stress_mcontend_thread
  */
-static void *stress_memory_contend_thread(void *arg)
+static void *stress_mcontend_thread(void *arg)
 {
 	const stress_pthread_args_t *pa = (const stress_pthread_args_t *)arg;
 
@@ -425,7 +433,7 @@ static void *stress_memory_contend_thread(void *arg)
 	stress_random_small_sleep();
 
 	while (LIKELY(stress_continue_flag())) {
-		stress_memory_contend(pa);
+		stress_mcontend_exercise(pa);
 
 #if defined(HAVE_SCHED_SETAFFINITY)
 		if (n_cpus > 0) {
@@ -492,7 +500,7 @@ static int stress_mcontend(stress_args_t *args)
 	}
 	(void)shim_unlink(filename);
 
-	rc = page_write_sync(fd, page_size);
+	rc = stress_mcontend_page_write_sync(fd, page_size);
 	if (rc < 0) {
 		pr_inf("%s: mmap backing file write failed, errno=%d (%s)\n",
 			args->name, errno, strerror(errno));
@@ -570,11 +578,11 @@ static int stress_mcontend(stress_args_t *args)
 	pa.data = data;
 	for (i = 0; i < MAX_READ_THREADS; i++) {
 		ret[i] = pthread_create(&pthreads[i], NULL,
-				stress_memory_contend_thread, &pa);
+				stress_mcontend_thread, &pa);
 	}
 
 	do {
-		stress_memory_contend(&pa);
+		stress_mcontend_exercise(&pa);
 #if defined(HAVE_MSYNC)
 		(void)msync(data[0], page_size, MS_ASYNC);
 		(void)msync(data[1], page_size, MS_ASYNC);
