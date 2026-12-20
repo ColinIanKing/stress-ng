@@ -570,7 +570,7 @@ static int COLD stress_stats_hash_table_alloc(void)
 {
 	stress_stats_hash.size = (size_t)stress_prime64_next_get((uint64_t)stress_stressor_list.n_instances);
 	stress_stats_hash.table = (stress_stats_t **)calloc(stress_stats_hash.size, sizeof(*stress_stats_hash.table));
-	if (UNLIKELY(!stress_stats_hash.table)) {
+	if (UNLIKELY(stress_stats_hash.table == NULL)) {
 		pr_err("failed to allocate %zu sized stats hash table\n", stress_stats_hash.size);
 		return -1;
 	}
@@ -940,11 +940,11 @@ static void MLOCKED_TEXT stress_stats_handler(int signum)
 	*hdr = '\0';
 	ret = snprintf(buffer, sizeof(buffer), "%s: info:  [%" PRIdMAX "] ",
 		g_prog_name, (intmax_t)getpid());
-	if (ret > 0) {
+	if (LIKELY(ret > 0)) {
 		hdr += ret;
 		len += ret;
 	}
-	if (stress_load_average_get(&load_average_info) == 0) {
+	if (LIKELY(stress_load_average_get(&load_average_info) == 0)) {
 		ret = snprintf(hdr, sizeof(buffer) - len,
 			"Load Average: %.2f %.2f %.2f\n",
 			load_average_info.min1,
@@ -988,9 +988,9 @@ static int COLD stress_handler_set(const char *stress, const bool child)
 #if defined(SA_SIGINFO)
 	struct sigaction sa;
 #endif
-	if (stress_signal_handler(stress, SIGINT, stress_sigint_handler, NULL) < 0)
+	if (UNLIKELY(stress_signal_handler(stress, SIGINT, stress_sigint_handler, NULL) < 0))
 		return -1;
-	if (stress_signal_handler(stress, SIGHUP, stress_sigint_handler, NULL) < 0)
+	if (UNLIKELY(stress_signal_handler(stress, SIGHUP, stress_sigint_handler, NULL) < 0))
 		return -1;
 #if defined(SIGUSR2)
 	if (!child) {
@@ -1741,7 +1741,7 @@ static void stress_log_time(
 	double fractional;
 	double integral;
 
-	if (shim_localtime_r(&t, &tm)) {
+	if (LIKELY(shim_localtime_r(&t, &tm) != NULL)) {
 		fractional = modf(whence, &integral) * 100.0;
 		/* format stressor tag HH:MM:SS.HS YYYY:MM:DD */
 		pr_dbg("%s: %s %2.2d:%2.2d:%2.2d.%2.0f %4.4d:%2.2d:%2.2d\n",
@@ -1880,7 +1880,7 @@ static int MLOCKED_TEXT stress_child_run(
 			time_t t = sigalrm_info.when.tv_sec;
 			struct tm tm;
 
-			if (shim_localtime_r(&t, &tm)) {
+			if (LIKELY(shim_localtime_r(&t, &tm) != NULL)) {
 				pr_dbg("%s: terminated by SIGALRM externally at %2.2d:%2.2d:%2.2d.%2.2ld by user %" PRIdMAX "\n",
 					name,
 					tm.tm_hour, tm.tm_min, tm.tm_sec,
@@ -2059,7 +2059,7 @@ again:
 			switch (pid) {
 			case -1:
 				stats->s_pid.reaped = true;
-				if (errno == EAGAIN) {
+				if (UNLIKELY(errno == EAGAIN)) {
 					(void)shim_usleep(100000);
 					goto again;
 				}
@@ -2167,7 +2167,7 @@ static int COLD stress_stressors_show(void)
 			previous = true;
 			if (LIKELY(buffer_len >= 0)) {
 				newstr = (char *)realloc(str, (size_t)(len + buffer_len + 1));
-				if (!newstr) {
+				if (UNLIKELY(newstr == NULL)) {
 					pr_err("cannot allocate %zu byte temporary buffer%s\n",
 						(size_t)(len + buffer_len + 1),
 						stress_memory_free_get());
@@ -2199,7 +2199,7 @@ static void COLD stress_exit_status_type(const char *name, const size_t type)
 	uint32_t n = 0;
 
 	str = (char *)malloc(1);
-	if (!str)
+	if (UNLIKELY(str == NULL))
 		return;
 	*str = '\0';
 
@@ -2215,7 +2215,7 @@ static void COLD stress_exit_status_type(const char *name, const size_t type)
 				item->stressor->name, count);
 			buf_len = shim_strnlen(buf, sizeof(buf));
 			new_str = (char *)realloc(str, str_len + buf_len);
-			if (!new_str) {
+			if (UNLIKELY(new_str == NULL)) {
 				free(str);
 				return;
 			}
@@ -2467,7 +2467,7 @@ static void COLD stress_exercise_dump(FILE *yaml)
 				}
 
 				array = (char **)calloc(n, sizeof(*array));
-				if (!array)
+				if (UNLIKELY(array == NULL))
 					continue;
 
 				for (n = 0, i = 0; exercises[i].name; i++) {
@@ -2480,7 +2480,7 @@ static void COLD stress_exercise_dump(FILE *yaml)
 				shim_qsort(array, n, sizeof(*array), stress_sort_cmp_str);
 
 				str = (char *)calloc(len, sizeof(*str));
-				if (!str) {
+				if (UNLIKELY(str == NULL)) {
 					free(array);
 					continue;
 				}
@@ -2956,7 +2956,7 @@ static void COLD stress_times_dump(
 	if (!(g_opt_flags & OPT_FLAGS_TIMES))
 		return;
 
-	if (times(&buf) == (clock_t)-1) {
+	if (UNLIKELY(times(&buf) == (clock_t)-1)) {
 		pr_err("cannot get run time information, errno=%d (%s)\n",
 			errno, strerror(errno));
 		return;
@@ -3014,7 +3014,7 @@ static void COLD stress_args_log(int argc, char **argv)
 	const uid_t uid = getuid();
 
 	arglen = (size_t *)calloc((size_t)argc, sizeof(*arglen));
-	if (!arglen)
+	if (UNLIKELY(arglen == NULL))
 		return;
 
 	for (buflen = 0, i = 0; i < (size_t)argc; i++) {
@@ -3023,7 +3023,7 @@ static void COLD stress_args_log(int argc, char **argv)
 	}
 
 	buf = (char *)calloc(buflen, sizeof(*buf));
-	if (!buf) {
+	if (UNLIKELY(buf == NULL)) {
 		free(arglen);
 		return;
 	}
@@ -3059,7 +3059,7 @@ void COLD stress_system_memory_info_log(void)
 	struct sysinfo info;
 
 	(void)shim_memset(&info, 0, sizeof(info));
-	if (sysinfo(&info) == 0) {
+	if (LIKELY(sysinfo(&info) == 0)) {
 		shim_syslog(LOG_INFO, "memory (MB): total %.2f, "
 			"free %.2f, "
 			"shared %.2f, "
@@ -3087,7 +3087,7 @@ static inline void COLD stress_system_info_log(void)
     defined(HAVE_SYSLOG_H)
 	struct utsname buf;
 
-	if (uname(&buf) >= 0) {
+	if (LIKELY(uname(&buf) >= 0)) {
 		shim_syslog(LOG_INFO, "system: '%s' %s %s %s %s\n",
 			buf.nodename,
 			buf.sysname,
@@ -3110,7 +3110,7 @@ static void * COLD stress_page_mmap(
 	void *ptr;
 
 	ptr = stress_mmap_anon_shared(page_size, prot);
-	if (ptr == MAP_FAILED) {
+	if (UNLIKELY(ptr == MAP_FAILED)) {
 		pr_err("cannot mmap %s %zu byte shared page%s, errno=%d (%s)\n",
 			prot_str, page_size, stress_memory_free_get(),
 			errno, strerror(errno));
@@ -3135,7 +3135,7 @@ static inline void COLD stress_shared_mmap(void)
 #endif
 
 	g_shared = (stress_shared_t *)stress_mmap_anon_shared(sz,  PROT_READ | PROT_WRITE);
-	if (g_shared == MAP_FAILED) {
+	if (UNLIKELY(g_shared == MAP_FAILED)) {
 		pr_err("mmap %zu byte shared memory region failed%s, errno=%d (%s)\n",
 			sz, stress_memory_free_get(), errno, strerror(errno));
 		stress_stressor_list_free();
@@ -3185,13 +3185,13 @@ STRESS_PRAGMA_POP
 		new_last_page = mmap(last_page, page_size, PROT_NONE,
 			MAP_SHARED | MAP_ANON | MAP_FIXED, -1, 0);
 		/* Failed, retry read-only */
-		if (new_last_page == MAP_FAILED)
+		if (UNLIKELY(new_last_page == MAP_FAILED))
 			new_last_page = mmap(last_page, page_size, PROT_READ,
 				MAP_SHARED | MAP_ANON | MAP_FIXED, -1, 0);
 		/* Can't remap, bump length down a page */
-		if (new_last_page == MAP_FAILED)
+		if (UNLIKELY(new_last_page == MAP_FAILED))
 			g_shared->length -= page_size;
-		if (new_last_page != MAP_FAILED)
+		if (LIKELY(new_last_page != MAP_FAILED))
 			stress_memory_anon_name_set(last_page, page_size,  "g_shared_guard");
 	}
 #endif
@@ -3202,17 +3202,17 @@ STRESS_PRAGMA_POP
 	 *  processes
 	 */
 	g_shared->mapped.page_none = stress_page_mmap(PROT_NONE, "PROT_NONE", page_size);
-	if (g_shared->mapped.page_none == MAP_FAILED)
+	if (UNLIKELY(g_shared->mapped.page_none == MAP_FAILED))
 		goto err_unmap_shared;
 	stress_memory_anon_name_set(g_shared->mapped.page_none, page_size, "mapped-none");
 
 	g_shared->mapped.page_ro = stress_page_mmap(PROT_READ, "PROT_READ", page_size);
-	if (g_shared->mapped.page_ro == MAP_FAILED)
+	if (UNLIKELY(g_shared->mapped.page_ro == MAP_FAILED))
 		goto err_unmap_page_none;
 	stress_memory_anon_name_set(g_shared->mapped.page_ro, page_size, "mapped-ro");
 
 	g_shared->mapped.page_wo = stress_page_mmap(PROT_WRITE, "PROT_WRITE", page_size);
-	if (g_shared->mapped.page_wo == MAP_FAILED)
+	if (UNLIKELY(g_shared->mapped.page_wo == MAP_FAILED))
 		goto err_unmap_page_ro;
 	stress_memory_anon_name_set(g_shared->mapped.page_wo, page_size, "mapped-wo");
 
@@ -3285,7 +3285,7 @@ static inline void COLD stress_shared_mmap_misc(void)
 	 */
 	sz = sizeof(stress_checksum_t) * n_instances;
 	g_shared->checksum.checksums = (stress_checksum_t *)stress_mmap_anon_shared(sz, PROT_READ | PROT_WRITE);
-	if (g_shared->checksum.checksums == MAP_FAILED) {
+	if (UNLIKELY(g_shared->checksum.checksums == MAP_FAILED)) {
 		pr_err("mmap %zu byte checksums failed%s, errno=%d (%s)\n",
 			sz, stress_memory_free_get(),
 			errno, strerror(errno));
@@ -3301,7 +3301,7 @@ static inline void COLD stress_shared_mmap_misc(void)
 	 */
 	sz = sizeof(stress_stats_t) * n_instances;
 	g_shared->stat.stats = (stress_stats_t *)stress_mmap_anon_shared(sz, PROT_READ | PROT_WRITE);
-	if (g_shared->stat.stats == MAP_FAILED) {
+	if (UNLIKELY(g_shared->stat.stats == MAP_FAILED)) {
 		pr_err("mmap %zu byte stats array failed%s, errno=%d (%s)\n",
 			sz, stress_memory_free_get(),
 			errno, strerror(errno));
@@ -3433,7 +3433,7 @@ static stress_list_item_t *stress_stressor_list_item_add(
 	stress_list_item_t *item;
 
 	item = (stress_list_item_t *)calloc(1, sizeof(*item));
-	if (!item) {
+	if (UNLIKELY(item == NULL)) {
 		(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 			sizeof(*item), stress_memory_free_get());
 		exit(EXIT_FAILURE);
@@ -3581,11 +3581,11 @@ static inline int COLD stress_stats_buffers_setup(void)
 		n = (n == 0) ? STRESS_METRICS_ITEMS_DEFAULT_SIZE : n;
 
 		mi = (stress_metrics_info_t *)stress_shared_heap_malloc(sizeof(*mi));
-		if (!mi)
+		if (UNLIKELY(mi == NULL))
 			return -1;
 		sz = n * sizeof(*mi->metrics_desc);
 		mi->metrics_desc = (stress_metrics_desc_t *)stress_shared_heap_malloc(sz);
-		if (!mi->metrics_desc)
+		if (UNLIKELY(mi->metrics_desc == NULL))
 			return -1;
 		mi->num_metrics_items = 0;
 		mi->max_metrics_items = n;
@@ -3598,7 +3598,7 @@ static inline int COLD stress_stats_buffers_setup(void)
 			item->metrics_info = mi;
 			sz = n * sizeof(*stats->metrics_values);
 			stats->metrics_values = (double *)stress_shared_heap_malloc(sz);
-			if (!stats->metrics_values)
+			if (UNLIKELY(stats->metrics_values == NULL))
 				return -1;
 			for (j = 0; j < n; j++) {
 				stats->metrics_values[j] = 0.0;
@@ -3642,7 +3642,7 @@ static bool COLD stress_with(const int32_t instances)
 			exit(EXIT_FAILURE);
 		}
 		item = stress_stressor_list_item_add(&stressors[i], instances);
-		if (!item) {
+		if (UNLIKELY(item == NULL)) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 				sizeof(*item), stress_memory_free_get());
 			free(dup_with);
@@ -3694,7 +3694,7 @@ static void COLD stress_stressors_random_enable(void)
 		pr_silent(false);
 
 		item = stress_stressor_list_item_add(&stressors[j], 1);
-		if (!item) {
+		if (UNLIKELY(item == NULL)) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 				sizeof(*item), stress_memory_free_get());
 			exit(EXIT_FAILURE);
@@ -3722,7 +3722,7 @@ static void COLD stress_stressors_enable(const int32_t instances)
 	for (i = 0; i < SIZEOF_ARRAY(stressors); i++) {
 		const stress_list_item_t *item = stress_stressor_list_item_add(&stressors[i], instances);
 
-		if (!item) {
+		if (UNLIKELY(item == NULL)) {
 			(void)fprintf(stderr, "allocate %zu byte stressor state info failed%s\n",
 				sizeof(*item), stress_memory_free_get());
 			exit(EXIT_FAILURE);
@@ -3917,7 +3917,7 @@ static void COLD stress_exercises_features_unique(
 				stress_feature_tree_t *node;
 
 				node = (stress_feature_tree_t *)calloc(1, sizeof(*node));
-				if (!node)
+				if (UNLIKELY(node == NULL))
 					break;
 				node->name = name;
 				stress_feature_tree_insert(&root, node);
@@ -3927,7 +3927,7 @@ static void COLD stress_exercises_features_unique(
 	}
 
 	str = (char *)calloc(len, sizeof(*str));
-	if (!str) {
+	if (UNLIKELY(str == NULL)) {
 		(void)fprintf(stderr, "option %s feature '%s' not known\n", opt, feature);
 		return;
 	}
@@ -3972,7 +3972,7 @@ static void COLD stress_exercises_detail_show(
 				continue;
 
 			array = (char **)calloc(n, sizeof(*array));
-			if (!array)
+			if (UNLIKELY(array == NULL))
 				continue;
 
 			for (n = 0, i = 0; exercises[i].name; i++) {
@@ -3985,7 +3985,7 @@ static void COLD stress_exercises_detail_show(
 			shim_qsort(array, n, sizeof(*array), stress_sort_cmp_str);
 
 			newstr = (char *)calloc(len, sizeof(*newstr));
-			if (!newstr) {
+			if (UNLIKELY(newstr == NULL)) {
 				free(array);
 				continue;
 			}
@@ -4264,7 +4264,7 @@ static COLD void stress_stats_alloc(stress_stats_t ***stats, const int32_t n)
 		exit(EXIT_FAILURE);
 	}
 	*stats = (stress_stats_t **)calloc((size_t)n, sizeof(stress_stats_t *));
-	if (!*stats) {
+	if (UNLIKELY(*stats == NULL)) {
 		pr_err("allocate stats array of %" PRId32 " elements failed%s\n",
 			n, stress_memory_free_get());
 		stress_stressor_list_free();
@@ -4364,7 +4364,7 @@ static inline void stress_sequential_run(
 			t_finish = time(NULL);
 			t_finish += g_opt_timeout * ((108 * (total_run - run)) / 100);
 			t_finish += opt_pause * (total_run - run - 1);
-			if (shim_localtime_r(&t_finish, &tm_finish))
+			if (LIKELY(shim_localtime_r(&t_finish, &tm_finish) != NULL))
 				(void)strftime(finish, sizeof(finish), "%T %F", &tm_finish);
 			else
 				*finish = '\0';
@@ -4644,14 +4644,14 @@ int main(int argc, char **argv, char **envp)
 	(void)stress_memory_page_size_get();
 	stress_stressor_defaults_set();
 
-	if (stress_cpus_configured_get() < 0) {
+	if (UNLIKELY(stress_cpus_configured_get() < 0)) {
 		pr_err("sysconf failed, number of cpus configured unknown, errno=%d: (%s)\n",
 			errno, strerror(errno));
 		ret = EXIT_FAILURE;
 		goto exit_settings_free;
 	}
 	ticks_per_sec = stress_ticks_per_second_get();
-	if (ticks_per_sec < 0) {
+	if (UNLIKELY(ticks_per_sec < 0)) {
 		pr_err("sysconf failed, clock ticks per second unknown, errno=%d (%s)\n",
 			errno, strerror(errno));
 		ret = EXIT_FAILURE;
@@ -4862,9 +4862,9 @@ int main(int argc, char **argv, char **envp)
 
 	/* Enable signal handers */
 	for (i = 0; i < SIZEOF_ARRAY(stress_signal_map); i++) {
-		if (stress_signal_handler("stress-ng",
+		if (UNLIKELY(stress_signal_handler("stress-ng",
 				stress_signal_map[i].signum,
-				stress_signal_map[i].handler, NULL) < 0) {
+				stress_signal_map[i].handler, NULL) < 0)) {
 			ret = EXIT_FAILURE;
 			goto exit_shared_unmap;
 		}
@@ -4901,26 +4901,26 @@ int main(int argc, char **argv, char **envp)
 		goto exit_shared_unmap;
 	}
 
-	if (stress_lock_mem_map() < 0) {
+	if (UNLIKELY(stress_lock_mem_map() < 0)) {
 		pr_err("failed to create lock memory\n");
 		ret = EXIT_FAILURE;
 		goto exit_shared_unmap;
 	}
 
-	if (!stress_shared_heap_init(stressor_stats_size())) {
+	if (UNLIKELY(stress_shared_heap_init(stressor_stats_size()) == NULL)) {
 		pr_err("failed to create shared heap\n");
 		ret = EXIT_FAILURE;
 		goto exit_lock_mem_unmap;
 	}
 
 	/* Now initialize pr_* lock mechanism */
-	if (stress_global_lock_create() < 0) {
+	if (UNLIKELY(stress_global_lock_create() < 0)) {
 		ret = EXIT_FAILURE;
 		goto exit_lock_destroy;
 	}
 
 	/* Assign stressors with shared stats memory */
-	if (stress_stats_buffers_setup() < 0) {
+	if (UNLIKELY(stress_stats_buffers_setup() < 0)) {
 		pr_err("failed to create shared statistics arrays\n");
 		ret = EXIT_FAILURE;
 		goto exit_lock_destroy;
@@ -4935,7 +4935,7 @@ int main(int argc, char **argv, char **envp)
 	(void)stress_setting_get("cache-level", &g_shared->mem_cache.level);
 	g_shared->mem_cache.ways = 0;
 	(void)stress_setting_get("cache-ways", &g_shared->mem_cache.ways);
-	if (stress_shared_cache_alloc("shared cache allocate") < 0) {
+	if (UNLIKELY(stress_shared_cache_alloc("shared cache allocate") < 0)) {
 		ret = EXIT_FAILURE;
 		goto exit_shared_unmap;
 	}
@@ -4985,7 +4985,7 @@ int main(int argc, char **argv, char **envp)
 	stress_resctrl_init();
 
 	/* Allocate hash table for stats -> stressor mapping */
-	if (stress_stats_hash_table_alloc() < 0) {
+	if (UNLIKELY(stress_stats_hash_table_alloc() < 0)) {
 		ret = EXIT_FAILURE;
 		goto exit_resctrl;
 	}
