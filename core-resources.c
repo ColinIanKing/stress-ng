@@ -696,7 +696,7 @@ static void resources_timer(
 	switch (cmd) {
 	case RESOURCE_CMD_INIT:
 		r->timer_ret = -1;
-		r->timer_id = NULL;
+		(void)shim_memset(&r->timer_id, 0, sizeof(r->timer_id));
 		break;
 	case RESOURCE_CMD_ALLOC:
 		(void)sigemptyset(&mask);
@@ -719,7 +719,7 @@ static void resources_timer(
 		(void)sigaddset(&mask, SIGRTMIN);
 		(void)sigprocmask(SIG_UNBLOCK, &mask, NULL);
 		r->timer_ret = -1;
-		r->timer_id = NULL;
+		(void)shim_memset(&r->timer_id, 0, sizeof(r->timer_id));
 		break;
 	default:
 		break;
