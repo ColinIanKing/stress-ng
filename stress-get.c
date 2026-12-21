@@ -21,6 +21,7 @@
 #include "core-builtin.h"
 #include "core-capabilities.h"
 #include "core-mounts.h"
+#include "core-sort.h"
 
 #include <math.h>
 #include <time.h>
@@ -58,6 +59,7 @@
 
 #define GIDS_MAX 	(1024)
 #define MOUNTS_MAX	(256)
+#define N_GET_FUNCS	SIZEOF_ARRAY(stress_get_funcs)
 
 typedef int (*stress_get_func_t)(stress_args_t *args);
 
@@ -1062,6 +1064,7 @@ static int stress_get(stress_args_t *args)
 	CLOBBERED int rc = EXIT_SUCCESS;
 	bool get_slow_sync = false;
 	size_t i = 0;
+	size_t index[N_GET_FUNCS];
 
 	(void)stress_setting_get("get-slow-sync", &get_slow_sync);
 
@@ -1080,17 +1083,22 @@ static int stress_get(stress_args_t *args)
 	stress_sync_start_wait(args);
 	stress_proc_state_set(args->name, STRESS_STATE_RUN);
 
+	for (i = 0; i < N_GET_FUNCS; i++)
+		index[i] = i;
+
 	i = 0;
 
 	do {
+		stress_shuffle_array_index(index, N_GET_FUNCS);
+
 		if (get_slow_sync) {
-			i = (size_t)(round(stress_time_now() * 10.0)) % SIZEOF_ARRAY(stress_get_funcs);
+			i = (size_t)(round(stress_time_now() * 10.0)) % N_GET_FUNCS;
 		} else {
 			i++;
-			if (i >= SIZEOF_ARRAY(stress_get_funcs))
+			if (i >= N_GET_FUNCS)
 				i = 0;
 		}
-		stress_get_funcs[i](args);
+		stress_get_funcs[index[i]](args);
 		stress_bogo_inc(args);
 	} while (stress_continue(args));
 
