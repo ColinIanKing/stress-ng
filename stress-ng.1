@@ -73,7 +73,7 @@ down, consume more power as well as changing the balance of user time verses
 system time used depending on the type of stressor being used. Specifically,
 this option enables random madvise for memory mappings/unmappings (potentially
 causing excess swap activity), force memory mapped pages to be physically
-resident, change CPU affinity of stressor processes and where possible maximimize
+resident, change CPU affinity of stressor processes and where possible maximize
 CPU P-states and CPU frequencies.
 .TP
 .B \-a N, \-\-all N, \-\-parallel N
@@ -1296,7 +1296,7 @@ affinity can contribute to poor cache behaviour and high context switch rate.
 .B \-\-affinity\-delay N
 delay for N nanoseconds before changing affinity to the next CPU.
 The delay will spin on CPU scheduling yield operations for N nanoseconds
-before the process is moved to another CPU. The default is 0 nanosconds.
+before the process is moved to another CPU. The default is 0 nanoseconds.
 .TP
 .B \-\-affinity\-ops N
 stop affinity workers after N bogo affinity operations.
@@ -1730,7 +1730,7 @@ start N workers that randomly branch to 1024 randomly selected locations and
 hence exercise the CPU branch prediction logic.
 .TP
 .B \-\-branch\-jumps [ 64 | 128 | 256 | 512 | 1024 | 2048 ]
-specify maximum number of jump tagrgets to use. Larger values increase
+specify maximum number of jump targets to use. Larger values increase
 the potential for higher branch miss rates.
 .TP
 .B \-\-branch\-ops N
@@ -2502,7 +2502,7 @@ T}
 parity	T{
 compute parity using various methods from the Standford Bit Twiddling Hacks.
 Methods employed are: the na\[:i]ve way, the na\[:i]ve way with the Brian
-Kernigan bit counting optimisation, the multiply way, the parallel way,
+Kernighan bit counting optimisation, the multiply way, the parallel way,
 the lookup table ways (2 variations) and using the __builtin_parity(3) function.
 T}
 phi	T{
@@ -2542,7 +2542,7 @@ sieve	T{
 find the first 10000 prime numbers using the sieve of Eratosthenes.
 T}
 stats	T{
-calculate minimum, maximum, arithmetic mean, geometric mean, harmoninc mean
+calculate minimum, maximum, arithmetic mean, geometric mean, harmonic mean
 and standard deviation on 250 randomly generated positive double precision
 values.
 T}
@@ -2830,7 +2830,7 @@ artificially mimics very heavy daemon system stress.
 .TP
 .B \-\-daemon\-bloat N
 specify daemon's memory mapping bloat size in bytes. This simulates memory usage
-by a deameon process, default is zero (no memory mapping), range 4K to 64MB.
+by a daemon process, default is zero (no memory mapping), range 4K to 64MB.
 .TP
 .B \-\-daemon\-ops N
 stop daemon workers after N daemons have been created.
@@ -2930,7 +2930,7 @@ select the system call method of creating negative dentries, by default 'all'
 will cycle through all the methods.
 .TP
 .B \-\-dentrycache\-ops N
-stop after N non-existtent files are accessed.
+stop after N non-existent files are accessed.
 .RE
 .TP
 .B /dev stressor
@@ -3438,14 +3438,14 @@ enable random CPU affinity changing of pthreads.
 .B \-\-falsesharing\-ms N
 set the per pthread run duration to N milliseconds, the default is 100. Range
 100 to 1000. Making this larger may improve accuracy of the metrics but requires
-a longer run time to coveral all CPUs. Setting this smaller will reduce accuracy
+a longer run time to cover all CPUs. Setting this smaller will reduce accuracy
 with larger share of run time will be related to pthread creation, synchronization
 and deletion.
 .TP
 .B \-\-falsesharing\-ops N
 stop after N falsesharing bogo operations.
 .TP
-.B \-\-falsesahring\-stride N
+.B \-\-falsesharing\-stride N
 specify stride in bytes between adjacent atomic add operations. A stride of
 1 is the default (totally adjacent memory), range 1 to 256. A value of 0 will
 default to the L1 cache line size. A cache line sized stride will minimize
@@ -3597,7 +3597,7 @@ exercise /proc files for race conditions.
 start N workers that use a search a sorted array of 32 bit
 integers using a Fibonacci search. A Fibonacci search is similar to a bsearch
 except that it uses the Fibonacci series to divide the search into unequal sized spaces. It
-avoids the costly division operator found in bsearches and examines closer elements on each
+avoids the costly division operator found in bsearch and examines closer elements on each
 search step so there is a slight compute and cache advantage over bsearch.
 By default, there are 65536 elements in the array.
 This is a useful method to exercise random access of memory and processor cache.
@@ -3743,7 +3743,7 @@ default of 64.
 .B \-\-filerace\-procs N
 specify the number of child processes per worker to spawn to exercise the
 file racing. Note that the main stressor process plus the the child processes
-makes up the total number of concurrent processes runniner per stressor instance.
+makes up the total number of concurrent processes running per stressor instance.
 The range is 1 to 64, with a default of 7.
 .TP
 .B \-\-filerace\-ops N
@@ -4474,13 +4474,13 @@ jenkin	T{
 Jenkin's integer hash
 T}
 kandr	T{
-Kernighan and Richie's multiply by 31 and add hash from "The C Programming Language", 2nd Edition
+Kernighan and Ritchie's multiply by 31 and add hash from "The C Programming Language", 2nd Edition
 T}
 knuth	T{
 Donald E. Knuth's hash from "The Art Of Computer Programming", Volume 3, chapter 6.4
 T}
 loselose	T{
-Kernighan and Richie's simple hash from "The C Programming Language", 1st Edition
+Kernighan and Ritchie's simple hash from "The C Programming Language", 1st Edition
 T}
 mid5	T{
 xor shift hash of the middle 5 characters of the string. Designed by Colin Ian King
@@ -4721,7 +4721,7 @@ overhead in zero'ing new pages when the huge pages are merged.
 .TP
 .B -\-hugepage\-method [ forward | random | reverse ]
 select method of selecting the next non-hugepage page to split; forward selects
-pages working forwards through memory, random selects pages randonly and reverse
+pages working forwards through memory, random selects pages randomly and reverse
 selects pages working in reverse through memory. The default is random.
 .TP
 .B \-\-hugepage\-num N
@@ -4856,7 +4856,7 @@ stop after N bogo idle page operations.
 .B \-\-inode\-flags N
 start N workers that exercise inode flags using the FS_IOC_GETFLAGS and
 FS_IOC_SETFLAGS ioctl(2) and inode attributes using file_getattr(2) and
-file_getatt(2). This attempts to apply all the available inode
+file_setattr(2). This attempts to apply all the available inode
 flags onto a directory and file even if the underlying file system may not
 support these flags (errors are just ignored). Each worker runs 4 threads
 that exercise the flags on the same directory and file to try to force
@@ -5345,7 +5345,7 @@ of the 4 cache geometric parameters, these are as follows:
 specify the level 1 cache line size (in bytes)
 .TP
 .B \-\-l1cache\-method [ forward | random | reverse ]
-select the method of exercising a l1cache sized buffer. Optionas are
+select the method of exercising a l1cache sized buffer. Options are
 forward scan, random pick of random bytes to exercise, and reverse scans in reverse.
 The default is the forward scan.
 .TP
@@ -7586,7 +7586,7 @@ assign memory mapped pages to randomly selected NUMA nodes. This is disabled
 for systems that do not support NUMA.
 .TP
 .B \-\-pagemove\-ops N
-stop after N pagemove shuffling operations, where suffling all the pages in
+stop after N pagemove shuffling operations, where shuffling all the pages in
 the mmap'd region is equivalent to 1 bogo-operation.
 .RE
 .TP
@@ -7598,7 +7598,7 @@ start N workers that exercise memory mapping of batches of single single pages
 at randomly chosen addresses.  Where possible, MAP_FIXED_NOREPLACE or MAP_FIXED
 mmap(2) flags are used to try and mmap pages at fixed addresses across the
 address space, failing that a hinted address is used without these flags.
-Pages are then wrttien, read, set to PROT_NONE via mprotect(2) and then
+Pages are then written, read, set to PROT_NONE via mprotect(2) and then
 unmapped. This exercises page table traversal, the Translation Lookaside
 Buffer (TLB) and general page handling.  The rate of these operations is
 also reported for the first stressor instance across the range of batches
@@ -8423,7 +8423,7 @@ specify number of strings to sort, default is 262144 (256 \(mu 1024).
 .TQ
 .B \-\-ramfs N
 start N workers mounting a memory based file system using ramfs and
-tmpfs (Linux only). This alternates between mounting and umounting a
+tmpfs (Linux only). This alternates between mounting and unmounting a
 ramfs or tmpfs file system using the traditional mount(2) and
 umount(2) system call as well as the newer Linux 5.2 fsopen(2),
 fsmount(2), fsconfig(2) and move_mount(2) system calls if they
@@ -9036,7 +9036,7 @@ stop seccomp stress workers after N seccomp filter tests.
 start N workers that mmap pages using file mapping off a memfd_secret(2) file
 descriptor. Each stress loop iteration will expand the mappable region by 3
 pages using ftruncate and mmap and touches the pages. The pages are then
-fragmented by unmapping the middle page and then umapping the first and
+fragmented by unmapping the middle page and then unmapping the first and
 last pages. This tries to force page fragmentation and also trigger out of
 memory (OOM) kills of the stressor when the secret memory is exhausted.
 Note this is a Linux 5.11+ only stressor and the kernel needs to be booted
@@ -10100,7 +10100,7 @@ strtoul	T{
 convert a string to an unsigned long integer using strtoul()
 T}
 strtoull	T{
-convert a string to an unsigned long long integer using stroull()
+convert a string to an unsigned long long integer using strtoull()
 T}
 sscanf-i	T{
 convert a string to a signed integer using sscanf()
@@ -10428,7 +10428,7 @@ only); this can create many thousands of timer clock events. Timer events
 are waited for on the timer file descriptor using select(2) and then read and
 counted as a bogo timerfd op.
 .TP
-.B \-\-timerfs\-fds N
+.B \-\-timerfd\-fds N
 try to use a maximum of N timerfd file descriptors per stressor.
 .TP
 .B \-\-timerfd\-freq F
@@ -10735,7 +10735,7 @@ for level 3 raw packets (tunnelling).
 start N workers that transmit data using UDP. This involves a pair of
 client/server processes performing rapid connects, sends, receives and
 disconnects on the local host. Data is transmitted in increasing size
-from at least 16 bytes to the maximux data size (default of 1024 bytes)
+from at least 16 bytes to the maximum data size (default of 1024 bytes)
 in increasing steps of 16 .
 .TP
 .B \-\-udp\-domain D
@@ -11071,7 +11071,7 @@ stop after N bogo vector integer comparison operations.
 .RS 5
 .TQ
 .B \-\-vecfp N
-start N workers that exericise floating point (single and double precision)
+start N workers that exercise floating point (single and double precision)
 addition, multiplication, division and negation on vectors of 128, 64, 32,
 16 and 8 floating point values. The \-v option will show the approximate
 throughput in millions of floating pointer operations per second for each
@@ -11510,7 +11510,7 @@ first step through memory in very large prime strides, clearing just one bit
 7 bits. Then check to see if all bits are set to zero.
 T}
 prime\-gray\-1	T{
-first step through memory in very large prime stridesm setting just one bit
+first step through memory in very large prime strides setting just one bit
 (based on a gray code) in every byte. Next, repeat this but set the other 7
 bits. Then check to see if all bits are set to one.
 T}
@@ -11872,7 +11872,7 @@ stop after N bogo wait operations.
 .B \-\-waitcpu N
 start N workers that exercise processor wait instructions. For x86 these
 are pause, tpause and umwait (when available) and nop. For ARM the yield
-instruction is used. For PPC64 the yield, mdoio and mdooom instructions
+instruction is used. For PPC64 the yield, mdoio and mdoom instructions
 are used. For RISC-V the pause instruction is used. For Loong64 the
 dbar instruction is used. For openRISC the psync instruction is used.
 For other architectures no-op instructions are used.
