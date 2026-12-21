@@ -118,6 +118,7 @@ static int stress_icache_func(stress_args_t *args, uint8_t *pages, const size_t 
 
 			for (i = 0; i < pages_size; i += 64) {
 				void * const addr = (void * const)(pages + i);
+				void * const addr_end = (void *)(pages + i + 64);
 				volatile uint32_t *vaddr = (volatile uint32_t *)addr;
 				register uint32_t val;
 
@@ -137,9 +138,17 @@ static int stress_icache_func(stress_args_t *args, uint8_t *pages, const size_t 
 				 * as the default code assumes smart x86 style
 				 * I$ behaviour.
 				 */
-				shim_flush_icache((char *)addr, (char *)addr + 64);
+				if (shim_flush_icache((char *)addr, (char *)addr_end) < 0) {
+					 pr_err_skip("%s: instruction cache flush from %p to %p failed, errno=%d (%s), skipping stressor\n",
+						args->name, addr, addr_end, errno, strerror(errno));
+					 return EXIT_FAILURE;
+				}
 				*vaddr = val;
-				shim_flush_icache((char *)addr, (char *)addr + 64);
+				if (shim_flush_icache((char *)addr, (char *)addr_end) < 0) {
+					 pr_err_skip("%s: instruction cache flush from %p to %p failed, errno=%d (%s), skipping stressor\n",
+						args->name, addr, addr_end, errno, strerror(errno));
+					 return EXIT_FAILURE;
+				}
 			}
 			/*
 			 *  Set back to a text segment READ/EXEC page
