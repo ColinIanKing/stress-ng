@@ -58,7 +58,7 @@ typedef int (*stress_v4l2_func_t)(stress_args_t *args, const int fd, stress_v4l2
      defined(HAVE_V4L2_QUERYMENU)) ||	\
     (defined(VIDIOC_G_MODULATOR) &&	\
      defined(HAVE_V4L2_MODULATOR))
-static const uint32_t indices[] = {
+static const uint32_t v4l2_indices[] = {
 	0x00000000UL,
 	0x00000001UL,
 	0x7ffffffeUL,
@@ -307,8 +307,8 @@ static int stress_v4l2_dev_vidioc_enum_audio(
 			break;
 		}
 	}
-	for (i = 0; i < SIZEOF_ARRAY(indices); i++) {
-		if (stress_v4l2_dev_vidioc_enum_audio_ioctl(args, fd, dev, indices[i]) < 0) {
+	for (i = 0; i < SIZEOF_ARRAY(v4l2_indices); i++) {
+		if (stress_v4l2_dev_vidioc_enum_audio_ioctl(args, fd, dev, v4l2_indices[i]) < 0) {
 			rc = -1;
 			break;
 		}
@@ -360,8 +360,8 @@ static int stress_v4l2_dev_vidioc_enum_audout(
 			break;
 		}
 	}
-	for (i = 0; i < SIZEOF_ARRAY(indices); i++) {
-		if (stress_v4l2_dev_vidioc_enum_audout_ioctl(args, fd, dev, indices[i]) < 0) {
+	for (i = 0; i < SIZEOF_ARRAY(v4l2_indices); i++) {
+		if (stress_v4l2_dev_vidioc_enum_audout_ioctl(args, fd, dev, v4l2_indices[i]) < 0) {
 			rc = -1;
 			break;
 		}
@@ -416,8 +416,8 @@ static int stress_v4l2_dev_vidioc_enum_fmt_type(
 			break;
 		}
 	}
-	for (i = 0; i < SIZEOF_ARRAY(indices); i++) {
-		if (stress_v4l2_dev_vidioc_enum_fmt_type_ioctl(args, fd, dev, type, indices[i]) < 0) {
+	for (i = 0; i < SIZEOF_ARRAY(v4l2_indices); i++) {
+		if (stress_v4l2_dev_vidioc_enum_fmt_type_ioctl(args, fd, dev, type, v4l2_indices[i]) < 0) {
 			rc = -1;
 			break;
 		}
@@ -608,8 +608,8 @@ static int stress_v4l2_dev_querymenu(
 				break;
 			}
 		}
-		for (k = 0; k < SIZEOF_ARRAY(indices); k++) {
-			if (stress_v4l2_dev_querymenu_ioctl(args, fd, dev, i, indices[k]) < 0) {
+		for (k = 0; k < SIZEOF_ARRAY(v4l2_indices); k++) {
+			if (stress_v4l2_dev_querymenu_ioctl(args, fd, dev, i, v4l2_indices[k]) < 0) {
 				rc = -1;
 				break;
 			}
@@ -1050,8 +1050,8 @@ static int stress_v4l2_dev_g_modulator(
 		idx++;
 	} while (rc == 0);
 
-	for (j = 0; j < SIZEOF_ARRAY(indices); j++) {
-		ret = stress_v4l2_dev_g_modulator_ioctl(args, fd, dev, indices[j]);
+	for (j = 0; j < SIZEOF_ARRAY(v4l2_indices); j++) {
+		ret = stress_v4l2_dev_g_modulator_ioctl(args, fd, dev, v4l2_indices[j]);
 		if (ret < 0)
 			rc = -1;
 	}
