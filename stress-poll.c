@@ -94,8 +94,6 @@ static ssize_t OPTIMIZE3 pipe_read(stress_args_t *args, const int fd, const size
 	return -1;
 }
 
-static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_poll_shuffle, int)
-
 /*
  *  stress_poll()
  *	stress system by rapid polling system calls
