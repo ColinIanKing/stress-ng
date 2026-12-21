@@ -44,7 +44,7 @@ static NOINLINE void vm_unmap_child(const size_t page_size)
     !defined(__OpenBSD__)
 		shim_clflush((void *)addr);
 #endif
-		shim_flush_icache(addr, (void *)(addr + 64));
+		VOID_RET(int, shim_flush_icache(addr, (void *)(addr + 64)));
 	}
 }
 
@@ -65,7 +65,7 @@ static NOINLINE void vm_unmap_self(const size_t page_size)
 #if !defined(__DragonFly__)
 	shim_clflush(addr);
 #endif
-	shim_flush_icache(addr, (void *)(addr + 64));
+	VOID_RET(int, shim_flush_icache(addr, (void *)(addr + 64)));
 #endif
 }
 

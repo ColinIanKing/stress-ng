@@ -82,7 +82,10 @@ static void NORETURN MLOCKED_TEXT stress_sig_handler(
 	stress_signal_siglongjmp(signum, jmp_env, 1);
 }
 
-static inline void stress_far_branch_page_flush(void *page, const size_t page_size)
+static inline int stress_far_branch_page_flush(
+	stress_args_t *args,
+	void *page,
+	const size_t page_size)
 {
 	if (mprotect(page, page_size, PROT_READ | PROT_WRITE | PROT_EXEC) == 0) {
 		size_t i;
@@ -94,9 +97,15 @@ static inline void stress_far_branch_page_flush(void *page, const size_t page_si
 			data[i] ^= 0xff;
 	}
 
-	shim_flush_icache((char *)page, (char *)page + page_size);
+	if (shim_flush_icache((char *)page, (char *)page + page_size) < 0) {
+		pr_err_skip("%s: instruction cache flush from %p to %p failed, errno=%d (%s), skipping stressor\n",
+			args->name, page, (void *)((uintptr_t)page + page_size), errno, strerror(errno));
+		return -1;
+	}
 	(void)shim_cacheflush((char *)page, (int)page_size, SHIM_ICACHE);
 	(void)mprotect(page, page_size, PROT_READ | PROT_EXEC);
+
+	return 0;
 }
 
 #if defined(MAP_FIXED_NOREPLACE) ||	\
@@ -380,6 +389,7 @@ static int OPTIMIZE3 stress_far_branch(stress_args_t *args)
 	struct sigaction sa;
 	int ret;
 	int fd;
+	CLOBBERED int rc = EXIT_SUCCESS;
 	stress_ret_func_t * CLOBBERED funcs = NULL;
 	void ** CLOBBERED pages = NULL;
 	CLOBBERED size_t total_funcs = 0;
@@ -593,8 +603,12 @@ l1:
 		calls += (double)i;
 
 		if (UNLIKELY(far_branch_flush)) {
-			for (i = 0; i < n_pages; i++)
-				stress_far_branch_page_flush(pages[i], page_size);
+			for (i = 0; i < n_pages; i++) {
+				if (stress_far_branch_page_flush(args, pages[i], page_size) < 0) {
+					rc = EXIT_FAILURE;
+					goto finish;
+				}
+			}
 		}
 
 #if defined(SHIM_MADV_SOFT_OFFLINE) ||	\
@@ -630,6 +644,8 @@ l2:
 			t_next = stress_time_now() + 3.0;
 		}
 	} while (stress_continue(args));
+
+finish:
 	duration = stress_time_now() - t_start;
 
 	rate = (duration > 0.0) ? calls / duration : 0.0;
@@ -656,9 +672,9 @@ cleanup:
 
 	if (!check_flag && (calls > (double)total_funcs)) {
 		pr_fail("%s: failed to execute check function\n", args->name);
-		return EXIT_FAILURE;
+		rc = EXIT_FAILURE;
 	}
-	return EXIT_SUCCESS;
+	return rc;
 }
 
 static const stress_exercises_t exercises[] = {

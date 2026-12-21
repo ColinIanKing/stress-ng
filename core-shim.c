@@ -605,19 +605,23 @@ int shim_getrandom(void *buff, size_t buflen, unsigned int flags)
  *  shim_flush_icache()
  *	wrapper for RISC-V icache flush and ARM __clear_cache gcc intrinsic
  */
-void shim_flush_icache(void *begin, void *end)
+int shim_flush_icache(void *begin, void *end)
 {
+	if (UNLIKELY(begin > end)) {
+		errno = -EINVAL;
+		return -1;
+	}
 #if defined(HAVE_COMPILER_GCC_OR_MUSL) &&	\
     defined(STRESS_ARCH_ARM)
 	__clear_cache(begin, end);
+	return 0;
 #elif defined(STRESS_ARCH_RISCV) &&		\
       defined(__NR_riscv_flush_icache) && 	\
       defined(HAVE_SYSCALL)
-	(void)syscall(__NR_riscv_flush_icache, begin, end, 0);
-#else
-	if (begin < end)
-		(void)shim_cacheflush((char *)begin, (int)((uintptr_t)end - (uintptr_t)begin), SHIM_ICACHE);
+	if ((int)syscall(__NR_riscv_flush_icache, begin, end, 0) == 0)
+		return 0;
 #endif
+	return shim_cacheflush((char *)begin, (int)((uintptr_t)end - (uintptr_t)begin), SHIM_ICACHE);
 }
 
 /*

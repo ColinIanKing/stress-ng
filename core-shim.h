@@ -663,7 +663,7 @@ extern int shim_getdents(unsigned int fd, struct shim_linux_dirent *dirp,
 extern int shim_getdents64(unsigned int fd, struct shim_linux_dirent64 *dirp,
 	unsigned int count);
 extern int shim_getrandom(void *buff, size_t buflen, unsigned int flags);
-extern void shim_flush_icache(void *begin, void *end);
+extern WARN_UNUSED int shim_flush_icache(void *begin, void *end);
 extern long int shim_kcmp(pid_t pid1, pid_t pid2, int type, unsigned long int idx1,
 	unsigned long int idx2);
 extern int shim_klogctl(int type, char *bufp, int len);

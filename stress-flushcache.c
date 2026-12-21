@@ -221,14 +221,14 @@ static inline int stress_flush_icache(
 		const uint8_t val = *vptr;
 
 		*vptr ^= ~0;
-		shim_flush_icache((char *)ptr, (char *)ptr + d_cl_size);
+		VOID_RET(int, shim_flush_icache((char *)ptr, (char *)ptr + d_cl_size));
 #if defined(HAVE_ASM_PPC64_ICBI)
 		stress_asm_ppc64_icbi((void *)ptr);
 #elif defined(HAVE_ASM_PPC_ICBI)
 		stress_asm_ppc_icbi((void *)ptr);
 #endif
 		*vptr = val;
-		shim_flush_icache((char *)ptr, (char *)ptr + d_cl_size);
+		VOID_RET(int, shim_flush_icache((char *)ptr, (char *)ptr + d_cl_size));
 #if defined(HAVE_ASM_PPC64_ICBI)
 		stress_asm_ppc64_icbi((void *)ptr);
 #elif defined(HAVE_ASM_PPC_ICBI)

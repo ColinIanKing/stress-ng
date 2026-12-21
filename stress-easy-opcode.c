@@ -329,7 +329,7 @@ static inline size_t OPTIMIZE3 stress_easy_opcode_fill(void *ops_begin, size_t s
 static int stress_easy_opcode(stress_args_t *args)
 {
 	const size_t page_size = args->page_size;
-	int rc;
+	int rc = EXIT_SUCCESS;
 	double rate;
 	double t;
 	double duration;
@@ -413,7 +413,11 @@ static int stress_easy_opcode(stress_args_t *args)
 			state->ops = stress_easy_opcode_fill(ops_begin, ops_size);
 			/* Make read-only executable and force I$ flush */
 			(void)mprotect((void *)ops_begin, ops_size, PROT_READ | PROT_EXEC);
-			shim_flush_icache((char *)ops_begin, (char *)ops_end);
+			if (shim_flush_icache((char *)ops_begin, (char *)ops_end) < 0) {
+				pr_err_skip("%s: instruction cache flush from %p to %p failed, errno=%d (%s), skipping stressor\n",
+					args->name, ops_begin, ops_end, errno, strerror(errno));
+				_exit(EXIT_FAILURE);
+			}
 
 			stress_parent_died_alarm();
 
@@ -443,14 +447,19 @@ static int stress_easy_opcode(stress_args_t *args)
 					pr_dbg("%s: waitpid() on PID %" PRIdMAX " failed, errno=%d (%s)\n",
 						args->name, (intmax_t)pid, errno, strerror(errno));
 				(void)stress_kill_pid_wait(pid, NULL);
+			} else if (WIFEXITED(status)) {
+				if (UNLIKELY(WEXITSTATUS(status) == EXIT_FAILURE)) {
+					rc = EXIT_FAILURE;
+					break;
+				}
 			}
+
 			stress_bogo_set(args, state->bogo_ops);
 		}
 	} while (stress_continue(args));
 
 finish:
 	duration = stress_time_now() - t;
-	rc = EXIT_SUCCESS;
 
 	rate = (duration > 0.0) ? (double)state->ops * (double)state->bogo_ops / duration : 0.0;
 	stress_metrics_set(args, "easy opcodes exercised per sec", rate, STRESS_METRIC_HARMONIC_MEAN);

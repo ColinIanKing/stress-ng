@@ -188,7 +188,7 @@ static void MLOCKED_TEXT stress_opcode_child_sighandler(int signum)
 	    (signum == SIGHUP) ||
 	    (signum == SIGSEGV) ||
 	    (signum == SIGBUS))
-		_exit(1);
+		_exit(0);
 
 	/*
 	 *  try to continue for less significant signals
@@ -196,7 +196,7 @@ static void MLOCKED_TEXT stress_opcode_child_sighandler(int signum)
 	 */
 	stress_signal_siglongjmp_flag(signum, jmp_env, 1, &jmp_env_set);
 #else
-	_exit(1);
+	_exit(0);
 #endif
 }
 
@@ -428,7 +428,7 @@ static const stress_opcode_method_info_t stress_opcode_methods[] = {
 static int stress_opcode(stress_args_t *args)
 {
 	const size_t page_size = args->page_size;
-	int rc;
+	int rc = EXIT_SUCCESS;
 	size_t i;
 	size_t opcode_method = 0;
 	const stress_opcode_method_info_t *method;
@@ -557,7 +557,11 @@ static int stress_opcode(stress_args_t *args)
 
 			/* Make read-only executable and force I$ flush */
 			(void)mprotect((void *)ops_begin, ops_size, PROT_READ | PROT_EXEC);
-			shim_flush_icache((char *)ops_begin, (char *)ops_end);
+			if (shim_flush_icache((char *)ops_begin, (char *)ops_end) < 0) {
+				pr_err_skip("%s: instruction cache flush from %p to %p failed, errno=%d (%s) skipping stressor\n",
+					args->name, ops_begin, ops_end, errno, strerror(errno));
+				_exit(EXIT_FAILURE);
+			}
 
 			stress_parent_died_alarm();
 
@@ -642,6 +646,11 @@ exercise:
 					pr_dbg("%s: waitpid() on PID %" PRIdMAX" failed, errno=%d (%s)\n",
 						args->name, (intmax_t)pid, errno, strerror(errno));
 				(void)stress_kill_pid_wait(pid, NULL);
+			} else if (WIFEXITED(status)) {
+				if (UNLIKELY(WEXITSTATUS(status) == EXIT_FAILURE)) {
+					rc = EXIT_FAILURE;
+					break;
+				}
 			}
 			stress_bogo_inc(args);
 		}
@@ -649,7 +658,6 @@ exercise:
 
 finish:
 	duration = stress_time_now() - t;
-	rc = EXIT_SUCCESS;
 
 	if ((duration > 0.0) && (vstate->ops_attempted > 0) &&
 	    pr_once() && (args->instances > 0)) {
