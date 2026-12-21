@@ -24,6 +24,7 @@
 #include "core-cpu.h"
 #include "core-cpuidle.h"
 #include "core-pthread.h"
+#include "core-sort.h"
 
 #if defined(HAVE_SYS_SELECT_H)
 #include <sys/select.h>
@@ -34,6 +35,7 @@ UNEXPECTED
 #define MIN_SLEEP		(1)
 #define MAX_SLEEP		(30000)
 #define DEFAULT_SLEEP		(256)
+#define N_SLEEP_FUNCS		SIZEOF_ARRAY(stress_sleep_funcs)
 
 #if defined(HAVE_LIB_PTHREAD)
 
@@ -46,12 +48,18 @@ typedef struct {
 	uint32_t n_cpus;
 	int ret;
 	bool sleep_affinity;
+#if defined(HAVE_ASM_X86_TPAUSE) &&	\
+    !defined(HAVE_COMPILER_PCC)
+	bool x86_has_waitpkg;
+#endif
 } stress_ctxt_t;
 
 typedef struct {
 	double monotonic;
 	double time_now;
 } stress_sleep_times_t;
+
+typedef int (*stress_sleep_func_t)(stress_args_t *args, stress_ctxt_t *ctxt);
 
 static void *stress_sleep_counter_lock;
 static volatile bool thread_terminate;
@@ -145,6 +153,272 @@ static double stress_time_delta(
 }
 
 /*
+ *  stress_sleep_nanosleep()
+ *	exercise different nanosleep durations
+ */
+static int stress_sleep_nanosleep(
+	stress_args_t *args,
+	stress_ctxt_t *ctxt)
+{
+	struct timespec tv;
+	stress_sleep_times_t t1;
+	stress_sleep_times_t t2;
+	double delta;
+
+	stress_sleep_time_now(&t1);
+	tv.tv_sec = 0;
+	tv.tv_nsec = 1;
+	if (UNLIKELY(nanosleep(&tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 10;
+	if (UNLIKELY(nanosleep(&tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 100;
+	if (UNLIKELY(nanosleep(&tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 1000;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(nanosleep(&tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 10000;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(nanosleep(&tv, NULL) < 0))
+		return -1;
+
+	stress_sleep_time_now(&t2);
+	delta = stress_time_delta(&t1, &t2);
+	/* don't check for clock warping */
+	if (delta > 0.0) {
+		const double expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
+
+		if (UNLIKELY(delta < expected / STRESS_DBL_NANOSECOND)) {
+			pr_fail("%s: nanosleeps for %.f nanosecs took less than %.2f nanosecs to complete\n",
+				args->name, expected, delta * STRESS_DBL_NANOSECOND);
+			ctxt->underruns++;
+			return -1;
+		}
+	}
+	return 0;
+}
+
+/*
+ *  stress_sleep_usleep()
+ *	exercise different usleep durations
+ */
+static int stress_sleep_usleep(
+	stress_args_t *args,
+	stress_ctxt_t *ctxt)
+{
+	stress_sleep_times_t t1;
+	stress_sleep_times_t t2;
+	double delta;
+
+	stress_sleep_time_now(&t1);
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(shim_usleep(1) < 0))
+		return -1;
+
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(shim_usleep(10) < 0))
+		return -1;
+
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(shim_usleep(100) < 0))
+		return -1;
+
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(shim_usleep(1000) < 0))
+		return -1;
+
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(shim_usleep(10000) < 0))
+		return -1;
+
+	stress_sleep_time_now(&t2);
+	delta = stress_time_delta(&t1, &t2);
+	/* don't check for clock warping */
+	if (delta > 0.0) {
+		const double expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
+
+		if (UNLIKELY(delta < expected / STRESS_DBL_MICROSECOND)) {
+			pr_fail("%s: usleeps for %.f microsecs took less than %.2f microsecs to complete\n",
+				args->name, expected, delta * STRESS_DBL_MICROSECOND);
+			ctxt->underruns++;
+			return -1;
+		}
+	}
+	return 0;
+}
+
+#if defined(HAVE_PSELECT)
+/*
+ *  stress_sleep_pselect()
+ *	exercise different pselect sleep durations
+ */
+static int stress_sleep_pselect(
+	stress_args_t *args,
+	stress_ctxt_t *ctxt)
+{
+	struct timespec tv;
+	stress_sleep_times_t t1;
+	stress_sleep_times_t t2;
+	double delta;
+
+	stress_sleep_time_now(&t1);
+	tv.tv_sec = 0;
+	tv.tv_nsec = 1;
+	if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 10;
+	if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 100;
+	if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 1000;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
+		return -1;
+
+	tv.tv_sec = 0;
+	tv.tv_nsec = 10000;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
+		return -1;
+
+	stress_sleep_time_now(&t2);
+	delta = stress_time_delta(&t1, &t2);
+	/* don't check for clock warping */
+	if (delta > 0.0) {
+		const double expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
+
+		if (UNLIKELY(delta < expected / STRESS_DBL_NANOSECOND)) {
+			pr_fail("%s: pselects for %.f nanosecs took less than %.2f nanosecs to complete\n",
+				args->name, expected, delta * STRESS_DBL_NANOSECOND);
+			ctxt->underruns++;
+			return -1;
+		}
+	}
+	return 0;
+}
+#endif
+
+#if defined(HAVE_SYS_SELECT_H) &&	\
+    defined(HAVE_SELECT)
+/*
+ *  stress_sleep_select()
+ *	exercise different select sleep durations
+ */
+static int stress_sleep_select(
+	stress_args_t *args,
+	stress_ctxt_t *ctxt)
+{
+	struct timeval timeout;
+	stress_sleep_times_t t1;
+	stress_sleep_times_t t2;
+	double delta;
+
+	stress_sleep_time_now(&t1);
+	timeout.tv_sec = 0;
+	timeout.tv_usec = 1;
+	if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
+		return -1;
+
+	timeout.tv_sec = 0;
+	timeout.tv_usec = 10;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
+		return -1;
+
+	timeout.tv_sec = 0;
+	timeout.tv_usec = 100;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
+		return -1;
+
+	timeout.tv_sec = 0;
+	timeout.tv_usec = 1000;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
+		return -1;
+
+	timeout.tv_sec = 0;
+	timeout.tv_usec = 10000;
+	stress_sleep_change_affinity(ctxt);
+	if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
+		return -1;
+
+	stress_sleep_time_now(&t2);
+	delta = stress_time_delta(&t1, &t2);
+	/* don't check for clock warping */
+	if (delta > 0.0) {
+		const double expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
+
+		if (UNLIKELY(delta < expected / STRESS_DBL_MICROSECOND)) {
+			pr_fail("%s: selects for %.f microsecs took less than %.2f microsecs to complete\n",
+				args->name, expected, delta * STRESS_DBL_MICROSECOND);
+			ctxt->underruns++;
+			return -1;
+		}
+	}
+	return 0;
+}
+#endif
+
+#if defined(HAVE_ASM_X86_TPAUSE) &&	\
+    !defined(HAVE_COMPILER_PCC)
+/*
+ *  stress_sleep_tpause()
+ *	exercise different tpause durations
+ */
+static int stress_sleep_tpause(
+	stress_args_t *args,
+	stress_ctxt_t *ctxt)
+{
+	(void)args;
+
+	if (ctxt->x86_has_waitpkg) {
+		int i;
+
+		stress_sleep_change_affinity(ctxt);
+		for (i = 1; LIKELY(stress_continue_flag() && (i < 1024)); i <<= 1)
+			stress_asm_x86_tpause(0, i);
+	}
+	return 0;
+}
+#endif
+
+static const stress_sleep_func_t stress_sleep_funcs[] = {
+	stress_sleep_nanosleep,
+	stress_sleep_usleep,
+#if defined(HAVE_PSELECT)
+	stress_sleep_pselect,
+#endif
+#if defined(HAVE_SYS_SELECT_H) &&	\
+    defined(HAVE_SELECT)
+	stress_sleep_select,
+#endif
+#if defined(HAVE_ASM_X86_TPAUSE) &&	\
+    !defined(HAVE_COMPILER_PCC)
+	stress_sleep_tpause,
+#endif
+};
+
+/*
  *  stress_pthread_func()
  *	pthread that performs different ranges of sleeps
  */
@@ -152,11 +426,17 @@ static void *stress_pthread_func(void *c)
 {
 	stress_ctxt_t *ctxt = (stress_ctxt_t *)c;
 	stress_args_t *args = ctxt->args;
+	const cpu_cstate_t *cstate_list = stress_cpuidle_cstate_list_head();
+	size_t index[N_SLEEP_FUNCS];
+	size_t i;
+
+	for (i = 0; i < N_SLEEP_FUNCS; i++)
+		index[i] = 0;
+
 #if defined(HAVE_ASM_X86_TPAUSE) &&	\
     !defined(HAVE_COMPILER_PCC)
-	const bool x86_has_waitpkg = stress_cpu_x86_has_waitpkg();
+	ctxt->x86_has_waitpkg = stress_cpu_x86_has_waitpkg();
 #endif
-	const cpu_cstate_t *cstate_list = stress_cpuidle_cstate_list_head();
 
 	while (stress_continue(args) && !thread_terminate) {
 		bool eintr;
@@ -166,13 +446,12 @@ static void *stress_pthread_func(void *c)
 		double expected;
 		stress_sleep_times_t t1;
 		stress_sleep_times_t t2;
-#if defined(HAVE_SYS_SELECT_H) &&	\
-    defined(HAVE_SELECT)
-		struct timeval timeout;
-#endif
 
 		if (UNLIKELY(!stress_continue_flag()))
 			break;
+
+		stress_shuffle_array_index(index, N_SLEEP_FUNCS);
+
 		/*
 		 *  exercise C state residency duration sleeps
 		 *  to try and get CPU into deeper C states
@@ -204,211 +483,16 @@ static void *stress_pthread_func(void *c)
 			}
 		}
 
-		stress_sleep_time_now(&t1);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 1;
-		if (UNLIKELY(nanosleep(&tv, NULL) < 0))
-			break;
+		for (i = 0; i < N_SLEEP_FUNCS; i++) {
+			const size_t idx = index[i];
 
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 10;
-		if (UNLIKELY(nanosleep(&tv, NULL) < 0))
-			break;
+			if (UNLIKELY(!stress_continue_flag()))
+				break;
 
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 100;
-		if (UNLIKELY(nanosleep(&tv, NULL) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 1000;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(nanosleep(&tv, NULL) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 10000;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(nanosleep(&tv, NULL) < 0))
-			break;
-
-		stress_sleep_time_now(&t2);
-		delta = stress_time_delta(&t1, &t2);
-		/* don't check for clock warping */
-		if (delta > 0.0) {
-			expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
-			if (UNLIKELY(delta < expected / STRESS_DBL_NANOSECOND)) {
-				pr_fail("%s: nanosleeps for %.f nanosecs took less than %.2f nanosecs to complete\n",
-					args->name, expected, delta * STRESS_DBL_NANOSECOND);
-				ctxt->underruns++;
-			}
+			if (stress_sleep_funcs[idx](args, ctxt) < 0)
+				break;
 		}
 
-		stress_sleep_time_now(&t1);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(shim_usleep(1) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(shim_usleep(10) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(shim_usleep(100) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(shim_usleep(1000) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(shim_usleep(10000) < 0))
-			break;
-
-		stress_sleep_time_now(&t2);
-		delta = stress_time_delta(&t1, &t2);
-		expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
-		if (UNLIKELY(delta < expected / STRESS_DBL_MICROSECOND)) {
-			pr_fail("%s: usleeps for %.f microsecs took less than %.2f microsecs to complete\n",
-				args->name, expected, delta * STRESS_DBL_MICROSECOND);
-			ctxt->underruns++;
-		}
-
-#if defined(HAVE_PSELECT)
-		stress_sleep_time_now(&t1);
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 1;
-		if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
-			goto skip_pselect;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 10;
-		if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
-			goto skip_pselect;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 100;
-		if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
-			goto skip_pselect;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 1000;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
-			goto skip_pselect;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		tv.tv_sec = 0;
-		tv.tv_nsec = 10000;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(pselect(0, NULL, NULL, NULL, &tv, NULL) < 0))
-			goto skip_pselect;
-
-		stress_sleep_time_now(&t2);
-		delta = stress_time_delta(&t1, &t2);
-		expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
-		if (UNLIKELY(delta < expected / STRESS_DBL_NANOSECOND)) {
-			pr_fail("%s: pselects for %.f nanosecs took less than %.2f nanosecs to complete\n",
-				args->name, expected, delta * STRESS_DBL_NANOSECOND);
-			ctxt->underruns++;
-		}
-skip_pselect:
-#endif
-
-#if defined(HAVE_SYS_SELECT_H) &&	\
-    defined(HAVE_SELECT)
-		stress_sleep_time_now(&t1);
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		timeout.tv_sec = 0;
-		timeout.tv_usec = 1;
-		if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		timeout.tv_sec = 0;
-		timeout.tv_usec = 10;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		timeout.tv_sec = 0;
-		timeout.tv_usec = 100;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		timeout.tv_sec = 0;
-		timeout.tv_usec = 1000;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
-			break;
-
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		timeout.tv_sec = 0;
-		timeout.tv_usec = 10000;
-		stress_sleep_change_affinity(ctxt);
-		if (UNLIKELY(select(0, NULL, NULL, NULL, &timeout) < 0))
-			break;
-
-		stress_sleep_time_now(&t2);
-		delta = stress_time_delta(&t1, &t2);
-		expected = (1.0 + 10.0 + 100.0 + 1000.0 + 10000.0);
-		if (UNLIKELY(delta < expected / STRESS_DBL_MICROSECOND)) {
-			pr_fail("%s: selects for %.f microsecs took less than %.2f microsecs to complete\n",
-				args->name, expected, delta * STRESS_DBL_MICROSECOND);
-			ctxt->underruns++;
-		}
-
-#endif
-#if defined(HAVE_ASM_X86_TPAUSE) &&	\
-    !defined(HAVE_COMPILER_PCC)
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-		if (x86_has_waitpkg) {
-			int i;
-
-			stress_sleep_change_affinity(ctxt);
-			for (i = 1; LIKELY(stress_continue_flag() && (i < 1024)); i <<= 1)
-				stress_asm_x86_tpause(0, i);
-		}
-#endif
 		stress_bogo_inc_lock(args, stress_sleep_counter_lock, true);
 	}
 	return &g_nowt;
