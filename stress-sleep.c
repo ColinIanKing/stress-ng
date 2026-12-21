@@ -427,11 +427,11 @@ static void *stress_pthread_func(void *c)
 	stress_ctxt_t *ctxt = (stress_ctxt_t *)c;
 	stress_args_t *args = ctxt->args;
 	const cpu_cstate_t *cstate_list = stress_cpuidle_cstate_list_head();
-	size_t index[N_SLEEP_FUNCS];
+	size_t indices[N_SLEEP_FUNCS];
 	size_t i;
 
 	for (i = 0; i < N_SLEEP_FUNCS; i++)
-		index[i] = 0;
+		indices[i] = 0;
 
 #if defined(HAVE_ASM_X86_TPAUSE) &&	\
     !defined(HAVE_COMPILER_PCC)
@@ -450,7 +450,7 @@ static void *stress_pthread_func(void *c)
 		if (UNLIKELY(!stress_continue_flag()))
 			break;
 
-		stress_shuffle_array_index(index, N_SLEEP_FUNCS);
+		stress_shuffle_array_indices(indices, N_SLEEP_FUNCS);
 
 		/*
 		 *  exercise C state residency duration sleeps
@@ -484,7 +484,7 @@ static void *stress_pthread_func(void *c)
 		}
 
 		for (i = 0; i < N_SLEEP_FUNCS; i++) {
-			const size_t idx = index[i];
+			const size_t idx = indices[i];
 
 			if (UNLIKELY(!stress_continue_flag()))
 				break;

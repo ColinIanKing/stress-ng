@@ -152,7 +152,7 @@ static int stress_regex(stress_args_t *args)
 	uint64_t comp_count[N_REGEXES];
 	uint64_t exec_count[N_REGEXES];
 	bool failed[N_REGEXES];
-	size_t index[N_REGEXES];
+	size_t indices[N_REGEXES];
 
 	for (i = 0; i < N_REGEXES; i++) {
 		comp_times[i] = 0.0;
@@ -163,7 +163,7 @@ static int stress_regex(stress_args_t *args)
 	}
 
 	for (i = 0; i < N_REGEXES; i++)
-		index[i] = i;
+		indices[i] = i;
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);
@@ -172,13 +172,13 @@ static int stress_regex(stress_args_t *args)
 	do {
 		int succeeded = 0;
 
-		stress_shuffle_array_index(index, N_REGEXES);
+		stress_shuffle_array_indices(indices, N_REGEXES);
 
 		for (i = 0; LIKELY((i < N_REGEXES) && stress_continue(args)); i++) {
 			double t;
 			regex_t regex;
 			int ret;
-			size_t idx = index[i];
+			size_t idx = indices[i];
 
 			if (UNLIKELY(failed[idx]))
 				continue;

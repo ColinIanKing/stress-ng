@@ -8623,18 +8623,18 @@ static const syscall_t syscalls[] = {
 #define STRESS_SYSCALLS_MAX	(SIZEOF_ARRAY(syscalls))
 
 static syscall_stats_t syscall_stats[STRESS_SYSCALLS_MAX];	/* stats */
-static size_t stress_syscall_index[STRESS_SYSCALLS_MAX];	/* shuffle index */
+static size_t stress_syscall_indices[STRESS_SYSCALLS_MAX];	/* syscall indices */
 
 /*
- *  stress_syscall_reset_index()
- *	reset shuffle index
+ *  stress_syscall_reset_indices()
+ *	reset shuffle indices
  */
-static void stress_syscall_reset_index(void)
+static void stress_syscall_reset_indices(void)
 {
 	register size_t i;
 
 	for (i = 0; i < STRESS_SYSCALLS_MAX; i++)
-		stress_syscall_index[i] = i;
+		stress_syscall_indices[i] = i;
 }
 
 /*
@@ -8650,26 +8650,6 @@ static void stress_syscall_reset_ignore(void)
 }
 
 /*
- *  stress_syscall_shuffle_calls()
- *	shuffle the shuffle index to mix up the order
- *	of system calls
- */
-static void stress_syscall_shuffle_calls(void)
-{
-	register size_t i;
-
-	for (i = 0; i < STRESS_SYSCALLS_MAX; i++) {
-		register size_t j;
-		register size_t tmp;
-
-		j = stress_mwc16modn(STRESS_SYSCALLS_MAX);
-		tmp = stress_syscall_index[i];
-		stress_syscall_index[i] = stress_syscall_index[j];
-		stress_syscall_index[j] = tmp;
-	}
-}
-
-/*
  *  stress_syscall_rank_calls_by_geomean()
  *	ignore system calls slower than the geomean of the timings
  *	scaled by scale.
@@ -8682,7 +8662,7 @@ static void stress_syscall_rank_calls_by_geomean(const double scale)
 	double mant = 1.0;	/* geomean mantissa */
 	int64_t expon = 0;	/* goemean exponent */
 
-	stress_syscall_reset_index();
+	stress_syscall_reset_indices();
 
 	for (n = 0, i = 0; i < STRESS_SYSCALLS_MAX; i++) {
 		const syscall_stats_t *ss = &syscall_stats[i];
@@ -8774,7 +8754,7 @@ static void stress_syscall_report_syscall_top(stress_args_t *args)
 {
 	size_t i;
 	size_t n;
-	size_t sort_index[STRESS_SYSCALLS_MAX];
+	size_t sort_indices[STRESS_SYSCALLS_MAX];
 	size_t syscall_top = 10;
 	size_t syscall_rank = 1;
 
@@ -8791,7 +8771,7 @@ static void stress_syscall_report_syscall_top(stress_args_t *args)
 	for (i = 0; i < STRESS_SYSCALLS_MAX; i++) {
 		syscall_stats_t *ss = &syscall_stats[i];
 
-		sort_index[i] = i;
+		sort_indices[i] = i;
 		if (ss->succeed) {
 			ss->average_duration = (ss->count > 0) ?
 				ss->total_duration / (double)ss->count : SYSCALL_DAY_NS;
@@ -8802,10 +8782,10 @@ static void stress_syscall_report_syscall_top(stress_args_t *args)
 
 	/* Sort by average top */
 	if (syscall_top < STRESS_SYSCALLS_MAX)
-		 shim_qsort(sort_index, STRESS_SYSCALLS_MAX, sizeof(size_t), cmp_syscall_average);
+		 shim_qsort(sort_indices, STRESS_SYSCALLS_MAX, sizeof(size_t), cmp_syscall_average);
 
 	/* Rank the top results by rank type */
-	shim_qsort(sort_index, syscall_top, sizeof(size_t), syscall_ranks[syscall_rank].cmp);
+	shim_qsort(sort_indices, syscall_top, sizeof(size_t), syscall_ranks[syscall_rank].cmp);
 
 	pr_block_begin();
 	pr_inf("%s: Top %zu fastest system calls (timings in nanosecs):\n",
@@ -8813,7 +8793,7 @@ static void stress_syscall_report_syscall_top(stress_args_t *args)
 	pr_inf("%s: %25s %10s %10s %10s\n", args->name,
 		"System Call", "Avg (ns)", "Min (ns)", "Max (ns)");
 	for (n = 0, i = 0; n < syscall_top; i++) {
-		const size_t j = sort_index[i];
+		const size_t j = sort_indices[i];
 		const syscall_stats_t *ss = &syscall_stats[j];
 
 		if (ss->succeed) {
@@ -8852,18 +8832,18 @@ static void stress_syscall_rank_calls_by_sort(const int percent)
 	size_t i;
 	size_t n;
 	size_t max;
-	size_t sort_index[STRESS_SYSCALLS_MAX];
+	size_t sort_indices[STRESS_SYSCALLS_MAX];
 
-	stress_syscall_reset_index();
+	stress_syscall_reset_indices();
 
 	for (i = 0; i < STRESS_SYSCALLS_MAX; i++) {
-		sort_index[i] = i;
+		sort_indices[i] = i;
 	}
 
-	shim_qsort(sort_index, STRESS_SYSCALLS_MAX, sizeof(size_t), cmp_test_duration);
+	shim_qsort(sort_indices, STRESS_SYSCALLS_MAX, sizeof(size_t), cmp_test_duration);
 	max = (size_t)(STRESS_SYSCALLS_MAX * ((double)percent / 100.0));
 	for (n = 0, i = 0; (n < max) && (i < STRESS_SYSCALLS_MAX); i++) {
-		syscall_stats_t *ss = &syscall_stats[sort_index[i]];
+		syscall_stats_t *ss = &syscall_stats[sort_indices[i]];
 
 		if (ss->succeed) {
 			ss->ignore = false;
@@ -8873,7 +8853,7 @@ static void stress_syscall_rank_calls_by_sort(const int percent)
 		}
 	}
 	for (; i < STRESS_SYSCALLS_MAX; i++) {
-		syscall_stats_t *ss = &syscall_stats[sort_index[i]];
+		syscall_stats_t *ss = &syscall_stats[sort_indices[i]];
 
 		ss->ignore = true;
 	}
@@ -8939,7 +8919,7 @@ static void stress_syscall_benchmark_calls(stress_args_t *args)
 		uint64_t test_t1;
 		uint64_t test_t2;
 		uint64_t d;
-		size_t j = stress_syscall_index[i];
+		size_t j = stress_syscall_indices[i];
 		syscall_stats_t *ss = &syscall_stats[j];
 
 		if (ss->ignore)
@@ -9117,7 +9097,7 @@ static int stress_syscall(stress_args_t *args)
 	 *  the syscall-method option in test run time order
 	 */
 	stress_syscall_reset_ignore();
-	stress_syscall_reset_index();
+	stress_syscall_reset_indices();
 	stress_syscall_benchmark_calls(args);
 	stress_syscall_rank_calls(syscall_method);
 
@@ -9128,7 +9108,7 @@ static int stress_syscall(stress_args_t *args)
 	 */
 	do {
 		stress_syscall_benchmark_calls(args);
-		stress_syscall_shuffle_calls();
+		stress_shuffle_array_indices(stress_syscall_indices, STRESS_SYSCALLS_MAX);
 	} while (stress_continue(args) && (stress_time_now() < args->time_end));
 
 	for (i = 0; i < STRESS_SYSCALLS_MAX; i++) {

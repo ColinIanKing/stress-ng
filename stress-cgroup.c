@@ -475,7 +475,7 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 			{ "cgroup.freeze",		"0" },	/* freeze child */
 			{ "cgroup.freeze",		"1" },	/* unfreeze child */
 		};
-		size_t index[SIZEOF_ARRAY(values)];
+		size_t indices[SIZEOF_ARRAY(values)];
 
 		/* Parent, exercise child in the cgroup */
 		(void)snprintf(path, sizeof(path), "%s/stress-ng-%" PRIdMAX, realpathname, (intmax_t)pid);
@@ -488,16 +488,16 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 		/* Shuffle NULL value cgroup settings */
 		for (i = 0, j = 0; i < SIZEOF_ARRAY(values); i++) {
 			if (values[i].value == NULL) {
-				index[j] = i;
+				indices[j] = i;
 				j++;
 			}
 		}
-		stress_shuffle_array_index(index, j);
+		stress_shuffle_array_indices(indices, j);
 
 		/* Don't shuffle non-NULL value cgroup settings */
 		for (i = 0; i < SIZEOF_ARRAY(values); i++) {
 			if (values[i].value != NULL) {
-				index[j] = i;
+				indices[j] = i;
 				j++;
 			}
 		}
@@ -507,7 +507,7 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 		 */
 		for (i = 0; i < SIZEOF_ARRAY(values); i++) {
 			char filename[PATH_MAX + 64];
-			const size_t idx = index[i];
+			const size_t idx = indices[i];
 
 			stress_cgroup_add_pid(realpathname, pid);
 			(void)snprintf(filename, sizeof(filename), "%s/stress-ng-%" PRIdMAX "/%s", realpathname, (intmax_t)pid, values[idx].name);

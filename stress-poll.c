@@ -110,7 +110,7 @@ static int OPTIMIZE3 stress_poll(stress_args_t *args)
 	size_t max_rnd_fds;
 	pipe_fds_t *pipe_fds;
 	struct pollfd *poll_fds;
-	int *rnd_fds_index;
+	size_t *rnd_fds_indices;
 	uint32_t poll_random_us = 0;
 
 	if (!stress_setting_get("poll-fds", &max_fds)) {
@@ -145,8 +145,8 @@ static int OPTIMIZE3 stress_poll(stress_args_t *args)
 	if (max_rnd_fds < MAX_POLL_FDS)
 		max_rnd_fds = MAX_POLL_FDS - (MAX_POLL_FDS % max_fds);
 
-	rnd_fds_index = (int *)calloc(max_rnd_fds, sizeof(*rnd_fds_index));
-	if (!rnd_fds_index) {
+	rnd_fds_indices = (size_t *)calloc(max_rnd_fds, sizeof(*rnd_fds_indices));
+	if (!rnd_fds_indices) {
 		pr_inf_skip("%s: allocating %zu randomized poll indices failed%s, "
 			"skipping stressor\n",
 			args->name, max_fds, stress_memory_free_get());
@@ -155,10 +155,10 @@ static int OPTIMIZE3 stress_poll(stress_args_t *args)
 		return EXIT_NO_RESOURCE;
 	}
 
-	/* randomize: shuffle rnd_fds_index */
+	/* randomize: shuffle rnd_fds_indices */
 	for (i = 0; i < max_rnd_fds; i++)
-		rnd_fds_index[i] = (int)(i % max_fds);
-	stress_poll_shuffle(rnd_fds_index, max_rnd_fds);
+		rnd_fds_indices[i] = (int)(i % max_fds);
+	stress_shuffle_array_indices(rnd_fds_indices, max_rnd_fds);
 
 	for (i = 0; i < max_fds; i++) {
 		if (pipe(pipe_fds[i].fd) < 0) {
@@ -173,7 +173,7 @@ static int OPTIMIZE3 stress_poll(stress_args_t *args)
 				if (pipe_fds[j].fd[1] != -1)
 					(void)close(pipe_fds[j].fd[1]);
 			}
-			free(rnd_fds_index);
+			free(rnd_fds_indices);
 			free(poll_fds);
 			free(pipe_fds);
 			return EXIT_NO_RESOURCE;
@@ -207,7 +207,7 @@ static int OPTIMIZE3 stress_poll(stress_args_t *args)
 
 		i = 0;
 		do {
-			register size_t j = rnd_fds_index[i];
+			register size_t j = rnd_fds_indices[i];
 			uint16_t buf ALIGN64 = (uint16_t)j;
 			register ssize_t ret;
 
@@ -441,7 +441,7 @@ tidy:
 			(void)close(pipe_fds[i].fd[1]);
 	}
 
-	free(rnd_fds_index);
+	free(rnd_fds_indices);
 	free(poll_fds);
 	free(pipe_fds);
 

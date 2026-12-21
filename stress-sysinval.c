@@ -2699,7 +2699,7 @@ static inline int stress_do_syscall(stress_args_t *args)
 			 * 50% of the time we do syscalls in shuffled order
 			 */
 			if (stress_mwc1())
-				stress_shuffle_array_index(reorder, SIZEOF_ARRAY(reorder));
+				stress_shuffle_array_indices(reorder, SIZEOF_ARRAY(reorder));
 
 			for (i = 0; LIKELY(stress_continue(args) && (i < SYSCALL_ARGS_SIZE)); i++) {
 				register const size_t j = reorder[i];

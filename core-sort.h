@@ -143,7 +143,7 @@ void func_name(type *data, const size_t n)				\
 	}								\
 }
 
-extern void stress_shuffle_array_index(size_t *index, const size_t n);
+extern void stress_shuffle_array_indices(size_t *index, const size_t n);
 
 #endif
 

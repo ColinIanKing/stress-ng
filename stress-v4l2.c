@@ -1271,12 +1271,12 @@ static const stress_v4l2_func_t stress_v4l2_funcs[] = {
 #endif
 };
 
-static int stress_v4l2_dev(stress_args_t *args, stress_v4l2_dev_t *dev, size_t *index)
+static int stress_v4l2_dev(stress_args_t *args, stress_v4l2_dev_t *dev, size_t *indices)
 {
 	size_t i;
 	int fd;
 
-	stress_shuffle_array_index(index, N_STRESS_V4L2_FUNCS);
+	stress_shuffle_array_indices(indices, N_STRESS_V4L2_FUNCS);
 
 	fd = open(dev->path, O_RDWR);
 	if (fd < 0) {
@@ -1284,7 +1284,7 @@ static int stress_v4l2_dev(stress_args_t *args, stress_v4l2_dev_t *dev, size_t *
 		return -1;
 	}
 	for (i = 0; (i < N_STRESS_V4L2_FUNCS) && stress_continue(args); i++) {
-		const size_t idx = index[i];
+		const size_t idx = indices[i];
 
 		stress_bogo_inc(args);
 		stress_v4l2_funcs[idx](args, fd, dev);
@@ -1317,7 +1317,7 @@ static int OPTIMIZE3 stress_v4l2(stress_args_t *args)
 	size_t n_devs;
 	stress_v4l2_dev_t *devs = NULL;
 	char *msg = "";
-	size_t index[N_STRESS_V4L2_FUNCS];
+	size_t indices[N_STRESS_V4L2_FUNCS];
 
 	n_devs = stress_v4l2_devs_get(args, &devs);
 	if (n_devs == 0) {
@@ -1326,7 +1326,7 @@ static int OPTIMIZE3 stress_v4l2(stress_args_t *args)
 	}
 
 	for (i = 0; i < N_STRESS_V4L2_FUNCS; i++)
-		index[i] = i;
+		indices[i] = i;
 
 	stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 	stress_sync_start_wait(args);
@@ -1336,7 +1336,7 @@ static int OPTIMIZE3 stress_v4l2(stress_args_t *args)
 		size_t open_fail = 0;
 
 		for (i = 0; (i < n_devs) && stress_continue(args); i++) {
-			stress_v4l2_dev(args, &devs[i], index);
+			stress_v4l2_dev(args, &devs[i], indices);
 		}
 		for (i = 0; i < n_devs; i++) {
 			if (devs[i].open_errno == EACCES)

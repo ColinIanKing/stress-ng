@@ -78,7 +78,7 @@ static void stress_unlink_exercise(
 		fds[i] = -1;
 	}
 
-	stress_shuffle_array_index(idx, UNLINK_FILES);
+	stress_shuffle_array_indices(idx, UNLINK_FILES);
 
 	do {
 		for (i = 0; i < UNLINK_FILES; i++)
@@ -144,7 +144,7 @@ retry:
 		metrics->duration += stress_time_now() - t;
 		metrics->count += (double)n;
 
-		stress_shuffle_array_index(idx, mask);
+		stress_shuffle_array_indices(idx, mask);
 
 		/*
 		 *  Close all the rest of the opened files

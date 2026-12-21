@@ -424,4 +424,4 @@ void OPTIMIZE3 HOT qsort_bm(
 		qsort_bm(pn - s, s / es, es, cmp);
 }
 
-STRESS_SHUFFLE(stress_shuffle_array_index, size_t)
+STRESS_SHUFFLE(stress_shuffle_array_indices, size_t)

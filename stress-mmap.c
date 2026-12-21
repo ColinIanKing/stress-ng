@@ -471,7 +471,7 @@ static int stress_mmap_child(stress_args_t *args, void *ctxt)
 #endif
 	uint8_t *mapped;
 	uint8_t **mappings;
-	size_t *idx;
+	size_t *indices;
 	void *hint;
 	int ret;
 	CLOBBERED int mask = ~0;
@@ -507,21 +507,21 @@ static int stress_mmap_child(stress_args_t *args, void *ctxt)
 
 	if (context->mmap_mlock)
 		(void)shim_mlock(mappings, pages * sizeof(*mappings));
-	idx = (size_t *)mmap(NULL, pages * sizeof(*idx),
+	indices = (size_t *)mmap(NULL, pages * sizeof(*indices),
 				PROT_READ | PROT_WRITE,
 				MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
-	if (idx == MAP_FAILED) {
-		pr_dbg("%s: mmap %zu byte idx buffer failed %s, errno=%d (%s)\n",
-			args->name, pages * sizeof(*idx),
+	if (indices == MAP_FAILED) {
+		pr_dbg("%s: mmap %zu byte indices buffer failed %s, errno=%d (%s)\n",
+			args->name, pages * sizeof(*indices),
 			stress_memory_free_get(), errno, strerror(errno));
 		(void)munmap((void *)mappings, pages * sizeof(*mappings));
 		(void)munmap((void *)mapped, pages * sizeof(*mapped));
 		return EXIT_NO_RESOURCE;
 	}
-	stress_memory_anon_name_set(idx, pages * sizeof(*idx), "page-index");
+	stress_memory_anon_name_set(indices, pages * sizeof(*indices), "page-index");
 
 	if (context->mmap_mlock)
-		(void)shim_mlock(idx, pages * sizeof(*idx));
+		(void)shim_mlock(indices, pages * sizeof(*indices));
 
 	do {
 		size_t n;
@@ -659,11 +659,11 @@ retry:
 		 *  Step #1, set random ordered page advise and protection
 		 */
 		for (n = 0; n < pages; n++)
-			idx[n] = n;
-		stress_shuffle_array_index(idx, n);
+			indices[n] = n;
+		stress_shuffle_array_indices(indices, n);
 
 		for (n = 0; n < pages; n++) {
-			register const size_t page = idx[n];
+			register const size_t page = indices[n];
 
 			if (mapped[page] == PAGE_MAPPED) {
 #if defined(HAVE_MQUERY) &&	\
@@ -696,10 +696,10 @@ retry:
 		/*
 		 *  Step #2, map them back in random order
 		 */
-		stress_shuffle_array_index(idx, n);
+		stress_shuffle_array_indices(indices, n);
 
 		for (n = 0; n < pages; n++) {
-			register const size_t page = idx[n];
+			register const size_t page = indices[n];
 
 			if (!mapped[page]) {
 				CLOBBERED off_t offset;
@@ -914,7 +914,7 @@ cleanup:
 
 	jmp_env_set = false;
 
-	(void)munmap((void *)idx, pages * sizeof(*idx));
+	(void)munmap((void *)indices, pages * sizeof(*indices));
 	(void)munmap((void *)mappings, pages * sizeof(*mappings));
 	(void)munmap((void *)mapped, pages * sizeof(*mapped));
 

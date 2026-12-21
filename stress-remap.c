@@ -264,7 +264,7 @@ static int stress_remap(stress_args_t *args)
 PRAGMA_UNROLL_N(4)
 		for (i = 0; i < remap_pages; i++)
 			order[i] = i;
-		stress_shuffle_array_index(order, remap_pages);
+		stress_shuffle_array_indices(order, remap_pages);
 
 		if (UNLIKELY(remap_order(args, stride, data, remap_pages, order, page_size, remap_mlock, &duration, &count) < 0)) {
 			rc = EXIT_NO_RESOURCE;
