@@ -682,36 +682,44 @@ static void resources_mtx(
     defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
-    defined(SIGUNUSED)
+    defined(SIGRTMIN)
 static void resources_timer(
 	stress_resource_t *r,
 	const stress_resource_info_t *info,
 	const int cmd)
 {
 	struct sigevent sevp;
+	sigset_t mask;
 
 	(void)info;
 
 	switch (cmd) {
 	case RESOURCE_CMD_INIT:
 		r->timer_ret = -1;
-		r->timer_id = -1;
+		r->timer_id = NULL;
 		break;
 	case RESOURCE_CMD_ALLOC:
+		(void)sigemptyset(&mask);
+		(void)sigaddset(&mask, SIGRTMIN);
+		if (sigprocmask(SIG_SETMASK, &mask, NULL) == -1)
+			break;
 		sevp.sigev_notify = SIGEV_NONE;
-		sevp.sigev_signo = SIGUNUSED;
-		sevp.sigev_value.sival_ptr = &resources[i].timerid;
-		resources[i].timer_ret = timer_create(CLOCK_REALTIME, &sevp, &r->timerid);
+		sevp.sigev_signo = SIGRTMIN;
+		sevp.sigev_value.sival_ptr = &r->timer_id;
+		r->timer_ret = timer_create(CLOCK_REALTIME, &sevp, &r->timer_id);
 		break;
 	case RESOURCE_CMD_ACCESS:
 		if (LIKELY(r->timer_ret == 0))
-			(void)timer_getoverrun(r->timerid);
+			(void)timer_getoverrun(r->timer_id);
 		break;
 	case RESOURCE_CMD_FREE:
 		if (LIKELY(r->timer_ret == 0))
-			(void)timer_delete(r->timerid);
+			(void)timer_delete(r->timer_id);
+		(void)sigemptyset(&mask);
+		(void)sigaddset(&mask, SIGRTMIN);
+		(void)sigprocmask(SIG_UNBLOCK, &mask, NULL);
 		r->timer_ret = -1;
-		r->timer_id = -1;
+		r->timer_id = NULL;
 		break;
 	default:
 		break;
@@ -1196,7 +1204,7 @@ static const resource_funcs_t resource_funcs[] = {
     defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
-    defined(SIGUNUSED)
+    defined(SIGRTMIN)
 	{ 1,  resources_timer },
 #endif
 #if defined(HAVE_SYS_TIMERFD_H) &&	\

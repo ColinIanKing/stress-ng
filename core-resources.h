@@ -136,9 +136,9 @@ typedef struct stress_resource_t {
     defined(HAVE_TIMER_T) &&		\
     defined(HAVE_TIMER_CREATE) &&	\
     defined(HAVE_TIMER_DELETE) &&	\
-    defined(SIGUNUSED)
+    defined(SIGRTMIN)
 	bool timer_ret;
-	timer_t timerid;
+	timer_t timer_id;
 #endif
 #if defined(HAVE_SYS_TIMERFD_H) &&	\
     defined(HAVE_TIMERFD_CREATE) &&	\
