@@ -1131,7 +1131,6 @@ static void resources_negative_dentry(
 	const int cmd)
 {
 	int i;
-	uint64_t gray_code;
 
 	switch (cmd) {
 	case RESOURCE_CMD_INIT:
@@ -1147,7 +1146,8 @@ static void resources_negative_dentry(
 		 *  pressure increases.
 		 */
 		for (i = 0; i < 64; i++) {
-			gray_code = (r->dentry_num >> 1) ^ r->dentry_num;
+			register uint64_t gray_code = (r->dentry_num >> 1) ^ r->dentry_num;
+
 			r->dentry_num++;
 			stress_fs_temp_filename_args(info->args, r->dentry_path,
 				sizeof(r->dentry_path), gray_code);
