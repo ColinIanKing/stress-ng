@@ -584,7 +584,7 @@ stress-ng (0.18.11-1) unstable; urgency=medium
   * Makefile: enable verbose build for github docker builds
   * README.md: add another kernel issue found with stress-ng
   * stress-mmaptorture: cater for systems that don't support msync
-  * Revert "stress-hdd: make stress_hdd_opts_t field advise build dependant
+  * Revert "stress-hdd: make stress_hdd_opts_t field advise build dependent
   * stress-mmaptorture: cater for systems without MAP_NONBLOCK
   * stress-sockpair: unconstify fds arg, gcc 4.8.2 complains about this
   * stress-mmaptorture: reduce scope on newptr
@@ -615,7 +615,7 @@ stress-ng (0.18.11-1) unstable; urgency=medium
   * stress-mincore: initialize pointers with NULL instead of zero
   * stress-ipsec-mb: move ipsec_stats_t where it is required
   * stress-cache: add missing checks for HAVE_SCHED_SETAFFINITY
-  * stress-hdd: make stress_hdd_opts_t field advise build dependant
+  * stress-hdd: make stress_hdd_opts_t field advise build dependent
   * stress-goto: simplify the goto direction mechanism
   * stress-funcret: compare data in struct rather than whole struct
   * stress-filename: simplify mapping of filename opts in method
@@ -1160,7 +1160,7 @@ stress-ng (0.18.06-1) unstable; urgency=medium
     unavailable
   * stress-*: cast munmap 1st arg and mmap return to appropriate types
   * stress-cpu-sched: add helper function to setup HR timer
-  * stress-intmath: fix cut-n-paste errro in type, should __int128_t
+  * stress-intmath: fix cut-n-paste error in type, should __int128_t
     instead of __int64_t
   * stress-cpu-sched: add doing nothing asm for empty err exit path
   * stress-cpu-sched: remove check on HAVE_SCHED_GETATTR for prio
@@ -1421,7 +1421,7 @@ stress-ng (0.18.05-1) unstable; urgency=medium
 stress-ng (0.18.04-1) unstable; urgency=medium
 
   * Makefile: bump version
-  * Makfile: add Makefile.machine to make dist rule
+  * Makefile: add Makefile.machine to make dist rule
   * stress-dev: clean up build warning on non-x86 builds
   * stress-numa: rename ptr with str to fix name shadowing warning
   * stress-vm: remove debugging setting if in statement
@@ -1522,7 +1522,7 @@ stress-ng (0.18.03-1) unstable; urgency=medium
   * stress-module: update module search failure message for compressed kos
   * stress-module: ignore compressed .xz modules
   * stress-module: try several test modules rather than just test_module
-  * core-shim: return ret instread of errno in shim_posix_fallocate
+  * core-shim: return ret instead of errno in shim_posix_fallocate
   * stress-zlib: reduce checksum to 32 bits for faster compute
   * core-shim: remove unused variable ret
   * core-shim: make shim_posix_fallocate return error code on failure
@@ -1910,7 +1910,7 @@ stress-ng (0.18.01-1) unstable; urgency=medium
   * stress-chroot: just report chroot escapes with instance 0
   * stress-ng: make stress_pid_t state flag 8 bits
   * stress-kvm: add early /dev/kvm open permission checking
-  * stress-fractal: report co-ordinates as (xmin, ymin) .. (xmax, ymax)
+  * stress-fractal: report coordinates as (xmin, ymin) .. (xmax, ymax)
   * stress-ng: comment the stress_pid_t helper functions
   * stress-ng: add atomic load/store helpers for stress_pid_t state
   * core-shared-heap: increase initial size of shared heap
@@ -2155,7 +2155,7 @@ stress-ng (0.18.00-1) unstable; urgency=medium
     static
   * stress-ng: add global lock create/destroy helpers
   * stress-ng: fix incorrect name of function in comment
-  * stress-sockfd: add new --sockfd-reuse option to re-use file descriptor
+  * stress-sockfd: add new --sockfd-reuse option to reuse file descriptor
   * Manual: add size of the matrix-3d stressor matrix to the documentation
   * Manual: add size of the matrix stressor matrix to the documentation
   * core-ops: fix --expmath-ops option
@@ -2425,7 +2425,7 @@ stress-ng (0.17.07-1) unstable; urgency=medium
   * stress-acl: fix typo in unimplemented_reason string
   * stress-lsm: exercise new LSM system calls lsm_list_modules and
     lsm_get_self_attr
-  * core-cpu: remove trainling white space
+  * core-cpu: remove trailing white space
   * stress-statmount: Add new stressor to exercise statmount and
     listmount system calls
   * stress-file-ioct: exercise FS_IOC_GETFSSYSFSPATH
@@ -2474,7 +2474,7 @@ stress-ng (0.17.06-1) unstable; urgency=medium
   * stress-dev: add notes about running as root to exercise more devices
   * Makefile: add --progress and remove --verbose from verify-test-all
     and slow-test-all
-  * stress-mlock: remove extranous space in debug message
+  * stress-mlock: remove extraneous space in debug message
   * stress-fd-fork: report approx number of fds
   * stress-fd-fork: report how many fds were closed
   * core-shim: add warning disabling pragma on extern stime declaration
@@ -2659,7 +2659,7 @@ stress-ng (0.17.05-1) unstable; urgency=medium
   * stress-prio-inv: add build time check for pthread_mutexattr_setrobust
   * stress-prio-inv: add build-time checks for various SCHED_* support
   * stress-prio-inv: update reason why stressor is not implemented
-  * stress-prio-inv: move pthread_mutex_t dependant types
+  * stress-prio-inv: move pthread_mutex_t dependent types
   * Add shim for dirent d_type
   * stress-landlock: shift left with correct sized integer
   * Makefile.config: cater for empty $LIB_BSD string
@@ -2769,7 +2769,7 @@ stress-ng (0.17.04-1) unstable; urgency=medium
   * stress-sysbadaddr: fix another valid fd check, should be >= 0
   * stress-sysbadaddr: fix valid fd check, should be >= 0
   * stress-sysbadaddr: close fdin rather than fdout on fdout open failure
-  * stress-sysfs: use SCNu16 formate specifier for sscanf uint16_t
+  * stress-sysfs: use SCNu16 format specifier for sscanf uint16_t
   * stress-sock: remove shadowed declaration of variable i
   * stress-vdso: add clock_getres
   * stress-sysinval: set dirfd mode, gid and uid back to original setting
@@ -2973,7 +2973,7 @@ stress-ng (0.17.02-1) unstable; urgency=medium
   * stress-vm: speed up prime-0 and prime-1 by reducing total memory
     read/writes
   * stress-vma: provide different handlers for SIGBUS and SIGSEGV
-  * stress-vma: optimize matrics, add cacheline pad and remove volatile
+  * stress-vma: optimize metrics, add cacheline pad and remove volatile
   * stress-vdso: add dummy function call to emulate minimal vdso function
   * stress-udp: don't memset the send buffer on each send
   * stress-trig: replace iterations with macro STRESS_TRIG_LOOPS
@@ -3033,7 +3033,7 @@ stress-ng (0.17.02-1) unstable; urgency=medium
   * core-ops: add in missing OPT_hsearch_method
   * stress-nanosleep: ensure no overflow occurs on 32 bit systems
   * stress-hsearch: add hsearch method for libc and non-libc versions
-  * stress-mmaphuge: simplyfy the set and check memory exercising
+  * stress-mmaphuge: simplify the set and check memory exercising
   * stress-mmapfixed: make vec array uint32 to speed up mincore checking
   * stress-mmapfixed: move memset in stress_mmapfixed_is_mapped_slow
   * core-helper: add missing space between ) and {
@@ -3203,7 +3203,7 @@ stress-ng (0.17.01-1) unstable; urgency=medium
   * core-madvise: add mergeable madvise helper, use it on some mmap calls
   * stress-trig: drop precision for float trig functions, add NULL on
     opt_set_funcs
-  * stress-trig: Add TARGET_CLONES to use optimial float instructions
+  * stress-trig: Add TARGET_CLONES to use optimal float instructions
   * stress-trig: add a new trigonometric function stressor
   * stress-workload: remove NOINLINE to fix clang builds
   * stress-workload: make buffer uint8_t * rather than void *
@@ -3447,7 +3447,7 @@ stress-ng (0.17.00-1) unstable; urgency=medium
   * core-*: fix syscall typo process_release -> process_mrelease
   * core-out-of-memory: include core-killpid.h
   * core: use stress_kill_pid for SIGKILLs
-  * core-killpid: use process memory relasing if signal is SIGKILL
+  * core-killpid: use process memory releasing if signal is SIGKILL
   * core-helper: remove some empty lines
   * core-helper: join broken literal strings
   * stress-vecmath: fix call to stress_catch_sigill
@@ -3472,7 +3472,7 @@ stress-ng (0.17.00-1) unstable; urgency=medium
 stress-ng (0.16.05-1) unstable; urgency=medium
 
   [Anisse Astier]
-  * stress-vnni: verify if selected method supports intrinsic in intrisinc
+  * stress-vnni: verify if selected method supports intrinsic in intrisic
     mode
 
   [Erwan Velu]
@@ -3655,7 +3655,7 @@ stress-ng (0.16.05-1) unstable; urgency=medium
   * core-opts: move long option enum into core-opts.h
   * stress-ng: fix spelling mistake in --oom-avoid message
   * README.md: update list of contributors
-  * Manual: minor indention fixup for some hdd stressor options
+  * Manual: minor indentation fixup for some hdd stressor options
   * stress-ng.h: use STATX definitions for SHIM'd macros if they exist
   * stress-ng.h: some minor #define and comment clean-ups
   * stress-ng.h: remove old legacy HDD flags and fix starting bit for
@@ -3689,7 +3689,7 @@ stress-ng (0.16.04-1) unstable; urgency=medium
     non-linux build
   * core-cpu-cache: stress_cpu_cache_get_index: return 0 for non-linux
     systems
-  * core-asm-ret: Add asm return function and re-use it in 3 stressors
+  * core-asm-ret: Add asm return function and reuse it in 3 stressors
   * stress-icache: don't exercise i-cache if not page aligned
   * stress-flushcache: don't exercise i-cache if not page aligned
   * stress-lockbus: add more compiler support checks
@@ -4075,7 +4075,7 @@ stress-ng (0.16.00-1) unstable; urgency=medium
   * stress-llc-affinity: add new --llc-affinity-mlock option
   * kernel-coverage: add some more stressor options for more coverage
   * stress-physpage: voidify physpage_mtrr when not used
-  * stress-bad-altstack: return EXIT_FAILURE insted of
+  * stress-bad-altstack: return EXIT_FAILURE instead of
     _exit(EXIT_FAILURE)
   * core-parse-opts: return 0 on err, clean up pedantic tcc warnings
   * stress-ng.h: undef _FORTIFY_SOURCE for TCC builds
@@ -4446,7 +4446,7 @@ stress-ng (0.15.09-1) unstable; urgency=medium
   * stress-ng: "no resource(s)" should be "no resources"
   * stress-sockfd: move sleep to after reporting error to avoid
     clobbering errno
-  * core-vmstat: keep header and data togther using log locking
+  * core-vmstat: keep header and data together using log locking
   * stress-chattr: add verification and improve error messages
   * stress-far-branch: add random located verification check function
   * stress-inode-flags: using a 0 flag will reset all flag bits to zero
@@ -4482,7 +4482,7 @@ stress-ng (0.15.09-1) unstable; urgency=medium
   * stress-mlock: move helper function stress_mlock_pages
   * README: update build dependiency notes
   * stress-eigen: add Eigen 2d matrix stress cases
-  * stress-physpage: voidify unused paramater success
+  * stress-physpage: voidify unused parameter success
   * stress-mlock: remove redundant return statement
   * stress-waitcpu: rename variable j to l to avoid shadowing
   * stress-mmapfixed: remove re-declaration of pointer buf64
@@ -4591,7 +4591,7 @@ stress-ng (0.15.09-1) unstable; urgency=medium
     pages busy
   * stress-stack: remove accidentally added sleep call
   * stress-randlist: enable --verify mode
-  * stress-io-uring: add OOMable child wrapper incase memory runs low
+  * stress-io-uring: add OOMable child wrapper in case memory runs low
   * stress-nanosleep: add underrun verification check
   * stress-nanosleep: add check for clock_gettime failures
   * stress-munmap: use mincore to verify that a page has been unmapped
@@ -4878,10 +4878,10 @@ stress-ng (0.15.07-1) unstable; urgency=medium
   * core-helper: reduce scope of variable prev_flag
   * test/test-finit-module: ensure test is compilable
   * stress-wcs: reduce scope of variable t
-  * stress-vdso: remove redudant shadowed declaration of pointer vdso_sym
+  * stress-vdso: remove redundant shadowed declaration of pointer vdso_sym
   * stress-set: make bad_groups const
   * stress-sem-sysv: only declare variable nsems when required
-  * stress-rawpkt: declare lable close_fd only when required
+  * stress-rawpkt: declare label close_fd only when required
   * stress-seek: reduce scope of variable t
   * stress-sctp: make char array patterns const
   * stress-qsort: add ( ) to remove cppcheck precedence style warning
@@ -5346,7 +5346,7 @@ stress-ng (0.15.05-1) unstable; urgency=medium
   * stress-jpeg: optimize performance, mmap row_pointer at start,
     unroll the loop
   * stress-qsort: voidify return from stress_get_setting
-  * stress-ng.h: remove reduntant return from add_counter_lock
+  * stress-ng.h: remove redundant return from add_counter_lock
   * stress-copy-file: remove commented out junk fsync code
   * stress-qsort: add an alternative qsort implementation
   * stress-hrtimers: fix incorrect id being passed to timer_getoverrun
@@ -5599,7 +5599,7 @@ stress-ng (0.15.02-1) unstable; urgency=medium
   * stress-signest: disable alternative stack before unmap
 
   [Colin Ian King]
-  * Makefile: bump verison, update to new code name
+  * Makefile: bump verision, update to new code name
   * stress-forkheavy: cast mmap return to same type as pointer metrics
   * stress-fp: disable float128 for OpenBSD
   * stress-fp: disable float80 due to unresolved division by zero SIGFPEs
@@ -5704,7 +5704,7 @@ stress-ng (0.15.02-1) unstable; urgency=medium
   * stress-lockbus: only report splitlocks enabled on stressor instance 0
   * stress-enosys: index into hash table using unsigned long
   * stress-cacheline: only print out the method being used on instance 0
-  * stress-atomic: move metric measurments closer to lock instructions
+  * stress-atomic: move metric measurements closer to lock instructions
   * stress-atomic: make atomic ops operate on union'd data for more
     contention
   * Add new forkheavy stressor
@@ -5722,7 +5722,7 @@ stress-ng (0.15.02-1) unstable; urgency=medium
   * stress-hash: add new xorror64 hash, a fast string hash
   * core-cache: add M68K cache sizes
   * Add build time check for SPARC membar instruction
-  * stress-ng: fix space identation with tab
+  * stress-ng: fix space indentation with tab
   * stress-ng: rename stress_misc_stats_t to stress_metrics and clean up
     code
   * stress-*: Add helper function stress_metrics_set to set metrics
@@ -5906,7 +5906,7 @@ stress-ng (0.15.00-1) unstable; urgency=medium
   * stress-mmap: add build check for mprotect use in Step #10
   * stress-mmap: add build check for mprotect use in Step #9
   * stress-race-sched: add built time check for sched_setaffinity
-  * stress-flushcache: remove voidification of non-existant args
+  * stress-flushcache: remove voidification of non-existent args
   * stress-sigsegv: rework rdtsc assembler to clear up tcc compiler warning
   * core-mwc: remove target clones as clang does not support multiversioned clones
   * stress-sigsegv: correct the cache flushing, should be on the ptr address
@@ -5996,7 +5996,7 @@ stress-ng (0.15.00-1) unstable; urgency=medium
   * core-net: reduce scope of variable j
   * core-shim: add shim'd clock_adjtime, add build time checks for struct timex
   * stress-syscall: fix missing ), after syscall_clock_adjtime
-  * stress-rtc: make select timout smaller, adds more stress, less delays
+  * stress-rtc: make select timeout smaller, adds more stress, less delays
   * stress-sparsematrix: fix mmap memory calculations on 32 bit systems
   * stress-*: report times in secs,nanosecs and clean up metric rates
   * stress-stack: add { } around if block
@@ -6247,7 +6247,7 @@ stress-ng (0.14.06-1) unstable; urgency=medium
   * stress-sync-file: make variable offset const
   * stress-stream: constify some variables
   * stress-str: constify function pointers
-  * stress-splice: Make variabls pipe_size and n const
+  * stress-splice: Make variables pipe_size and n const
   * stress-sparsematrix: constify some misc. variables
   * stress-skiplist: make variable v const
   * stress-shellsort: make variable temp const
@@ -6361,7 +6361,7 @@ stress-ng (0.14.04-1) unstable; urgency=medium
     to file
   * core-klog: scan for exceptions on the buffer buf, not on msg string
   * core-klog: disable code for non-linux builds
-  * core-klog: add exceptions to ingore specific error messages
+  * core-klog: add exceptions to ignore specific error messages
   * core-cache.h: disable ppc64 msync assembler
   * core-target-clones: Disable vector avx optimizations on older
     versions of gcc
@@ -6423,7 +6423,7 @@ stress-ng (0.14.04-1) unstable; urgency=medium
   * stress-cpu: force callfunc stressor method to perform deep nested
     calls on modified args
   * stress-dir: add some concurrent directory reading
-  * stress-dentry: unlink non-existant files for more dentry look
+  * stress-dentry: unlink non-existent files for more dentry look
     up failures
   * stress-access: add two concurrent file chmod+access child processes
   * stress-iosync: inform users that iomix is a better stressor for I/O
@@ -6451,7 +6451,7 @@ stress-ng (0.14.04-1) unstable; urgency=medium
     version
   * stress-syscall: Add new stressor to hammer a range of system calls
   * stress-mincore: add more mincore error checking
-  * stress-io-uring: chek returned err rather than errno
+  * stress-io-uring: check returned err rather than errno
   * stress-ng: only fetch backoff and ionice settings once
   * stress-ng: break stressor waiting code into smaller functions
   * stress-*: don't call pr_* with mutexes locked
@@ -6463,7 +6463,7 @@ stress-ng (0.14.04-1) unstable; urgency=medium
   * stress-hash: use calloc for zero'd memory allocations
   * stress-hash: pre-allocate hash buffer, don't use stack based variable
     length array
-  * stress-zlib: clean up some implict type casting issues
+  * stress-zlib: clean up some implicit type casting issues
   * stress-cpu: add missing build time detection for complex sin/cos
   * stress-rawpkt: align buffer to 32 bit boundary for more efficiency
   * stress-opcode: using uint32_t type for opcode data
@@ -6540,7 +6540,7 @@ stress-ng (0.14.04-1) unstable; urgency=medium
   * stress-resources: remove tab in empty line
   * stress-mmapfork: voidify return from mmap, ignore it
   * Manual: clean up zlib options, add table formatting
-  * stress-ng: disble warnings for vfork references
+  * stress-ng: disable warnings for vfork references
   * stress-exec: add vfork build time check, make stressor generic
   * stress-exec: add HAVE_CLONE checks to ensure clone is available
   * core-helper: deconstify getexecname pointer with strlcpy
@@ -6561,13 +6561,13 @@ stress-ng (0.14.04-1) unstable; urgency=medium
   * stress-mmap: remove #if defined checks from retry label
   * stress-file-ioctl: move #endif to correct place
   * stress-exec: move linux #ifdef'd #endif to fix non-Linux build issues
-  * core-helper: voidify unused paramater on stress_low_memory
+  * core-helper: voidify unused parameter on stress_low_memory
   * stress-vecshuf: vector shuffling and permute stressor
   * Manual: add missing --oom-avoid option
   * stress-rdrand: scale rdrand rates to millions from billions
   * core-vmstat: fix swap and cache stats, now matches vmstat output
   * Add --oom-avoid option to try and avoid low-memory OOM killing
-  * README.md: Add another resarch paper link
+  * README.md: Add another research paper link
   * stress-madvise: Add MADV_COLLAPSE introduced in Linux 6.0
   * README.md: Add another white paper URL
   * stress-sigrt: allocate pids array on heap rather than use stack
@@ -6684,10 +6684,10 @@ stress-ng (0.14.04-1) unstable; urgency=medium
   * stress-file-ioctl: move declarations to avoid mixing declarations
     and code
   * stress-dnotify: move voidification after declarations
-  * stress-crypt: move statement salt[1] = id to after delcarations
-  * stress-close: move statement fd = -1 to after delcarations
-  * stress-bad-altstack: move statement after delcarations
-  * stress-mcontend: move statement after delcarations
+  * stress-crypt: move statement salt[1] = id to after declarations
+  * stress-close: move statement fd = -1 to after declarations
+  * stress-bad-altstack: move statement after declarations
+  * stress-mcontend: move statement after declarations
   * stress-matrix-3d: move voidifications after declarations for strict
     C99 compliance
   * stress-matrix: move voidifications after declarations for strict C99
@@ -6948,7 +6948,7 @@ stress-ng (0.14.03-1) unstable; urgency=medium
   * stress-open: add periodic syncs to force metadata to disk
   * stress-dirmany: force sync of metadata to disk for more I/O activity
   * stress-chmod: add sync call to ensure meta data is flushed to disk
-  * stress-link: force sync to ensure metadat is written
+  * stress-link: force sync to ensure metadata is written
   * stress-dirdeep: add sync to force metadata writes
   * stress-dentry: add sync call to ensure meta data is flushed to disk
   * kernel-coverage: add sync'ing on utime stressor
@@ -6991,7 +6991,7 @@ stress-ng (0.14.03-1) unstable; urgency=medium
   * stress-cacheline: add more store/read contention across cache line
   * stress-open: fix spelling in a comment, the the -> the
   * Manual: replace "the the" with "the"
-  * stress-cacheline: add verify always tag since this does verifcation by
+  * stress-cacheline: add verify always tag since this does verification by
     default
   * stress-dirdeep: Fix incorrect indexing into directory array
   * stress-cacheline: change class to cache class since it exercises cache
@@ -7003,7 +7003,7 @@ stress-ng (0.14.03-1) unstable; urgency=medium
   * stress-syncload: remove jitter and use one sleep for delay
   * docs: Fix a few typos
   * stress-cpu: add deinit settings in return paths of stressor
-  * Manual: use multiply sign instread of x for multiply
+  * Manual: use multiply sign instead of x for multiply
   * stress-peterson: remove empty line
   * core-vmstat: remove debug.
   * core-vmstat: add auto sleep adjustment to ensure we don't skew sleeps
@@ -7250,7 +7250,7 @@ stress-ng (0.14.02-1) unstable; urgency=medium
   * stress-mmap: clean up variable shadowing of variable ret
   * stress-mincore: remove redundant macro VEC_MAX_SIZE
   * README.md: Add another kernel optimization reference
-  * Makefle: disable pedantic build warning
+  * Makefile: disable pedantic build warning
   * stress-memrate: cast i to int to clean up implicit cast warning
   * stress-memfd: clean up implicit cast on size and remove unused macro
     MAX_MEMFD_BYTES
@@ -7412,7 +7412,7 @@ stress-ng (0.14.02-1) unstable; urgency=medium
   * stress-mmap: handle SIGBUS for hugepage mappings
   * Add Linux Foundation Webinar slide deck (PDF)
   * stress-tlb-shootdown: add page writes to increase DTLB write misses
-  * stress-zombie: move pid scope, re-use pid rather than head dereference
+  * stress-zombie: move pid scope, reuse pid rather than head dereference
   * stress-zombie: use pid to check for process
   * core-thrash: add helper to pagein pages in a process, use this in
     fork stressor
@@ -7477,12 +7477,12 @@ stress-ng (0.14.01-1) unstable; urgency=medium
   * README.md: update Linux distro flavours
   * stress-mmapfixed: clean up build warning on unused variable page_mask
   * stress-madavise: voidify addr and size args
-  * Makefile: add in Makefile.comfig build dependency
+  * Makefile: add in Makefile.config build dependency
   * Makefile.config: disable FAST_MATH as this causes fp-error to regress
   * README.md: Add some more references to papers that use stress-ng
   * README.md: reference another academic paper
   * README.md: reference https://dl.acm.org/doi/10.1145/3519601
-  * README.md: remove extranous ]
+  * README.md: remove extraneous ]
   * README.md: add another kernel bug found with stress-ng
   * stress-sockmany: fix double "" build failure
   * stress-sockmany: add in missing --sockmany-if short help
@@ -7551,7 +7551,7 @@ stress-ng (0.14.01-1) unstable; urgency=medium
   * stress-jpeg: make quality parameter const
   * stress-jpeg: make constants double, make row_stride const
   * stress-jpeg: rename 2 * pi as tau, use M_PI for pi constant
-  * stress-usersyscall: make libc_path larger to avoid potiential
+  * stress-usersyscall: make libc_path larger to avoid potential
     overflows
   * stress-pthread: use && instead of & bit-wise operator
   * stress-klog: use || instead of bitwise operator
@@ -7561,7 +7561,7 @@ stress-ng (0.14.01-1) unstable; urgency=medium
   * Add the msyncmany stressor
   * stress-cache: add --cache-clwb (cache line writeback) option
   * core-vmstat: call _exit() on vmstat termination
-  * stress-mutex: add priority inheritence on mutex
+  * stress-mutex: add priority inheritance on mutex
   * Add a pthread mutex stressor --mutex, --mutex-ops and --mutex-procs
     options
 
@@ -7640,7 +7640,7 @@ stress-ng (0.14.00-1) unstable; urgency=medium
   * stress-quota: skip stressor if no quota enabled filesystems are found
   * stress-peterson: don't inc counter in p0
   * stress-dekker: don't inc counter in p0
-  * stress-dekker: fix grammer in the short help information
+  * stress-dekker: fix grammar in the short help information
   * Add the Peterson Algorithm stressor, --peterson, --peterson-ops
   * Add Dekker Algorithm stressor, --dekker, --dekker-ops
   * stress-lockf: remove some empty lines
@@ -7657,7 +7657,7 @@ stress-ng (0.14.00-1) unstable; urgency=medium
     detected
   * core-klog: prefix messages with klog-check: so they can be easily found
   * core-klog: make Out of memory message a warning
-  * stress-madvise: move goto label to start of a statment
+  * stress-madvise: move goto label to start of a statement
   * core-klog: use continues instead of gotos
   * Add --klog-check, a simple kernel log error checker
   * stress-madvise: add racy madvise/read checks
@@ -7786,7 +7786,7 @@ stress-ng (0.13.12-1) unstable; urgency=medium
   * stress-timer: remove blank line
   * stress-zombie: add zombie state check when --verify is enabled
   * stress-vm-segv: add simple test validation check
-  * stress-usersyscall: add verify always flag since the inteface is
+  * stress-usersyscall: add verify always flag since the interface is
     being checked
   * stress-tee: add counter check to verify data is sane over pipes
   * stress-swap: add simple page check value to ensure swap works
@@ -7825,7 +7825,7 @@ stress-ng (0.13.12-1) unstable; urgency=medium
   * stress-lockofd: report system errors with pr_err rather than pr_fail
   * stress-lockf: report system errors with pr_err rather than pr_fail
   * stress-locka: report system errors with pr_err rather than pr_fail
-  * stress-list: add verify flag since the lists are being santity
+  * stress-list: add verify flag since the lists are being sanity
     checked
   * stress-lease: add one verification point on lease UNLOCK
   * stress-itimer: add verification of itimer signal handling
@@ -7838,7 +7838,7 @@ stress-ng (0.13.12-1) unstable; urgency=medium
   * stress-env: make verify optional based on --verify setting
   * stress-env: add low memory checking and env var value checking
   * stress-ipsec-mb: add in missing core-cpu.h include
-  * TOOD: add a couple more ideas of stress cases that could be added
+  * TODO: add a couple more ideas of stress cases that could be added
   * test-v2di: reference variable __v2di to clean up cppcheck style
     warning
   * test-timerfd-settime: remove unused variable timerid
@@ -9871,7 +9871,7 @@ stress-ng (0.12.07-1) unstable; urgency=medium
   * stress-shm-sysv: don't declare get_bad_shmid for M68K
   * stress-shm-sysv: don't declare bad_shmid for M68K
   * stress-shm-sysv: don't pass NULL args to shmctl on M68K
-  * stress-fp-error: disabled full fp error checkking on M68K
+  * stress-fp-error: disabled full fp error checking on M68K
   * Add M68K (Motorola 68000) family #define
   * stress-ng: rename variable exit_status to wexit_status
   * Add cppcheck-suppress annotations to silence cppcheck on known
@@ -10234,7 +10234,7 @@ stress-ng (0.12.03-1) unstable; urgency=medium
   * stress-clone: no need to declare typedefs if clone is not supported
   * core-vmstat: clean up initialization of pointer ptr
   * core-vmstat: no need to check for null if we are checking for ' ' too
-  * core-vmstat: ensure fclose occurs on non-null opend fp
+  * core-vmstat: ensure fclose occurs on non-null opened fp
   * stress-pipe: fix memory leak of buffer on error return path
   * core-vmstat: fix fd leak on cpu scaling frequency
   * tests: clean up some pedantic Coverity static analysis warnings
@@ -10635,7 +10635,7 @@ stress-ng (0.11.24-1) unstable; urgency=medium
   * stress-lease: break up multiple defined() macro checks
   * stress-inotify: clean up comments to function args
   * stress-get: exercise various system calls with defunct/invalid PID
-  * core-helper: add a racy "find a potiential free pid" helper
+  * core-helper: add a racy "find a potential free pid" helper
   * stress-icmp-flood: constify pointers
   * stress-session: remove shadowed declaration of variable ret
   * stress-clone: use NULL for stack on clone3
@@ -11689,7 +11689,7 @@ stress-ng (0.11.13-1) unstable; urgency=medium
   * Manual: add Thadeu to the list of contributors
   * stress-access: add Linux 5.8 faccessat2 system call
   * stress-sysinval: make the syscall stats more descriptive
-  * stress-sysinval: allo some read/stat actions on filenames
+  * stress-sysinval: allow some read/stat actions on filenames
   * stress-sysinval: add ARG_PTR_WR - writeable destination arguments
   * stress-inval: use a valid file descriptor for ARG_FD
   * stress-sockpair: remove double oom detection, we're using the
@@ -12201,7 +12201,7 @@ stress-ng (0.11.03-1) unstable; urgency=medium
   * Add STRESS_ to PRAGMA macros
   * Rename warn_once to stress_warn_once
   * Rename align_stack to stress_align_stack
-  * stress-cpu: remove tabs to keep continutation markers aligned
+  * stress-cpu: remove tabs to keep continuation markers aligned
   * Rename MWC_ macros to STRESS_MWC_
   * Rename arch macros, add _ARCH to signify they are architecture specific
     settings
@@ -12550,7 +12550,7 @@ stress-ng (0.10.13-1) unstable; urgency=medium
   * stress-sock: get the incoming CPU of the socket
   * stress-sock: get MTU size and set TOS to IPTOS_THROUGHPUT
   * kernel-coverage.sh: add random sock-opts flag
-  * stress-sock: also exercice recvmmsg and recvmsg
+  * stress-sock: also exercise recvmmsg and recvmsg
   * stress-sock: remove debug
   * stress-sock: add a random send option for --sock-opt
   * core-mwc: fix mwc8() being reset when using mwc1()
@@ -13550,7 +13550,7 @@ stress-ng (0.09.51-0ubuntu1) unstable; urgency=medium
   * stress-fanotify: use the mount_get()/mount_free() mount helpers
   * stress-iosync: force sync'ing on all accessible mount points
   * stress-ng.h: minor space reformatting
-  * Add a --memcpy-method option to use different memcpy/memove functions
+  * Add a --memcpy-method option to use different memcpy/memmove functions
   * stress-fanotify: add kernel v5.0 FAN_OPEN_EXEC support
   * stress-ipsec-mb: allow static build now that ipsec lib has symbols exported
 
@@ -14586,7 +14586,7 @@ stress-ng (0.09.26-1) unstable; urgency=medium
   * test/test-mq-posix: mq_* is defined but not implemented on kfreeBSD
   * test/test-syncfs: syncfs is defined but not implemented on kfreeBSD
   * stress-dirdeep: use HAVE_FUTIMENS
-  * Makefile.comfig: fix typo in funtimens
+  * Makefile.config: fix typo in funtimens
   * test/test-futimens: check also for UTIME_NOW and UTIME_OMIT
   * Add build time check for futimens
   * test/test-dup3: trigger failure with FreeBSD kernel
@@ -14662,7 +14662,7 @@ stress-ng (0.09.24-1) unstable; urgency=medium
     check too
   * Double number of stressor processes up to 8192
   * Add stream-index indexing option
-  * Make some settings global to fix args confustion
+  * Make some settings global to fix args confusion
 
  -- Colin King <colin.king@canonical.com>  Wed, 11 Apr 2018 09:58:44 +0100
 
@@ -17420,7 +17420,7 @@ stress-ng (0.05.14-1) unstable; urgency=medium
   * Add libcrypt check
   * Makefile: remove test-libz correctly
   * stress-cpu: make source 80 column friendly
-  * Add FORCE_DO_NOTHING macro do force compiler to stop opimizing out loops
+  * Add FORCE_DO_NOTHING macro do force compiler to stop optimizing out loops
   * Add zlib stressor
   * stress-stream: cater for systems without L3 cache
   * stress-stream: only emit cache size info on instance 0
@@ -17465,7 +17465,7 @@ stress-ng (0.05.12-1) unstable; urgency=medium
   * cache: make source 80 column friendly
   * fast-test-all: return with error exit status
   * Tweak man page exit status table
-  * Exit with status 2 if a stressor failured
+  * Exit with status 2 if a stressor failed
   * Change mini help text to make it consistent
   * Add cpu-online to mini help
   * stress-cache: cater for non-powers of 2 cache size
@@ -17880,7 +17880,7 @@ stress-ng (0.04.13-1) unstable; urgency=medium
 
   * Makefile: bump version, change code name
   * Move exclude parsing after we have parsed all the stressor options
-  * stress-ng: fix unitialised n, found by clang
+  * stress-ng: fix uninitialised n, found by clang
   * stress-key: handle clean up when we bail out early
   * stress-stack should not be part of the CPU stress class
   * Add the -x, --exclude test exclusion option
@@ -19389,7 +19389,7 @@ stress-ng (0.01.30-1) unstable; urgency=medium
   * Clear sigqueue union, keeps valgrind happy
   * Free procs info at exit
   * Add more information in man page
-  * Re-use stressor names in checks
+  * Reuse stressor names in checks
   * Cast max_ops to (void) to avoid unused var warnings
   * Add --vm-locked option and force cpu affinity changes on cache stress
   * Fix spelling mistake in man page
@@ -19461,7 +19461,7 @@ stress-ng (0.01.24-1) unstable; urgency=medium
   * Makefile: add helper.c to make dist
   * Add integer stressor, --int and --int-ops options
   * urandom: cater for non-linux builds
-  * Add --float and --float-ops floatin point stressors
+  * Add --float and --float-ops floating point stressors
   * Add urandom stress, -u, --urandom and --urandom-ops options
   * Make timer stress more responsive to SIGINTs
   * Forgot to add 'T' option to getopt
