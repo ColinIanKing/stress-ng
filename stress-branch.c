@@ -29,11 +29,10 @@ static const stress_help_t help[] = {
 
 static const char *stress_branch_jumps(const size_t i)
 {
-	static char str[16];
-
 	/* 0 -> 64, 1 -> 128, .. 5 -> 2048 */
-
 	if (i <= 5) {
+		static char str[16];
+
 		(void)snprintf(str, sizeof(str), "%u", 64U << i);
 		return str;
 	}
