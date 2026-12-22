@@ -142,7 +142,6 @@ static void *stress_pinmem_mmap(
 	stress_args_t *args,
 	size_t *buf_size)
 {
-	void *buf;
 	size_t len = *buf_size;
 	size_t prev_len = 0;
 	size_t min_len = args->page_size;
@@ -151,6 +150,8 @@ static void *stress_pinmem_mmap(
 
 	*buf_size = 0;
 	while (stress_continue(args)) {
+		void *buf;
+
 		buf = stress_mmap_populate(NULL, len, PROT_READ | PROT_WRITE,
 				MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 		if (buf != MAP_FAILED) {
