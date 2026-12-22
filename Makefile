@@ -328,8 +328,6 @@ endif
 #
 # Finalize flags
 #
-override CXXFLAGS += $(CFLAGS)
-override CXXFLAGS := $(CXXFLAGS)
 override CPPFLAGS := $(CPPFLAGS)
 override LDFLAGS := $(LDFLAGS)
 override VNNI_CFLAGS := $(VNNI_CFLAGS)
@@ -944,7 +942,7 @@ build_info:
 
 %.o: %.c $(HEADERS) $(HEADERS_GEN)
 	$(PRE_Q)echo "CC $<"
-	$(PRE_V)$(CC) $(CFLAGS) -DHAVE_CFLAGS='"$(CFLAGS)"' -DHAVE_LDFLAGS='"$(LDFLAGS)"' -DHAVE_CXXFLAGS='"$(CXXFLAGS)"' -c -o $@ $<
+	$(PRE_V)$(CC) $(CFLAGS) -DHAVE_CFLAGS='"$(CFLAGS)"' -DHAVE_LDFLAGS='"$(LDFLAGS)"' -c -o $@ $<
 
 stress-vnni.o: stress-vnni.c $(HEADERS) $(HEADERS_GEN)
 	$(PRE_Q)echo "CC $<"
@@ -958,11 +956,11 @@ stress-ng: config.h $(OBJS)
 
 stress-ovpn.o: stress-ovpn.c $(HEADERS) $(HEADERS_GEN)
 	$(PRE_Q)echo "CC $<"
-	$(PRE_V)$(CC) $(CFLAGS) $(shell pkg-config --cflags libnl-3.0 2>/dev/null) -DHAVE_CFLAGS='"$(CFLAGS)"' -DHAVE_LDFLAGS='"$(LDFLAGS)"' -DHAVE_CXXFLAGS='"$(CXXFLAGS)"' -c -o $@ $<
+	$(PRE_V)$(CC) $(CFLAGS) $(shell pkg-config --cflags libnl-3.0 2>/dev/null) -DHAVE_CFLAGS='"$(CFLAGS)"' -DHAVE_LDFLAGS='"$(LDFLAGS)"' -c -o $@ $<
 
 config.h config:
 	$(PRE_Q)echo "Generating config.."
-	$(MAKE) CC="$(CC)" CXX="$(CXX)" STATIC=$(STATIC) -f Makefile.config
+	$(MAKE) CC="$(CC)" STATIC=$(STATIC) -f Makefile.config
 	$(PRE_Q)rm -f core-config.c
 
 makeconfig: config.h

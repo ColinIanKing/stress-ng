@@ -666,9 +666,6 @@ void stress_buildinfo(void)
 #if defined(HAVE_CFLAGS)
 		pr_inf("CFLAGS: " HAVE_CFLAGS "\n");
 #endif
-#if defined(HAVE_CXXFLAGS)
-		pr_inf("CXXFLAGS: " HAVE_CXXFLAGS "\n");
-#endif
 #if defined(HAVE_LDFLAGS)
 		pr_inf("LDFLAGS: " HAVE_LDFLAGS "\n");
 #endif
@@ -704,9 +701,6 @@ void stress_yaml_buildinfo(FILE *yaml)
 #if defined(HAVE_EXTRA_BUILDINFO)
 #if defined(HAVE_CFLAGS)
 	pr_yaml(yaml, "      cflags: '" HAVE_CFLAGS "'\n");
-#endif
-#if defined(HAVE_CXXFLAGS)
-	pr_yaml(yaml, "      cxxflags: '" HAVE_CXXFLAGS "'\n");
 #endif
 #if defined(HAVE_LDFLAGS)
 	pr_yaml(yaml, "      ldflags: '" HAVE_LDFLAGS "'\n");

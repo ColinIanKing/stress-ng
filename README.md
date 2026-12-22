@@ -225,25 +225,25 @@ To build with the Intel C compiler icx use:
 ```
 
 To perform a cross-compilation using gcc, use a static build, specify
-the toolchain (both CC and CXX). For example, a mips64 cross build:
+the toolchain (CC). For example, a mips64 cross build:
 
 ```
     make clean
-    STATIC=1 CC=mips64-linux-gnuabi64-gcc CXX=mips64-linux-gnuabi64-g++ make -j $(nproc)
+    STATIC=1 CC=mips64-linux-gnuabi64-gcc make -j $(nproc)
 ```
 
 To perform a cross-compilation for QNX 7.1, for example, an aarch64 QNX cross build:
 
 ```
     make clean
-    CC=aarch64-unknown-nto-qnx7.1.0-gcc CXX=aarch64-unknown-nto-qnx7.1.0-g++ STATIC=1 make
+    CC=aarch64-unknown-nto-qnx7.1.0-gcc STATIC=1 make
 ```
 
 To perform a cross-compilation for QNX 8, for example, an aarch64 QNX cross build:
 
 ```
     make clean
-    CC=aarch64-unknown-nto-qnx8.0.0-gcc CXX=aarch64-unknown-nto-qnx8.0.0-g++ make
+    CC=aarch64-unknown-nto-qnx8.0.0-gcc make
 ```
 
 To use clang-scan for static analysis (e.g. using clang-21):
@@ -300,7 +300,7 @@ Build option: SOURCE_DATE_EPOCH=seconds since epoch, add build date
     SOURCE_DATE_EPOCH=1750685870 make
 ```
 
-Build option: EXTRA_BUILDINFO=1, add CFLAGS, CXXFLAGS and LDFLAGS to --buildinfo option
+Build option: EXTRA_BUILDINFO=1, add CFLAGS and LDFLAGS to --buildinfo option
 NOTE: This can lead to build information being leaked and is not recommended for any distro releases.
 ```
     make clean
