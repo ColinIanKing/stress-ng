@@ -491,7 +491,8 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 				j++;
 			}
 		}
-		stress_shuffle_array_indices(indices, j);
+		if (LIKELY(j > 0))
+			stress_shuffle_array_indices(indices, j);
 
 		/* Don't shuffle non-NULL value cgroup settings */
 		for (i = 0; i < SIZEOF_ARRAY(values); i++) {
