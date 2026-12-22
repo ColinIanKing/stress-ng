@@ -80,7 +80,7 @@ typedef struct {
 static inline ALWAYS_INLINE size_t stress_i2c_devs_get(stress_i2c_dev_t **devs)
 {
 	DIR *dir;
-	struct dirent *de;
+	const struct dirent *de;
 	size_t n = 0;
 	size_t n_devs = 0;
 
