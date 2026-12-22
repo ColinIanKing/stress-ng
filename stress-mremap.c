@@ -246,7 +246,7 @@ static int stress_mremap_child(stress_args_t *args, void *context)
 						&numa_mask, "--mremap-numa",
 						&mremap_numa);
 #else
-		pr_once_inf("%s: --mremap-numa selected but not supported by this system, disabling option\n",
+		pr_inf_once("%s: --mremap-numa selected but not supported by this system, disabling option\n",
 			args->name);
 		mremap_numa = false;
 #endif

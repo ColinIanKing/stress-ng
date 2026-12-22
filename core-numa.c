@@ -509,7 +509,7 @@ void stress_numa_mask_and_node_alloc(
 {
 #if 0
 	if (stress_numa_nodes() <= 1) {
-		pr_once_inf("%s: only 1 NUMA node available, disabling %s\n",
+		pr_inf_once("%s: only 1 NUMA node available, disabling %s\n",
 			args->name, numa_option);
 		goto err;
 	}

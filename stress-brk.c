@@ -333,7 +333,7 @@ static int stress_brk(stress_args_t *args)
 
 #if !defined(MCL_FUTURE)
 	if (brk_context->brk_mlock) {
-		pr_once_inf("%s: --brk-mlock option was enabled but support for "
+		pr_inf_once("%s: --brk-mlock option was enabled but support for "
 			"mlockall(MCL_FUTURE) is not available\n",
 			args->name);
 	}
