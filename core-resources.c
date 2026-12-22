@@ -703,6 +703,7 @@ static void resources_timer(
 		(void)sigaddset(&mask, SIGRTMIN);
 		if (sigprocmask(SIG_SETMASK, &mask, NULL) == -1)
 			break;
+		(void)shim_memset(&sevp, 0, sizeof(sevp));
 		sevp.sigev_notify = SIGEV_NONE;
 		sevp.sigev_signo = SIGRTMIN;
 		sevp.sigev_value.sival_ptr = &r->timer_id;
