@@ -4827,7 +4827,7 @@ int main(int argc, char **argv, char **envp)
 
 	/*
 	 *  Allocate shared memory for checksums and stats,
-	 *  these dependant on the number of stressor instances
+	 *  these dependent on the number of stressor instances
 	 *  so need to be allocated here and not earlier.
 	 */
 	stress_shared_mmap_misc();
