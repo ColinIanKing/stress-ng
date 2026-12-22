@@ -863,11 +863,12 @@ int stress_mmaps_get(
 		stress_mmap_t *mmap = &mmaps->mmaps[i];
 
 		if (stress_mmap_get(buffer, page_size, prot_mask, tmppath, mmap) == 0) {
-			size_t j;
 			uintptr_t addr = mmap->mmap_begin;
 
 			/* allocate addrs if required */
 			if (alloc_addrs) {
+				register size_t j;
+
 				mmap->addrs = (uintptr_t *)calloc(mmap->n_pages, sizeof(uintptr_t));
 				if (!mmap->addrs) {
 					(void)fclose(fp);
