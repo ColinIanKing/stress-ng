@@ -493,7 +493,7 @@ static void *stress_pthread_func(void *c)
 				break;
 		}
 
-		stress_bogo_inc_lock(args, stress_sleep_counter_lock, true);
+		VOID_RET(bool, stress_bogo_inc_lock(args, stress_sleep_counter_lock, true));
 	}
 	return &g_nowt;
 }
