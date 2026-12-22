@@ -340,11 +340,10 @@ static int stress_numanode_cpus(
 	for (node = 0; node < num_numa_nodes; node++) {
 		char path[PATH_MAX];
 		char buffer[4096];
-		char *ptr;
-		const char *numptr;
 		int cpu;
 		int cpu_end;
 		int count;
+		const char *ptr;
 
 		(void)snprintf(path, sizeof(path), "/sys/devices/system/node/node%ld/cpulist", node);
 
@@ -359,6 +358,7 @@ static int stress_numanode_cpus(
 		cpu_end = -1;
 		while (*ptr) {
 			int cpu_begin;
+			const char *numptr;
 
 			if (!isdigit((int)*ptr))
 				break;
