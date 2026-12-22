@@ -165,10 +165,10 @@ static int stress_race_sched_setaffinity(
 	const pid_t pid,
 	const int cpu_idx)
 {
-	cpu_set_t cpu_set;
-	int ret;
-
 	if (LIKELY((n_cpus > 0) && (cpu_idx > 0) && (cpu_idx < (int)n_cpus))) {
+		int ret;
+		cpu_set_t cpu_set;
+
 		CPU_ZERO(&cpu_set);
 		CPU_SET(cpus[cpu_idx], &cpu_set);
 		ret = sched_setaffinity(pid, sizeof(cpu_set), &cpu_set);
