@@ -418,10 +418,10 @@ vm 0			# 0 means 1 stressor per CPU
 
 #
 # vm-rw stressor options:
-#   start N workers that  transfer  memory  to/from  a  parent/child
-#   using process_vm_writev(2) and process_vm_readv(2). This is fea‐
-#   ture is only supported on Linux.  Memory transfers are only ver‐
-#   ified if the --verify option is enabled.
+#   start N workers that  transfer memory to/from a parent/child
+#   using  process_vm_writev(2)  and  process_vm_readv(2).  This
+#   feature is only supported on Linux.  Memory transfers are
+#   only verified if the --verify option is enabled.
 #
 vm-rw 0			# 0 means 1 stressor per CPU
 # vm-rw-ops 1000000	# stop after 1000000 bogo ops

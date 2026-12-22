@@ -44,9 +44,9 @@ timeout 1m
 #
 # times
 #   show the cumulative user and system times of all the child  pro‐
-#   cesses at the end of the stress run.  The percentage of utilisa‐
-#   tion of available CPU time is also calculated from the number of
-#   on-line CPUs in the system.
+#   cesses at the end of the stress run.  The percentage of utilisation
+#   of available CPU time is also calculated from the number of on-line
+#   CPUs in the system.
 #
 times
 
