@@ -114,12 +114,12 @@ static inline ALWAYS_INLINE size_t stress_i2c_devs_get(stress_i2c_dev_t **devs)
 	while (((de = readdir(dir)) != NULL) && (n_devs < n)) {
 		if (strncmp(de->d_name, "i2c-", 4) == 0) {
 			int num;
-			size_t i;
 			stress_i2c_dev_t *dev = &(*devs)[n_devs];
 
 			errno = 0;
 			if ((sscanf(de->d_name + 4, "%d", &num) == 1) && (errno == 0))  {
 				char path[PATH_MAX];
+				size_t i;
 
 				dev->dev_name = strdup(de->d_name);
 				if (!dev->dev_name)
