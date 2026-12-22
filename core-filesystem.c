@@ -987,6 +987,44 @@ ssize_t stress_fs_file_read(
 	return ret;
 }
 
+#if defined(HAVE_GETRLIMIT) &&	\
+    defined(HAVE_SETRLIMIT) &&	\
+    defined(RLIMIT_NOFILE)
+/*
+ *  stress_fs_file_max()
+ *	initial upper limit for maximum files allowed, cater
+ *	for Linux 32 and 64 bit rlim_t sizes and also for
+ *	non-Linux defaults.
+ */
+static rlim_t stress_fs_file_max(void)
+{
+	const rlim_t max = RLIM_INFINITY / 2;
+
+#if defined(__linux__)
+	if (sizeof(rlim_t) > sizeof(int32_t)) {
+		char buf[64];
+		int64_t val;
+
+		if (stress_fs_file_read("/proc/sys/fs/file-max", buf, sizeof(buf)) > 0) {
+			errno = 0;
+			if ((sscanf(buf, "%" SCNd64, &val) == 1) && (errno == 0))
+				return (rlim_t)val;
+		}
+	} else {
+		char buf[64];
+		int32_t val;
+
+		if (stress_fs_file_read("/proc/sys/fs/file-max", buf, sizeof(buf)) > 0) {
+			errno = 0;
+			if ((sscanf(buf, "%" SCNd32, &val) == 1) && (errno == 0))
+				return (rlim_t)val;
+		}
+	}
+#endif
+	return max;
+}
+#endif
+
 /*
  * stress_fs_max_file_rlimit()
  *	binary chop to find largest rlimit NOFILE
@@ -999,27 +1037,10 @@ static uint64_t stress_fs_max_file_rlimit(void)
 	struct rlimit rlim_orig;
 	struct rlimit rlim;
 	rlim_t min = 64;
-	rlim_t max = RLIM_INFINITY / 2;
+	rlim_t max = stress_fs_file_max();
 	rlim_t cur;
 	rlim_t prev_cur = 0;
 	int i;
-
-#if defined(__linux__)
-	{
-		char buf[64];
-		uint64_t val;
-		/* rlim_t may be less than 64 bits, so set mask to rlim size */
-		uint64_t mask = (uint64_t)((rlim_t)~0);
-
-		if (stress_fs_file_read("/proc/sys/fs/file-max", buf, sizeof(buf)) > 0) {
-			errno = 0;
-			if ((sscanf(buf, "%" SCNu64, &val) == 1) && (errno == 0)) {
-				if (val < (uint64_t)max)
-					max = (rlim_t)(val & mask);
-			}
-		}
-	}
-#endif
 
 	if (getrlimit(RLIMIT_NOFILE, &rlim_orig) < 0)
 		return 0ULL;
