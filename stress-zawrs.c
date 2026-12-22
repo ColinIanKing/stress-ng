@@ -211,7 +211,6 @@ static stress_zawrs_status_t stress_zawrs_wait(
 	uint32_t spins = 0;
 
 	for (;;) {
-		pid_t ret;
 		int status;
 		double now;
 
@@ -247,6 +246,8 @@ static stress_zawrs_status_t stress_zawrs_wait(
 		 *  is frequent enough to notice a dead peer quickly.
 		 */
 		if ((spins++ & 0x3f) == 0) {
+			pid_t ret;
+
 			do {
 				ret = shim_waitpid(pid, &status, WNOHANG);
 			} while ((ret < 0) && (errno == EINTR));
