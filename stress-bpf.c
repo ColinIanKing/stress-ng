@@ -132,7 +132,6 @@ static void OPTIMIZE3 stress_bpf_insn_add(stress_bpf_cached_insn_t *insn)
 {
 	register stress_bpf_insn_node_t *insn_node;
 	register uint32_t idx;
-	register uint32_t next_idx;
 
 	/* any free unique instructions in table? */
 	if (UNLIKELY(unique_insns_count >= MAX_UNIQUE_INSNS))
@@ -142,7 +141,8 @@ static void OPTIMIZE3 stress_bpf_insn_add(stress_bpf_cached_insn_t *insn)
 	insn_node = stress_bpf_insn_hash_table[idx];
 
 	while (insn_node) {
-		next_idx = insn_node->next_idx;
+		register const uint32_t next_idx = insn_node->next_idx;
+
 		if (shim_memcmp(insn, &insn_node->insn, sizeof(*insn)) == 0)
 			break;
 		insn_node = stress_bpf_insn_hash_table[next_idx];
