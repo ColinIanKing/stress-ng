@@ -620,8 +620,10 @@ int shim_flush_icache(void *begin, void *end)
       defined(HAVE_SYSCALL)
 	if ((int)syscall(__NR_riscv_flush_icache, begin, end, 0) == 0)
 		return 0;
-#endif
 	return shim_cacheflush((char *)begin, (int)((uintptr_t)end - (uintptr_t)begin), SHIM_ICACHE);
+#else
+	return shim_cacheflush((char *)begin, (int)((uintptr_t)end - (uintptr_t)begin), SHIM_ICACHE);
+#endif
 }
 
 /*
