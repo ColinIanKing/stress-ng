@@ -269,7 +269,7 @@ static void stress_cgroup_controllers(const char *realpathname)
 static void stress_cgroup_read_files(const char *realpathname)
 {
 	DIR *dir;
-	struct dirent *de;
+	const struct dirent *de;
 
 	dir = opendir(realpathname);
 	if (!dir)
@@ -376,7 +376,6 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 		size_t j;
 		char path[PATH_MAX + 64];
 		DIR *dir;
-		struct dirent *de;
 		static const stress_cgroup_values_t values[] = {
 			{ "cpu.stat",			NULL },
 			{ "cpu.stat.local",		NULL },
@@ -528,6 +527,8 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 		 */
 		dir = opendir(realpathname);
 		if (dir) {
+			const struct dirent *de;
+
 			while ((de = readdir(dir)) != NULL) {
 				if (de->d_type == DT_REG) {
 					char filename[PATH_MAX + 256];
