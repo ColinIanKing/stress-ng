@@ -45,6 +45,7 @@ static const stress_posix_regex_t stress_posix_regex[] = {
 	{ "^(((((((((((((([a-z])*)*)*)*)*)*)*)*)*)*)*)*)*)*", "devious alphas" },
 	{ "^(((((((((((((([0-9])*)*)*)*)*)*)*)*)*)*)*)*)*)*", "devious digits" },
 	{ "(([a-z])+.)+", "pathological" },
+	{ "^(a+)+$", "more pathological" },
 	{ "^.*$", "match all" },
 	{ "^[0-9]*$", "positive integers" },
 	/* { "([0-9][0-9]+?,[0-9]*?)", "lazy numbers" }, */
@@ -70,6 +71,8 @@ static const char * const stress_regex_text[] = {
 	"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
 	"0x0123456789abcdef",
 	"0x0123456789ABCDEF",
+	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!",
+	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!",
 	"12,345",
 	"12,345,678",
 	"12,345,678,901",
