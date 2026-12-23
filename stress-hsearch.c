@@ -206,7 +206,7 @@ static int OPTIMIZE3 stress_hsearch(stress_args_t *args)
 		(void)snprintf(buffer, sizeof(buffer), "%zu", i);
 		keys[i] = shim_strdup(buffer);
 		if (!keys[i]) {
-			pr_err("%s: allocate %zu byte key failedy%s\n",
+			pr_err("%s: allocate %zu byte key failed%s\n",
 				args->name, shim_strnlen(buffer, sizeof(buffer)),
 				stress_memory_free_get());
 			goto free_all;

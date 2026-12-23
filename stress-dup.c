@@ -81,7 +81,7 @@ static int stress_dup2_race_clone(void *arg)
 	 *  Race with the fd on the fifo open. The fifo
 	 *  is in a partially opened state and this dup2
 	 *  call will use the same fd and if there is a
-	 *  fd race collisiom we get EBUSY on linux.
+	 *  fd race collision we get EBUSY on linux.
 	 */
 	fd_dup = dup2(fd, info->fd);
 	if ((fd_dup < 0) && (errno == EBUSY))

@@ -494,7 +494,7 @@ static void OPTIMIZE3 stress_memthrash_prefetch(
 
 	/*
 	 *  prefetch locality is a constant, so we have to resort
-	 *  to using 3 same loops using deferent prefetch calls
+	 *  to using 3 same loops using different prefetch calls
 	 */
 	switch (locality) {
 	case 1:

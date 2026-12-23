@@ -1210,7 +1210,7 @@ static int stress_prctl_child(
 
 	stress_prctl_syscall_user_dispatch(args);
 
-	/* exercise bad ptrcl command */
+	/* exercise bad prctl command */
 	{
 		if (prctl(-1, ~0, ~0, ~0, ~0) == 0) {
 			pr_fail("%s: prctl(-1, ~0, ~0, ~0, ~0) "

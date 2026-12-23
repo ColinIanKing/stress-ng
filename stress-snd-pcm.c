@@ -28,7 +28,7 @@
 
 static const stress_help_t help[] = {
 	{ NULL,	"snd-pcm N",		"start N workers exercising ioctls on /dev/snd pcm drivers" },
-	{ NULL,	"snd-pcm-ops N",	"stop after N pcm bogo itctl operations" },
+	{ NULL,	"snd-pcm-ops N",	"stop after N pcm bogo ioctl operations" },
 	{ NULL,	NULL,			NULL }
 };
 

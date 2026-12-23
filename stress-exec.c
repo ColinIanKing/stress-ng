@@ -826,7 +826,7 @@ static int stress_exec(stress_args_t *args)
 	if (stress_instance_zero(args) &&
 	    ((exec_method == EXEC_METHOD_ALL) ||
 	     (exec_method == EXEC_METHOD_FEXECVE))) {
-		pr_inf("%s: fexecve not available, defauting to all\n", args->name);
+		pr_inf("%s: fexecve not available, defaulting to all\n", args->name);
 		exec_method = EXEC_METHOD_ALL;
 	}
 #endif

@@ -523,7 +523,7 @@ static void stress_cgroup_new_group(stress_args_t *args, const char *realpathnam
 		/*
 		 *  read and write back values if they are single numeric values
 		 *  to exercise pointless cgroup value updates while moving pid
-		 *  to/freom cgroup. This way we at least read and write all
+		 *  to/from cgroup. This way we at least read and write all
 		 *  adjustable numeric values
 		 */
 		dir = opendir(realpathname);

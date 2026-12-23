@@ -71,7 +71,7 @@ typedef struct stress_resource_info {
 	size_t pipe_size;		/* max pipe size */
 	size_t min_mem_free;		/* minimum free mem threshold */
 	pid_t pid;			/* stressor PID */
-	pid_t ppid;			/* stessor parent PID */
+	pid_t ppid;			/* stressor parent PID */
 	bool do_fork;			/* fork or not to fork */
 	char *pipe_buffer;		/* pipe write buffer */
 } stress_resource_info_t;

@@ -888,7 +888,7 @@ static void OPTIMIZE3 stress_io_uring_ftruncate_setup(
 
 /*
  *  We have some duplications here because we want to perform more than
- *  one of these io-urion ops per round before we do a completion so we
+ *  one of these io-uring ops per round before we do a completion so we
  *  can add more activity onto the ring for a bit more activity/stress.
  */
 static const stress_io_uring_setup_info_t stress_io_uring_setups[] = {

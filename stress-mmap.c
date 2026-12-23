@@ -333,7 +333,7 @@ static void stress_mmap_mprotect(
 		/* Exercise invalid wrapped range, should return EINVAL */
 		VOID_RET(int, mprotect(last_page, page_size << 1, PROT_READ | PROT_WRITE));
 
-		/* Cycle through potection */
+		/* Cycle through protection */
 		if (UNLIKELY(mprotect(addr, len, PROT_NONE) < 0))
 			pr_fail("%s: mprotect set to PROT_NONE failed\n", name);
 		if (UNLIKELY(mprotect(addr, len, PROT_READ) < 0))
@@ -394,7 +394,7 @@ static void stress_mmap_invalid(
  *      individual page unmappings can be very slow, especially with
  *      cgroups since the page removal in the kernel release_pages
  *      path has a heavily contended spinlock on the lruvec on large
- *      systems. Since this stressor is exercising mmap and not mmunap
+ *      systems. Since this stressor is exercising mmap and not munmap
  *      we focus on optimizing this unmappings by trying to unmap as
  *      large a region as possible by checking for page adjacency and
  *	where possible unmapping large contiguous regions.
@@ -1071,7 +1071,7 @@ redo:
 		/*
 		 *  Write a page aligned chunk of data, we can
 		 *  use g_shared as this is mmap'd and hence
-		 *  page algned and always available for reading
+		 *  page aligned and always available for reading
 		 */
 		wr_ret = write(context.fd, g_shared, args->page_size);
 		if (wr_ret != (ssize_t)args->page_size) {

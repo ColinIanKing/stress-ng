@@ -61,7 +61,7 @@ static void stress_dirdeep_inodes(const char *opt_name, const char *opt_arg, str
 /*
  *  stress_dirdeep_make()
  *	depth-first tree creation, create lots of sub-trees with
- *	dirdeep_dir number of subtress per level.
+ *	dirdeep_dir number of subtrees per level.
  */
 static bool stress_dirdeep_make(
 	stress_args_t *args,

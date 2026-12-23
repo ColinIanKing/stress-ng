@@ -563,7 +563,7 @@ static const stress_exercises_t exercises[] = {
 	STRESS_EX_SYSCALL("lseek"),
 	STRESS_EX_SYSCALL("madvise"),
 	STRESS_EX_SYSCALL("mmap"),
-	STRESS_EX_SYSCALL("msymc"),
+	STRESS_EX_SYSCALL("msync"),
 	STRESS_EX_SYSCALL("munmap"),
 	STRESS_EX_SYSCALL("shm_open"),
 

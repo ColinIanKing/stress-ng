@@ -27,7 +27,7 @@
 #endif
 
 static const stress_help_t help[] = {
-	{ NULL,	"snd-timer N",		"start N workers exercise the /dev/snd tiner" },
+	{ NULL,	"snd-timer N",		"start N workers exercise the /dev/snd timer" },
 	{ NULL,	"snd-timer-ops N",	"stop after N timer events" },
 	{ NULL,	NULL,			NULL }
 };

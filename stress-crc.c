@@ -46,8 +46,8 @@ typedef struct {
 } stress_crc_method_t;
 
 static const stress_help_t help[] = {
-	{ NULL,	"crc N",	"start N workers performing Cyclic Rundundancy Check ops" },
-	{ NULL,	"crc-ops N",	"stop after N Cyclic Rundundancy Check bogo operations" },
+	{ NULL,	"crc N",	"start N workers performing Cyclic Redundancy Check ops" },
+	{ NULL,	"crc-ops N",	"stop after N Cyclic Redundancy Check bogo operations" },
 	{ NULL,	NULL,		 NULL }
 };
 
@@ -526,7 +526,7 @@ static uint64_t stress_crc_rev_crc16_data16(register const uint64_t crc_data[DAT
 #if defined(HAVE_BUILTIN_REV_CRC32_DATA8)
 /*
  *  stress_crc_rev_crc32_data8()
- *  	revsere 32 bit crc with 8 bit data, Hamming distance 18
+ *  	reverse 32 bit crc with 8 bit data, Hamming distance 18
  */
 static uint64_t stress_crc_rev_crc32_data8(register const uint64_t crc_data[DATA_ITEMS])
 {

@@ -300,7 +300,7 @@ static int stress_sigill(stress_args_t *args)
 				case 0x80:
 					break;
 				default:
-					pr_fail("%s: unexpecting SIGILL si_code %d\n",
+					pr_fail("%s: unexpected SIGILL si_code %d\n",
 						args->name, code);
 					break;
 				}

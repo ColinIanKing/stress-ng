@@ -1084,7 +1084,7 @@ static void COLD stress_usage_help(const stress_help_t help_info[])
 }
 
 /*
- *  stress_verfiable_mode()
+ *  stress_verifiable_mode()
  *	show the stressors that are verified by their verify mode
  */
 static void COLD stress_verifiable_mode(const stress_verify_t mode)
@@ -1904,7 +1904,7 @@ static int MLOCKED_TEXT stress_child_run(
 		/*
 		 *  Bogo ops counter should be OK for reading,
 		 *  if not then flag up that the counter may
-		 *  be untrustyworthy
+		 *  be untrustworthy
 		 */
 		if ((!args->bogo.count.counter_ready) && (!args->bogo.count.force_killed)) {
 			pr_warn("%s: WARNING: bogo-ops counter in non-ready state, "
@@ -4621,7 +4621,7 @@ int main(int argc, char **argv, char **envp)
 	/* Enable stress-ng stack smashing message */
 	stress_stack_smash_check_flag_set(true);
 
-	/* Fix up human reasable stressor names */
+	/* Fix up human readable stressor names */
 	stress_stressor_names_fixup();
 
 	/* Allow for process naming */
@@ -4860,7 +4860,7 @@ int main(int argc, char **argv, char **envp)
 
 	stress_executable_mlock();
 
-	/* Enable signal handers */
+	/* Enable signal handlers */
 	for (i = 0; i < SIZEOF_ARRAY(stress_signal_map); i++) {
 		if (UNLIKELY(stress_signal_handler("stress-ng",
 				stress_signal_map[i].signum,
@@ -5013,7 +5013,7 @@ int main(int argc, char **argv, char **envp)
 	/* Stop alarms */
 	(void)alarm(0);
 
-	/* Stop thasher process */
+	/* Stop thrasher process */
 	if (g_opt_flags & OPT_FLAGS_THRASH)
 		stress_thrash_stop();
 
