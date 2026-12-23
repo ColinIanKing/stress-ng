@@ -242,7 +242,7 @@ static int stress_fsize(stress_args_t *args)
 				args->name, (intmax_t)max, (uintmax_t)max, errno, strerror(errno));
 		}
 
-		/* We should be able to fruncate a file to zero bytes */
+		/* We should be able to ftruncate a file to zero bytes */
 		if (ftruncate(fd, 0) < 0) {
 			pr_inf("%s: truncating file to zero bytes failed, errno=%d (%s)\n",
 				args->name, errno, strerror(errno));

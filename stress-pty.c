@@ -66,7 +66,7 @@ static inline ALWAYS_INLINE void stress_pty_hangup(const int fd)
 	switch (stress_mwc8modn(3)) {
 	case 0:
 	default:
-		/* no hanghup */
+		/* no hangup */
 		break;
 	case 1:
 		stress_termios_hangup(fd);

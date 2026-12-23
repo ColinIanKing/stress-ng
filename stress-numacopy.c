@@ -44,7 +44,7 @@
 #define NUMACOPY_AFFINITY_RANDOM	(0x04)
 
 static const stress_help_t help[] = {
-	{ NULL,	"numacopy N",          "start N workers copying pagess between NUMA nodes" },
+	{ NULL,	"numacopy N",          "start N workers copying pages between NUMA nodes" },
 	{ NULL, "numacopy-affinity A", "select cpu affinity [ next | none | node | prev | random ]" },
 	{ NULL, "numacopy-mode M",     "select mbind mode flags [ bind | interleave | preferred | weighted-interleave ]" },
 	{ NULL,	"numacopy-ops N",      "stop after N NUMA page copying bogo operations" },
@@ -312,7 +312,7 @@ static int stress_numacopy_affinity_supported(const char *name)
 
 /*
  *  stress_numanode_cpus()
- *	determine cpus assicoated with each NUMA node
+ *	determine cpus associated with each NUMA node
  */
 static int stress_numanode_cpus(
 	stress_args_t *args,
@@ -497,7 +497,7 @@ static int stress_numacopy(stress_args_t *args)
 
 	metrics = (stress_numacopy_metric_t *)calloc(num_numa_nodes_squared, sizeof(*metrics));
 	if (!metrics) {
-		pr_inf_skip("%s: failed to allocate numa metrics array, skipping strssor\n", args->name);
+		pr_inf_skip("%s: failed to allocate numa metrics array, skipping stressor\n", args->name);
 		rc = EXIT_NO_RESOURCE;
 		goto numa_cpus_free;
 	}
@@ -553,7 +553,7 @@ static int stress_numacopy(stress_args_t *args)
 				numa_mask->max_nodes, MPOL_MF_MOVE | MPOL_MF_STRICT);
 		if (UNLIKELY(lret < 0)) {
 			if (errno == ENOSYS) {
-				pr_inf_skip("%s: mbind not availed, errno=%d (%s), skipping stressor\n",
+				pr_inf_skip("%s: mbind not available, errno=%d (%s), skipping stressor\n",
 					args->name, errno, strerror(errno));
 				rc = EXIT_NO_RESOURCE;
 				goto err;

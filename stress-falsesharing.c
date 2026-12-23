@@ -170,7 +170,7 @@ static int stress_falsesharing_exercise(
 		if (UNLIKELY(pthreads[n].ret)) {
 			if (pthreads[n].ret == EAGAIN)
 				break;
-			pr_inf_skip("%s: pthread_create failed, errno=%d (%s), skipping stessor\n",
+			pr_inf_skip("%s: pthread_create failed, errno=%d (%s), skipping stressor\n",
 				args->name, pthreads[n].ret, strerror(pthreads[n].ret));
 			(void)pthread_barrier_destroy(&barrier);
 			rc = EXIT_NO_RESOURCE;
@@ -295,7 +295,7 @@ static int stress_falsesharing(stress_args_t *args)
 				break;
 			stress_bogo_inc(args);
 		}
-		/* shuffle aatomic addr */
+		/* shuffle atomic addr */
 	} while (stress_continue(args));
 	stress_proc_state_set(args->name, STRESS_STATE_DEINIT);
 

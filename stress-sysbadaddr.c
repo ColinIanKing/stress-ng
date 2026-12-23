@@ -272,7 +272,7 @@ static void *write_exec_addr(stress_args_t *args)
 }
 
 static stress_bad_addr_t bad_addrs[] = {
-	/* func,	        addr, unreadable, uwriteable */
+	/* func,	        addr, unreadable, unwriteable */
 	{ unaligned_addr,	NULL, false,	false},
 	{ readonly_addr,	NULL, false,	true},
 	{ null_addr,		NULL, true,	true },

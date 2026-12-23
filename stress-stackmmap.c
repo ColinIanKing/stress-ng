@@ -136,7 +136,7 @@ static int stress_stackmmap(stress_args_t *args)
 	page_size = args->page_size;
 	page_mask = ~(page_size - 1);
 
-	/* Create file back'd mmaping for the stack */
+	/* Create file back'd mmapping for the stack */
 	ret = stress_fs_temp_dir_make_args(args);
 	if (ret < 0)
 		return stress_exit_status(-ret);

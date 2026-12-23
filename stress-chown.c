@@ -289,7 +289,7 @@ tidy:
 
 static const stress_exercises_t exercises[] = {
 	STRESS_EX_SYSCALL("chown"),
-	STRESS_EX_SYSCALL("fhown"),
+	STRESS_EX_SYSCALL("fchown"),
 	STRESS_EX_SYSCALL("lchown"),
 	STRESS_EX_END,
 };

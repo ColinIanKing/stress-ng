@@ -102,7 +102,7 @@ static const char * stress_min_nanosleep_sched_name(void)
 
 /*
  *  stress_min_nanosleep_sched()
- *	attenmt to apply a scheduling policy, ignore if min_nanosleep_sched out of bounds
+ *	attempt to apply a scheduling policy, ignore if min_nanosleep_sched out of bounds
  *	or if policy cannot be applied (e.g. not enough privilege).
  */
 static void stress_min_nanosleep_sched(stress_args_t *args, const size_t min_nanosleep_sched)

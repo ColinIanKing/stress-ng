@@ -393,7 +393,7 @@ restart:
 static const stress_exercises_t exercises[] = {
 	STRESS_EX_SYSCALL("close"),
 #if defined(EXERCISE_RENAMEAT)
-	STRESS_EX_SYSCALL("fynsc"),
+	STRESS_EX_SYSCALL("fsync"),
 #endif
 	STRESS_EX_SYSCALL("open"),
 #if defined(HAVE_OPENAT)

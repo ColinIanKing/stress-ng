@@ -53,7 +53,7 @@ typedef struct stress_pci_info {
 
 /*
  *  stress_pci_dev_filter()
- *	scandir filter on /sys/devicex/pci[0-9]/xxxx:xx:xx.x where x is a hex
+ *	scandir filter on /sys/devices/pci[0-9]/xxxx:xx:xx.x where x is a hex
  */
 static int CONST stress_pci_dev_filter(const struct dirent *d)
 {
@@ -284,7 +284,7 @@ static void stress_pci_exercise(stress_args_t *args, stress_pci_info_t *pci_info
 
 /*
  *  stress_pci_handler()
- *	handle unexpected SIGSEGV or SIGBUS errors when mmaping
+ *	handle unexpected SIGSEGV or SIGBUS errors when mmapping
  *	or reading PCI data
  */
 static void NORETURN MLOCKED_TEXT stress_pci_handler(int signum)

@@ -43,8 +43,8 @@
 static const stress_help_t help[] = {
 	{ NULL,	"tlb-numa N",         "start N workers that force TLB shootdowns on NUMA systems" },
 	{ NULL, "tlb-numa-entries N", "select number of TLB page entries per instance to use (default 512)" },
-	{ NULL,	"tlb-nuna-nombind",   "disable setting NUMA policy on pages" },
-	{ NULL,	"tlb-nuna-nopageout", "disable paging out randomly selected pages" },
+	{ NULL,	"tlb-numa-nombind",   "disable setting NUMA policy on pages" },
+	{ NULL,	"tlb-numa-nopageout", "disable paging out randomly selected pages" },
 	{ NULL,	"tlb-numa-ops N",     "stop after N TLB shootdown bogo ops" },
 	{ NULL,	NULL,                 NULL }
 };
@@ -64,7 +64,7 @@ typedef void * (*stress_tlb_pthread_t)(void *parg);
 
 typedef struct {
 	size_t page_size;			/* size of a page */
-	size_t mmap_size;			/* size of mmaping */
+	size_t mmap_size;			/* size of mmapping */
 	size_t mmap_pages;			/* number of page mappings */
 	uint8_t **pages1;			/* pages array #1 */
 	uint8_t **pages2;			/* pages array #2 */

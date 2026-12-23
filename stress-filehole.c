@@ -149,7 +149,7 @@ static int stress_filehole_read_check(
 
 /*
  *  stress_filehole_read()
- *	rwad a page size of data
+ *	read a page size of data
  */
 static int stress_filehole_read(
 	stress_args_t *args,
@@ -563,7 +563,7 @@ static int stress_filehole(stress_args_t *args)
 #endif
 
 		/*
-		 *  Reverse file write and faloocate, makes lots of holes
+		 *  Reverse file write and fallocate, makes lots of holes
 		 */
 		for (offset = filehole_bytes; stress_continue(args) && (offset >= 0); offset -= page_size) {
 			if (stress_filehole_io(args, fd, buf, zero_buf, page_size, offset, verify) == ERR_FAIL)

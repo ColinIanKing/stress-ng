@@ -223,7 +223,7 @@ static int stress_sigbus(stress_args_t *args)
 					break;
 #endif
 				default:
-					pr_fail("%s: unexpecting SIGBUS si_code %d\n",
+					pr_fail("%s: unexpected SIGBUS si_code %d\n",
 						args->name, code);
 					break;
 				}

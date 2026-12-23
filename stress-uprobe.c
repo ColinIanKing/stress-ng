@@ -241,7 +241,7 @@ static int stress_uprobe(stress_args_t *args)
 			bytes += (double)n;
 
 			/*
-			 *  Quick and dirty ubprobe event parsing,
+			 *  Quick and dirty uprobe event parsing,
 			 *  this will undercount when text crosses
 			 *  a read boundary, however, setting the read
 			 *  size to be ~4K means we should always fill

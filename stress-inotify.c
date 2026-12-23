@@ -291,7 +291,7 @@ redo:
 		if (UNLIKELY(!stress_continue(args)))
 			break;
 		/*
-		 *  Exercise FIOREAD to get inotify code coverage up
+		 *  Exercise FIONREAD to get inotify code coverage up
 		 */
 		if (ioctl(fd, FIONREAD, &nbytes) < 0) {
 			if (g_opt_flags & OPT_FLAGS_VERIFY) {

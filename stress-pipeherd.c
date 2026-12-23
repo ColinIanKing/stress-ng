@@ -42,7 +42,7 @@ typedef struct {
 static const stress_help_t help[] = {
 	{ "p N", "pipeherd N",		"start N multi-process workers exercising pipes I/O" },
 	{ NULL,	"pipeherd-ops N",	"stop after N pipeherd I/O bogo operations" },
-	{ NULL,	"pipeherd-procs N",	"specify number of proxesses to per stressor" },
+	{ NULL,	"pipeherd-procs N",	"specify number of processes to per stressor" },
 	{ NULL,	"pipeherd-yield",	"force processes to yield after each write" },
 	{ NULL,	NULL,			NULL }
 };

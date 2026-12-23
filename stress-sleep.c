@@ -139,7 +139,7 @@ static void stress_sleep_time_now(stress_sleep_times_t *t)
 
 /*
  *  stress_time_delta()
- *	find largetst delta between t1 and t2 in terms
+ *	find largest delta between t1 and t2 in terms
  *	of monotonic time and time_now call
  */
 static double stress_time_delta(

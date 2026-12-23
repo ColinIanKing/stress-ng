@@ -2422,7 +2422,7 @@ static int stress_cpu_parity(const char *name)
 		}
 
 		/*
-		 * Naive way with Brian Kernigan's bit counting optimisation
+		 * Naive way with Brian Kernighan's bit counting optimisation
 		 * https://graphics.stanford.edu/~seander/bithacks.html
 		 */
 		v = val;

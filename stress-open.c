@@ -797,7 +797,7 @@ static int open_with_openat2_cwd(
 		/* Exercise illegal usize field */
 		fd = (int)syscall(__NR_openat2, AT_FDCWD, filename, &how, 0);
 		if (UNLIKELY(fd >= 0)) {
-			/* Unxexpected, but handle it anyhow */
+			/* Unexpected, but handle it anyhow */
 			(void)shim_unlink(filename);
 			break;
 		}

@@ -34,7 +34,7 @@
 
 static const stress_help_t help[] = {
 	{ NULL,	"i2c N",	"start N workers exercising i2c devices" },
-	{ NULL, "i2c-focused",	"focus only on targets that are probled successfully" },
+	{ NULL, "i2c-focused",	"focus only on targets that are probed successfully" },
 	{ NULL,	"i2c-ops N",	"stop after N i2c bogo operations" },
 	{ NULL,	NULL,		 NULL }
 };
@@ -70,7 +70,7 @@ typedef struct {
 	uint8_t probed:1;		/* 1 = probed */
 	uint8_t cannot_access:1;	/* 1 = EACCES on device open */
 	uint8_t cannot_open:1;		/* 1 = device open failed */
-	uint8_t cannot_probe:1;		/* 1 = cannot probe targe */
+	uint8_t cannot_probe:1;		/* 1 = cannot probe target */
 } stress_i2c_dev_t;
 
 /*
@@ -156,7 +156,7 @@ static inline ALWAYS_INLINE size_t stress_i2c_devs_get(stress_i2c_dev_t **devs)
 	}
 	(void)closedir(dir);
 
-	/* highely unlikely */
+	/* highly unlikely */
 	if (UNLIKELY(n_devs < 1)) {
 		free(*devs);
 		return 0;
@@ -171,7 +171,7 @@ static inline ALWAYS_INLINE size_t stress_i2c_devs_get(stress_i2c_dev_t **devs)
 static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_i2c_devs_shuffle, stress_i2c_dev_t)
 
 /*
- *  stress_i2c_targetss_shuffle()
+ *  stress_i2c_targets_shuffle()
  *  	shuffle i2c devices to mix up ordering
  */
 static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_i2c_targets_shuffle, stress_i2c_target_t)

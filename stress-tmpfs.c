@@ -465,7 +465,7 @@ static const stress_exercises_t exercises[] = {
     defined(HAVE_FREMOVEXATTR) &&       \
     defined(HAVE_FSETXATTR)
 	STRESS_EX_SYSCALL("fremovexattr"),
-	STRESS_EX_SYSCALL("fstetxattr"),
+	STRESS_EX_SYSCALL("fsetxattr"),
 #endif
 	STRESS_EX_SYSCALL("fsync"),
 	STRESS_EX_SYSCALL("lseek"),

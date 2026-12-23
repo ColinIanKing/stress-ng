@@ -379,7 +379,7 @@ static int stress_rtc(stress_args_t *args)
 			}
 		}
 		if (!(rtc_dev_test | rtc_sys_test | rtc_proc_test)) {
-			pr_inf_skip("%s: getting ENOENT on real time clock access, skipping stresor\n", args->name);
+			pr_inf_skip("%s: getting ENOENT on real time clock access, skipping stressor\n", args->name);
 			rc = EXIT_NO_RESOURCE;
 			break;
 		}

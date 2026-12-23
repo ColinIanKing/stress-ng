@@ -173,7 +173,7 @@ static int stress_icmp_flood(stress_args_t *args)
 		stress_bogo_inc(args);
 
 #if defined(__linux__)
-		/* preriodically exercise /proc/net/icmp */
+		/* periodically exercise /proc/net/icmp */
 		if ((seq++ & 0x3ffff) == 0)
 			(void)stress_fs_file_exercise_read("/proc/net/icmp");
 #endif
