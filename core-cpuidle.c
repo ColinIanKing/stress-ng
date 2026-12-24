@@ -324,7 +324,7 @@ void COLD stress_cpuidle_dump(FILE *yaml, stress_list_item_t *stressors_list)
 			}
 			c0_residency -= residencies[i];
 		}
-		/* and zero residuals to be safe */
+		/* and zero residencies to be safe */
 		for (; i < STRESS_CSTATES_MAX; i++)
 			 residencies[i] = 0.0;
 

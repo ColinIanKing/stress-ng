@@ -78,7 +78,7 @@ long int stress_numa_count_mem_nodes(long int *max_node)
 		if (sscanf(ptr, "%1x", &val) != 1)
 			return -1;
 
-		/* Each hex digit represent 4 memory nodes */
+		/* Each hex digit represents 4 memory nodes */
 		for (i = 0; i < 4; i++) {
 			if (val & (1 << i))
 				n++;
@@ -143,7 +143,7 @@ long int stress_numa_mask_nodes_get(stress_numa_mask_t *numa_mask)
 		if (sscanf(ptr, "%1x", &val) != 1)
 			return -1;
 
-		/* Each hex digit represent 4 memory nodes */
+		/* Each hex digit represents 4 memory nodes */
 		for (i = 0; i < 4; i++) {
 			if (val & (1 << i)) {
 				n++;

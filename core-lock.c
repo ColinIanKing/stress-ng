@@ -158,7 +158,7 @@ static int stress_lock_put(stress_lock_t *lock);
 
 /*
  *  stress_lock_valid()
- *	return true of lock magic is valid
+ *	return true if lock magic is valid
  */
 static inline ALWAYS_INLINE bool stress_lock_valid(const stress_lock_t *lock)
 {
@@ -720,7 +720,7 @@ static stress_lock_t *stress_lock_get(void)
 
 /*
  *  stress_lock_put()
- *	mark a lock as new free to be reused
+ *	mark a lock as now free to be reused
  */
 static int stress_lock_put(stress_lock_t *lock)
 {

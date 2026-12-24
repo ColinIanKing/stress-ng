@@ -684,7 +684,7 @@ int stress_fs_temp_dir_make(
 
 /*
  *   stress_fs_temp_dir_make_args()
- *	create a temporary director using info from args
+ *	create a temporary directory using info from args
  */
 int stress_fs_temp_dir_make_args(stress_args_t *args)
 {
@@ -785,7 +785,7 @@ static int stress_fs_clean_dir_files(
 	if (shim_strstr(path, ".."))
 		return 0;
 
-	/* We don't remove paths that our out of the scope */
+	/* We don't remove paths that are out of the scope */
 	if (shim_strncmp(path, temp_path, temp_path_len))
 		return 0;
 
@@ -1214,7 +1214,7 @@ size_t stress_fs_file_limit_get(void)
 				/*
 				 *  Hack: Over 250 contiguously closed files
 				 *  most probably indicates we're at the point
-				 *  were no more opened file descriptors are
+				 *  where no more opened file descriptors are
 				 *  going to be found, so bail out rather then
 				 *  scanning for any more opened files
 				 */
@@ -1918,7 +1918,7 @@ void stress_fs_io_stats_begin(stress_io_stats_t *io_stats)
 }
 
 /*
- *  stress_fs_io_stats_begin()
+ *  stress_fs_io_stats_end()
  *	get io stats at end of stress run
  */
 void stress_fs_io_stats_end(stress_io_stats_t *io_stats)
