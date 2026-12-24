@@ -563,7 +563,7 @@ int shim_getdents(
 }
 
 /*
- *  shim_getdent64()
+ *  shim_getdents64()
  *	wrapper for getdents64(2) - get directory entries
  */
 int shim_getdents64(
@@ -2216,7 +2216,7 @@ int shim_fremovexattr(int fd, const char *name)
 
 /*
  *  shim_llistxattr
- *	wrapper for fllistxattr
+ *	wrapper for llistxattr
  */
 ssize_t shim_llistxattr(const char *path, char *list, size_t size)
 {
@@ -3328,7 +3328,7 @@ struct tm *shim_localtime_r(
 
 /*
  *  shim_getpwuid_r()
- *  	shim wrapper for getpwuid_r, use unsafe getpwduid if
+ *  	shim wrapper for getpwuid_r, use unsafe getpwuid if
  *  	it is not available.
  */
 int shim_getpwuid_r(

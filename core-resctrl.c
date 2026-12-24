@@ -797,7 +797,7 @@ void COLD stress_resctrl_init(void)
 		resctrl_cleanup = true;
 #else
 		if (mount("resctrl", resctrl_mnt, "resctrl", 0, NULL) < 0) {
-			pr_warn("resctrl: cannot mount resctl, errno=%d (%s), %s\n",
+			pr_warn("resctrl: cannot mount resctrl, errno=%d (%s), %s\n",
 				errno, strerror(errno), disabling);
 			(void)rmdir(resctrl_mnt);
 			resctrl_enabled = false;
