@@ -670,6 +670,10 @@ stress-ng has found various Kernel, QEMU bugs/regressions, and libc bugs; approp
  * [mm/madvise: add cond_resched() in THP branch of madvise_cold_or_pageout_pte_range()](https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=f5cfc8e3b20ad71949a1e5623ff45882c063a71b)
  * [pinmem in ubuntu_stress_smoke_test failed on focal](https://bugs.launchpad.net/ubuntu-kernel-tests/+bug/2178215)
  * [sched_ext: Attach fair_server before tasks fall back to fair on disable](https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=97e1c7d467d07734f8f5c8c64730e1f7c415bd46)
+ * [m68k: Handle put_user() faults more carefully)](https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=ce9ac828ad5eb50836760888e6fa59bb456f402e)
+ * [stackdepot: don't WARN when the depot runs out of pools](https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=a695afaa9e91c38c9a46a2bd1b5afc3148363869)
+ * [fs/proc/task_mmu: avoid spurious seq_file warning on interrupted VMA lookup](https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=3747d7a5c5f5463d82ec8114f905e67f4face414)
+ * [mm/swap: skip devices without SWP_PAGE_DISCARD in swap_sync_discard()](ohttps://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=06e802241a424984071034bc57be9db3593f2153)
  * [btrfs: pass the extent map to btrfs_submit_compressed_read()](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=4de7195f8096f2e055e181e5c1b056a42e0efcdb)
 
 ## Kernel improvements that used stress-ng
