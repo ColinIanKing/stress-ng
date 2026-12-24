@@ -74,7 +74,7 @@ static void resources_poll(int fd)
 
 }
 #else
-static inline lvoid resources_poll(int fd)
+static inline void resources_poll(int fd)
 {
 	(void)fd;
 }
@@ -92,7 +92,7 @@ static inline void resources_close(int fd)
 
 /*
  *  resources_low_mem()
- * 	return true if resources are too loo to allocate resources
+ * 	return true if resources are too low to allocate resources
  */
 static bool resources_low_mem(const stress_resource_info_t *info)
 {

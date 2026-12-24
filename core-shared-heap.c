@@ -92,7 +92,7 @@ void COLD stress_shared_heap_free(void)
 /*
  *  stress_shared_heap_malloc()
  *	Primitive non-free'ing heap allocator. Just return next allocated chunk from
- *	the shared memory heap. We don't use need a per-object free'ing, so no need
+ *	the shared memory heap. We don't use a per-object free'ing, so no need
  *	to keep track of holes or do hole coalescing. Keep it simple for now.
  */
 void *stress_shared_heap_malloc(const size_t size)

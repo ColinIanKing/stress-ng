@@ -63,7 +63,7 @@ const stress_sched_types_t stress_sched_types[] = {
 const size_t stress_sched_types_length = SIZEOF_ARRAY(stress_sched_types);
 
 /*
- *  stres_sched_name_get()
+ *  stress_sched_name_get()
  *	convert sched class to human readable string
  */
 const char * PURE stress_sched_name_get(const int sched)

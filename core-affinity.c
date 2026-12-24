@@ -468,7 +468,7 @@ uint32_t stress_affinity_cpus_get(uint32_t **cpus, const bool use_affinity)
 }
 
 /*
- *  stress_affinity_usable_cpus_free()
+ *  stress_affinity_cpus_free()
  *	free *cpus
  */
 void stress_affinity_cpus_free(uint32_t **cpus)

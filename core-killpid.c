@@ -104,7 +104,7 @@ int stress_wait_until_reaped(
 
 		count++;
 		/*
-		 *  Retry if EINTR unless we've have 2 mins
+		 *  Retry if EINTR unless we've had 2 mins
 		 *  consecutive EINTRs then give up.
 		 */
 		if (UNLIKELY(!stress_continue_flag())) {
