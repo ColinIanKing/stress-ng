@@ -136,7 +136,7 @@ int32_t stress_cpus_configured_get(void)
 
 /*
  *  stress_ticks_per_second_get()
- *	get number of ticks perf second
+ *	get number of ticks per second
  */
 int32_t stress_ticks_per_second_get(void)
 {
@@ -270,7 +270,7 @@ int stress_process_dumpable(const bool dumpable)
 	 *  oom adjust capability, so for now, we disable
 	 *  this as I'd rather have a oom'able process when
 	 *  memory gets constrained. Don't enable this
-	 *  unless one checks that processes able oomable!
+	 *  unless one checks that processes are oomable!
 	 */
 #if 0 && defined(HAVE_PRCTL) &&		\
     defined(HAVE_SYS_PRCTL_H) &&	\
@@ -563,7 +563,7 @@ size_t stress_munge_underscore(char *dst, const char *src, size_t len)
 
 /*
  *  stress_strcmp_munged()
- *	compare strings with _ comcompared to -
+ *	compare strings with _ compared to -
  */
 int stress_strcmp_munged(const char *s1, const char *s2)
 {
@@ -642,7 +642,7 @@ static char *stress_libc_version_get(void)
 #elif defined(__DARWIN_C_LEVEL)
 	return "Darwin libc";
 #elif defined(HAVE_CC_MUSL_GCC)
-	/* Built with MUSL_GCC, highly probably it's musl libc being used too */
+	/* Built with MUSL_GCC, highly probable it's musl libc being used too */
 	return "musl libc";
 #elif defined(__HAIKU__)
 	return "Haiku libc";
@@ -1433,7 +1433,7 @@ pid_t stress_retry_fork(stress_args_t *args, const int retries)
 			break;
 		}
 
-		/* SIGAALRM or bogo-ops reached? */
+		/* SIGALRM or bogo-ops reached? */
 		if (!stress_continue(args)) {
 			break;
 		}

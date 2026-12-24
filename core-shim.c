@@ -1684,7 +1684,7 @@ pid_t shim_waitpid(pid_t pid, int *wstatus, int options)
 
 		count++;
 		/*
-		 *  Retry if EINTR unless we've have 2 mins
+		 *  Retry if EINTR unless we've had 2 mins
 		 *  consecutive EINTRs then give up.
 		 */
 		if (UNLIKELY(!stress_continue_flag())) {

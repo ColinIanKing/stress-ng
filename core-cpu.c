@@ -34,7 +34,7 @@
 /*
  *  STRESS_CPU_X86_HAS()
  *	check if a CPU is a recognized x86 processor and has
- *	specific CPUID flags. The check is only performance once,
+ *	specific CPUID flags. The check is only performed once,
  *	subsequent checks return a cached value as the cpuid op
  *	can be relatively expensive.
  */
