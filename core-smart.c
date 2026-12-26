@@ -198,7 +198,7 @@ static const char * const id_str[256] = {
 };
 
 /*
- *  S.M.A.R.T command block
+ *  S.M.A.R.T. command block
  */
 static uint8_t cdb[] = {
 	CBD_OPERATION_CODE,

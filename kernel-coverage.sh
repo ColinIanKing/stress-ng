@@ -823,7 +823,7 @@ do_stress --race-sched -1 --race-sched-method randinc
 do_stress --race-sched -1 --race-sched-method syncnext
 do_stress --race-sched -1 --race-sched-method syncprev
 
-do_stress --randlist -1 --randist-compact
+do_stress --randlist -1 --randlist-compact
 
 do_stress --ramfs -1 --ramfs-fill
 do_stress --ramfs -1 --ramfs-size 16M

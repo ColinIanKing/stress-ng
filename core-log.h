@@ -30,7 +30,7 @@
 #define PR_LOG_FLAGS_WARN	 STRESS_BIT_ULL(4)	/* Print warning */
 #define PR_LOG_FLAGS_METRICS	 STRESS_BIT_ULL(5)	/* Print metrics */
 #define PR_LOG_FLAGS_STDOUT	 STRESS_BIT_ULL(6)	/* --stdout */
-#define PR_LOG_FLAGS_STDERR	 STRESS_BIT_ULL(7)	/* --stdout */
+#define PR_LOG_FLAGS_STDERR	 STRESS_BIT_ULL(7)	/* --stderr */
 #define PR_LOG_FLAGS_BRIEF	 STRESS_BIT_ULL(8)	/* --log-brief */
 #define PR_LOG_FLAGS_LOCKLESS	 STRESS_BIT_ULL(9)	/* --log-lockless */
 #define PR_LOG_FLAGS_SKIP_SILENT STRESS_BIT_ULL(10)	/* --skip-silent */
@@ -43,7 +43,7 @@
 
 
 /*
- *  pr_warn_once hashes the current filename and line where
+ *  pr_once hashes the current filename and line where
  *  the macro is used and returns true if it's never been called
  *  there before across all threads and child processes
  */

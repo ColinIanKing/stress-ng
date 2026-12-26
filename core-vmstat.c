@@ -85,7 +85,7 @@ typedef struct {			/* vmstat column */
 	uint64_t	memory_free;	/* free */
 	uint64_t	memory_buff;	/* buff */
 	uint64_t	memory_cached;	/* cached */
-	uint64_t	memory_reclaimable; /* reclaimabled cached */
+	uint64_t	memory_reclaimable; /* reclaimable cached */
 	uint64_t	swap_in;	/* si */
 	uint64_t	swap_out;	/* so */
 	uint64_t	block_in;	/* bi */
@@ -1012,7 +1012,7 @@ static int stress_buddystat(
 				total += (double)val * (double)order;
 			}
 
-			/* Skip of zero total */
+			/* Skip if zero total */
 			if (total <= 0.0)
 				continue;
 
@@ -1037,7 +1037,7 @@ static int stress_buddystat(
 				total_free -= (double)val * (double)order;
 				percent_total += percent;
 			}
-			/* Skip of no orders processed */
+			/* Skip if no orders processed */
 			if (!n)
 				continue;
 			if (*strbuf)

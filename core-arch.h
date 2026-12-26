@@ -133,7 +133,7 @@ extern WARN_UNUSED const char *stress_arch_get(void);
 #define STRESS_OPCODE_MASK	(0xffffffffUL)
 #endif
 
-/* Arch specific PPC (32 bit ) */
+/* Arch specific PPC (32 bit) */
 #if (defined(__PPC__) || defined(__ppc__)) &&	\
     !defined(STRESS_ARCH_PPC64)
 #define STRESS_ARCH_PPC		(1)
