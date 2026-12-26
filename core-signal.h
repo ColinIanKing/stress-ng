@@ -56,10 +56,10 @@ do {							\
 } while (0)
 
 /*
- *  stress_signal_siglongjmp()
+ *  stress_signal_siglongjmp_flag()
  *	perform siglongjmp, set do_jmp flag if non-null,
  *	we use a macro because CYGWIN builds fail when
- *	passing jmp_env if the following macro as a
+ *	passing jmp_env if the following macro is a
  *	function.
  */
 #define stress_signal_siglongjmp_flag(signum, jmp_env, val, do_jmp)	\

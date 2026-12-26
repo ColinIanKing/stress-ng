@@ -90,7 +90,7 @@ static inline void ALWAYS_INLINE stress_put_double(const double a)
 
 /*
  *  stress_put_long_double()
- *	stash a double value
+ *	stash a long double value
  */
 static inline void ALWAYS_INLINE stress_put_long_double(const long double a)
 {

@@ -111,7 +111,7 @@ hsearch 0		# 0 means 1 stressor per CPU
 #   start  N  workers  that  stress the instruction cache by forcing
 #   instruction cache reloads.  This is  achieved  by  modifying  an
 #   instruction cache line,  causing the processor to reload it when
-#   we call a function in inside it.  Currently  only  verified  and
+#   we call a function inside it.  Currently  only  verified  and
 #   enabled for Intel x86 CPUs.
 #
 icache 0		# 0 means 1 stressor per CPU

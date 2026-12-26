@@ -1344,7 +1344,7 @@ size_t stress_resources_allocate(
 	info->ppid = getppid();
 	info->do_fork = do_fork;
 	/*
-	 *  Don't worry about pipe buffer not allocating, this is checked fork
+	 *  Don't worry about pipe buffer not allocating, this is checked for
 	 *  before use and when unmapped later. It's not a must have requirement.
 	 */
 	info->pipe_buffer = stress_mmap_populate(NULL, info->pipe_size,

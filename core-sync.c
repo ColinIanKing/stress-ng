@@ -113,7 +113,7 @@ void stress_sync_start_wait(stress_args_t *args)
 
 	stress_sync_state_store(s_pid, STRESS_SYNC_START_FLAG_WAITING);
 	if (kill(pid, SIGSTOP) < 0) {
-		pr_inf("%s: cannot stop stressor on for --sync-start, errno=%d (%s)",
+		pr_inf("%s: cannot stop stressor on --sync-start, errno=%d (%s)",
 			args->name, errno, strerror(errno));
 	}
 	stress_sync_state_store(s_pid, STRESS_SYNC_START_FLAG_RUNNING);
@@ -252,7 +252,7 @@ void OPTIMIZE3 HOT stress_sync_order_pid(stress_pid_t **head, stress_pid_t *s_pi
 
 /*
  *  struct_sync_find_pid()
- *	find a PID in a the binary tree head
+ *	find a PID in the binary tree head
  */
 stress_pid_t * OPTIMIZE3 HOT struct_sync_find_pid(stress_pid_t *head, const pid_t pid)
 {

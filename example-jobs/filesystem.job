@@ -216,7 +216,7 @@ fiemap 0		# 0 means 1 stressor per CPU
 #
 # filename stressor options:
 #   start N workers that exercise file creation using various length
-#   filenames containing a range  of  allower  filename  characters.
+#   filenames containing a range  of  allowed  filename  characters.
 #   This  will  try  to see if it can exceed the file system allowed
 #   filename length  was  well  as  test  various  filename  lengths
 #   between 1 and the maximum allowed by the file system.

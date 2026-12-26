@@ -213,7 +213,7 @@ endif
 endif
 
 #
-# Relax compxchg flags
+# Relax cmpxchg flags
 #
 ifneq ($(filter-out clang icc pcc scan-build,$(COMPILER)),)
 override CFLAGS += $(foreach flag,-mrelax-cmpxchg-loop,$(cc_supports_flag))

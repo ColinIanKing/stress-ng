@@ -74,7 +74,7 @@ sudo apt install stress-ng
 
 ## RHEL packages
 
-stress-ing is available in RHEL:
+stress-ng is available in RHEL:
 
 ```
 sudo dnf install stress-ng
@@ -91,7 +91,7 @@ sudo zypper install stress-ng
 ## Building stress-ng
 
 To build, the following libraries will ensure a fully functional stress-ng
-build: (note libattr is not required for more recent disto releases).
+build: (note libattr is not required for more recent distro releases).
 
 Debian, Ubuntu:
 

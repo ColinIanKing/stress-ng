@@ -338,8 +338,8 @@ PRAGMA_UNROLL_N(4)
 }
 
 /*
- *  Bentley and MacIlroy’s quicksort, v2
- *  https://web.ecs.syr.edu/~royer/cis675/slides/07engSort.pdf
+ *  Bentley and McIlroy’s quicksort, v2
+ *  https://web.ecs.syr.edu/courses/cis675/slides/07engSort.pdf
  */
 void OPTIMIZE3 HOT qsort_bm(
 	void *base,
