@@ -116,8 +116,8 @@ static int stress_watchdog(stress_args_t *args)
 
 	/*
 	 *  Sanity check for existence and r/w permissions
-	 *  on watchdog device, it may not be configure for the
-	 *  kernel, so don't make it a failure of it does
+	 *  on watchdog device, it may not be configured for the
+	 *  kernel, so don't make it a failure if it does
 	 *  not exist or we can't access it.
 	 */
 	if (access(dev_watchdog, R_OK | W_OK) < 0) {

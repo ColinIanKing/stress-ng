@@ -101,7 +101,7 @@ epoll 0			# 0 means 1 stressor per CPU
 
 #
 # icmp-flood stressor options:
-#   start N workers that flood localhost with  randonly  sized  ICMP
+#   start N workers that flood localhost with  randomly  sized  ICMP
 #   ping packets.  This option can only be run as root.
 #
 icmp-flood 0		# 0 means 1 stressor per CPU

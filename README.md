@@ -125,7 +125,7 @@ At build-time stress-ng will detect kernel features that are available on the
 target build system and enable stress tests appropriately. Stress-ng has been
 build-tested on Ubuntu, Debian, Debian GNU/Hurd, Slackware, RHEL, SLES, Centos,
 kFreeBSD, OpenBSD, NetBSD, FreeBSD, Debian kFreeBSD, DragonFly BSD, OS X, Minix,
-Solaris 11.3, OpenIndiana and Hiaku. Ports to other POSIX/UNIX like operating
+Solaris 11.3, OpenIndiana and Haiku. Ports to other POSIX/UNIX like operating
 systems should be relatively easy.
 
 NOTE: ALWAYS run ```make clean``` after fetching changes from the git repository

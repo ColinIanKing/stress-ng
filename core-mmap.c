@@ -351,7 +351,7 @@ static size_t stress_mapping_hugetlb_size(void *addr)
  *	to low memory not allowing memory to be released
  *
  *	this is not a munmap shim, it's a forceful munmap to cope
- *	with unexpected low memory or hugetlb umapping errors
+ *	with unexpected low memory or hugetlb unmapping errors
  */
 int stress_munmap_force(void *addr, const size_t length)
 {

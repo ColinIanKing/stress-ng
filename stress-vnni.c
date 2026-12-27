@@ -191,7 +191,7 @@ typedef struct {
 
 typedef struct {
 	stress_metrics_t	metrics;		/* usage metrics */
-	bool			vnni_capable;		/* cable of VNNI operations */
+	bool			vnni_capable;		/* capable of VNNI operations */
 } stress_vnni_data_t;
 
 static bool vnni_checksum_okay;

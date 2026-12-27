@@ -2386,7 +2386,7 @@ retry:
  *	call the nice system call if it's available, else use
  *	setpriority or fall back onto the libc version.
  *
- *	Some operating systems like Hiaku don't even support nice,
+ *	Some operating systems like Haiku don't even support nice,
  *	so handle these cases too.
  */
 int shim_nice(int inc)

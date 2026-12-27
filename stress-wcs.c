@@ -68,7 +68,7 @@ typedef struct {
 /*
  *  stress_rndwstr_case()
  *	generate upper or lower case (and misc chars) randomized strings, note
- *	that upper must contain chars that are not in lower and visa-versa. Also
+ *	that upper must contain chars that are not in lower and vice versa. Also
  *	upper and lower must not contain '+'.
  */
 static void OPTIMIZE3 stress_wrndstr_case(wchar_t *str, const size_t len, bool uppercase)
