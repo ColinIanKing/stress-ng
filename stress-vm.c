@@ -516,14 +516,14 @@ static size_t TARGET_CLONES stress_vm_modulo_x(const stress_vm_info_t *info)
 	uint32_t j;
 	const uint32_t stride = 23;	/* Small prime to hit cache */
 	register uint8_t pattern;
-	register uint8_t compliment;
+	register uint8_t complement;
 	register uint8_t *ptr;
 	size_t bit_errors = 0;
 	uint64_t c = stress_bogo_get(info->args);
 
 	stress_mwc_reseed();
 	pattern = stress_mwc8();
-	compliment = (uint8_t)~pattern;
+	complement = (uint8_t)~pattern;
 
 	for (i = 0; i < stride; i++) {
 		for (ptr = (uint8_t *)info->buf + i; ptr < (uint8_t *)info->buf_end; ptr += stride) {
@@ -533,14 +533,14 @@ static size_t TARGET_CLONES stress_vm_modulo_x(const stress_vm_info_t *info)
 			goto ret;
 		for (ptr = (uint8_t *)info->buf; ptr < (uint8_t *)info->buf_end; ptr += stride) {
 			for (j = 0; (j < i) && (ptr < (uint8_t *)info->buf_end); j++, c++) {
-				*ptr++ = compliment;
+				*ptr++ = complement;
 				stress_asm_mb();
 			}
 			if (UNLIKELY(!stress_continue_flag()))
 				goto ret;
 			ptr++;
 			for (j = i + 1; (j < stride) && (ptr < (uint8_t *)info->buf_end); j++, c++) {
-				*ptr++ = compliment;
+				*ptr++ = complement;
 				stress_asm_mb();
 			}
 			if (UNLIKELY(!stress_continue_flag()))
@@ -1405,7 +1405,7 @@ abort:
 /*
  *  stress_vm_flip()
  *	set all memory to random pattern, then work through
- *	memory 8 times flipping bits 0..7 on by one to eventually
+ *	memory 8 times flipping bits 0..7 one by one to eventually
  *	invert all the bits.  Check if the final bits are all
  *	correctly inverted.
  */
@@ -1643,7 +1643,7 @@ abort:
 }
 
 /*
- *  stress_vm_galpat_one()
+ *  stress_vm_galpat_zero()
  *	galloping pattern. Set all bits to zero and flip a few
  *	random bits to one.  Check if this one is pulled down
  *	or pulls its neighbours up.
@@ -1951,7 +1951,7 @@ abort:
 /*
  *  stress_vm_prime_zero()
  *	step through memory in non-contiguous large steps
- *	and clearing each bit to one (one bit per complete memory cycle)
+ *	and clearing each bit to zero (one bit per complete memory cycle)
  *	and check if they are clear.
  */
 static size_t TARGET_CLONES stress_vm_prime_zero(const stress_vm_info_t *info)
@@ -2126,7 +2126,7 @@ abort:
 }
 
 /*
- *  stress_vm_prime_one()
+ *  stress_vm_prime_gray_one()
  *	step through memory in non-contiguous large steps
  *	and first set just one bit (based on gray code) and then
  *	set all the other bits and finally check if they are all set

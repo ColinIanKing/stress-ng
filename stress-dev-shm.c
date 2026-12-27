@@ -164,8 +164,8 @@ static int stress_dev_shm(stress_args_t *args)
 
 	/*
 	 *  Sanity check for existence and r/w permissions
-	 *  on /dev/shm, it may not be configure for the
-	 *  kernel, so don't make it a failure of it does
+	 *  on /dev/shm, it may not be configured for the
+	 *  kernel, so don't make it a failure if it does
 	 *  not exist or we can't access it.
 	 */
 	if (access("/dev/shm", R_OK | W_OK) < 0) {
