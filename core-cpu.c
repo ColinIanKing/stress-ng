@@ -380,6 +380,7 @@ static OPTIMIZE3 bool stress_cpu_is_x86_test(void)
 		"EL2S4\0\0\0\0\0\0\0",	/* MCST Elbrus */
 		"Elbrus-MCST ",		/* MCST Elbrus */
 		"Elbrus-MCST\0",	/* MCST Elbrus */
+		"EVOLUTIONARY",		/* EVOLUTIONARY (new lineage) */
 		"Genuine  RDC",		/* RDC Semiconductor Co. Ltd. */
 		"GenuineAO486",		/* ao486 CPU (old) */
 		"GenuineIntel",		/* Intel */
@@ -400,6 +401,7 @@ static OPTIMIZE3 bool stress_cpu_is_x86_test(void)
 		"PowerVM Lx86",		/* PowerVM Lx86 (x86 emulator for IBM POWER5/POWER6) */
 		"RiseRiseRise",		/* Rise */
 		"SiS SiS SiS ",		/* SiS */
+		"TI CPU@Work ",		/* TI – 'Amazon' core – 'Dakota' P5-class chip */
 		"TransmetaCPU",		/* Transmeta */
 		"UMC UMC UMC ",		/* UMC */
 		"VIA VIA VIA ",		/* VIA */
