@@ -95,7 +95,8 @@ static int stress_metamix_file(
 	struct stat statbuf;
 
 	stress_fs_temp_filename(filename, sizeof(filename), args->name,
-                args->pid, args->instance, stress_mwc32() ^ instance);
+		args->pid, args->instance,
+		((uint64_t)instance << 32) | stress_mwc32());
 	if ((fd = open(filename, O_WRONLY | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR)) < 0) {
 		ret = stress_exit_status(errno);
 		pr_fail("%s: open '%s' for write failed, errno=%d (%s)%s\n",
