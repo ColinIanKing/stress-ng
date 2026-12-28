@@ -569,6 +569,17 @@ retry:
 		buf = (uint8_t *)context->mmap(hint, sz,
 			PROT_READ | PROT_WRITE, (context->flags | rnd_flag) & mask, fd, 0);
 
+		/*
+		 *  Randomly selected optional flags may legitimately fail because
+		 *  they are unsupported or their resources are unavailable, for
+		 *  example MAP_HUGETLB with an empty huge page pool. Retry without
+		 *  the optional flag so this is not treated as a system-wide low
+		 *  memory condition that triggers the 100 ms retry delay below.
+		 */
+		if (UNLIKELY((buf == MAP_FAILED) && (rnd_flag != 0)))
+			buf = (uint8_t *)context->mmap(hint, sz,
+				PROT_READ | PROT_WRITE, context->flags & mask, fd, 0);
+
 		if (buf == MAP_FAILED) {
 #if defined(MAP_POPULATE)
 			/* Force MAP_POPULATE off, just in case */
