@@ -321,7 +321,6 @@ static const char * PURE stress_fp_subnormal_type(const int fp_type)
 	return "unknown";
 }
 
-#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

@@ -19,7 +19,6 @@
 #include "stress-ng.h"
 #include "core-builtin.h"
 #include "core-ioctl.h"
-#include "core-builtin.h"
 
 #include <sys/ioctl.h>
 
