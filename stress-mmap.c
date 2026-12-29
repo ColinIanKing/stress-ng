@@ -474,7 +474,6 @@ static int stress_mmap_child(stress_args_t *args, void *ctxt)
 	size_t *indices;
 	void *hint;
 	int ret;
-	CLOBBERED int mask = ~0;
 	static const char mmap_name[] = "stress-mmap";
 	CLOBBERED int rc = EXIT_SUCCESS;
 
@@ -531,18 +530,21 @@ static int stress_mmap_child(stress_args_t *args, void *ctxt)
 #if defined(HAVE_MPROTECT)
 		uint64_t *buf64;
 #endif
+		int mask = ~0;
 retry:
+		if (UNLIKELY(!stress_continue_flag()))
+			break;
+
 		if (UNLIKELY(no_mem_retries >= NO_MEM_RETRIES_MAX)) {
 			pr_inf("%s: gave up trying to mmap, no available memory\n",
 				args->name);
 			break;
 		}
 
-		if (UNLIKELY(!stress_continue_flag()))
-			break;
-
-		if (UNLIKELY((g_opt_flags & OPT_FLAGS_OOM_AVOID) && stress_memory_low_check(sz)))
+		if (UNLIKELY((g_opt_flags & OPT_FLAGS_OOM_AVOID) && stress_memory_low_check(sz))) {
+			/* Small wait for more memory to become available */
 			goto retry;
+		}
 
 		/*
 		 *  ret is 1 if SIGBUS occurs, so re-try mmap. This
@@ -566,37 +568,62 @@ retry:
 		 *  architectures.
 		 */
 		hint = stress_mwc1() ? NULL : (void *)~(uintptr_t)0;
+
+#if defined(MAP_POPULATE) ||		\
+    defined(MAP_UNINITIALIZED) ||	\
+    defined(MAP_DENYWRITE)
+redo_mmap_flags:
+#endif
 		buf = (uint8_t *)context->mmap(hint, sz,
 			PROT_READ | PROT_WRITE, (context->flags | rnd_flag) & mask, fd, 0);
 
 		if (buf == MAP_FAILED) {
+			/*
+			 * EINVAL could indicate some MAP flags are not
+			 * supported or invalid, so try a fast retry without
+			 * these flags enabled
+			 */
+			if (errno == EINVAL) {
 #if defined(MAP_POPULATE)
-			/* Force MAP_POPULATE off, just in case */
-			if (context->flags & MAP_POPULATE) {
-				context->flags &= ~MAP_POPULATE;
-				no_mem_retries++;
-				continue;
-			}
+				/* Force MAP_POPULATE off, just in case */
+				if ((context->flags & mask) & MAP_POPULATE) {
+					mask &= ~MAP_POPULATE;
+					goto redo_mmap_flags;
+				}
 #endif
 #if defined(MAP_UNINITIALIZED)
-			/* Force MAP_UNINITIALIZED off, just in case */
-			if (rnd_flag & MAP_UNINITIALIZED) {
-				mask &= ~MAP_UNINITIALIZED;
-				no_mem_retries++;
-				goto retry;
-			}
+				/* Force MAP_UNINITIALIZED off, just in case */
+				if ((rnd_flag & mask) & MAP_UNINITIALIZED) {
+					mask &= ~MAP_UNINITIALIZED;
+					goto redo_mmap_flags;
+				}
 #endif
 #if defined(MAP_DENYWRITE)
-			/* Force MAP_DENYWRITE off, just in case */
-			if (rnd_flag & MAP_DENYWRITE) {
-				mask &= ~MAP_DENYWRITE;
-				no_mem_retries++;
-				goto retry;
-			}
+				/* Force MAP_DENYWRITE off, just in case */
+				if ((rnd_flag & mask) & MAP_DENYWRITE) {
+					mask &= ~MAP_DENYWRITE;
+					goto redo_mmap_flags;
+				}
 #endif
+				/* Fast retry and drop rnd_flag */
+				if (rnd_flag) {
+					buf = (uint8_t *)context->mmap(hint, sz,
+						PROT_READ | PROT_WRITE, context->flags & mask, fd, 0);
+					/* No dice, try all over again */
+					if (buf == MAP_FAILED)
+						continue;
+				}
+			}
+
 			no_mem_retries++;
-			if (no_mem_retries > 1)
+			if ((no_mem_retries > 1) && ((errno == ENOMEM) || (errno = EAGAIN))) {
+				/*
+				 *  Most probably low on memory, give a bit a a delay to see
+				 *  if memory from other instances gets free'd up before
+				 *  another retry attempt
+				 */
 				(void)shim_usleep(100000);
+			}
 			continue;	/* Try again */
 		}
 
