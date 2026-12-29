@@ -26,5 +26,5 @@ int main(void)
 	return 0;
 }
 #else
-#error not Loong64 so no sbar instruction
+#error not Loong64 so no dbar instruction
 #endif

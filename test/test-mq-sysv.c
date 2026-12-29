@@ -52,8 +52,8 @@ int main(int argc, char **argv)
 	/*
 	 * This is not meant to be functionally
 	 * correct, it is just used to check we
-	 * can build minimal POSIX message queue
-	 * based code
+	 * can build minimal System V message
+	 * queue based code
 	 */
 	msgq_id = msgget(IPC_PRIVATE, S_IRUSR | S_IWUSR | IPC_CREAT | IPC_EXCL);
 	if (msgq_id < 0)

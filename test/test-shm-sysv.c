@@ -36,8 +36,8 @@ int main(void)
 	/*
 	 * This is not meant to be functionally
 	 * correct, it is just used to check we
-	 * can build minimal POSIX semaphore
-	 * based code
+	 * can build minimal System V shared
+	 * memory based code
 	 */
 	key = (key_t)getpid();
 

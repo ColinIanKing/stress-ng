@@ -31,6 +31,6 @@ int main(void)
 	return 0;
 }
 #else
-#error not an ARM so no yield instruction
+#error not an ARM so no dmb sy instruction
 #endif
 

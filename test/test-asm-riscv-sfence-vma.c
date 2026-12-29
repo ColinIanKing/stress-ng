@@ -26,5 +26,5 @@ int main(void)
 	return 0;
 }
 #else
-#error not RISC-V so no fence instruction
+#error not RISC-V so no sfence.vma instruction
 #endif

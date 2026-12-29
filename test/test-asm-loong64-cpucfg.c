@@ -29,5 +29,5 @@ int main(void)
 	return (int)ret;
 }
 #else
-#error not Loong64 so no rdtime instruction
+#error not Loong64 so no cpucfg instruction
 #endif

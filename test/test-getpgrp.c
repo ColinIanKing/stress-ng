@@ -33,5 +33,5 @@ int main(void)
 	return getpgrp();
 }
 #else
-#error need glib 2.19.0 or higher
+#error need glibc 2.19.0 or higher
 #endif

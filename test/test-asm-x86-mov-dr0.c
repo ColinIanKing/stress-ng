@@ -30,5 +30,5 @@ int main(int argc, char **argv)
 	return 0;
 }
 #else
-#error x86 mov cr0 instruction not supported
+#error x86 mov dr0 instruction not supported
 #endif
