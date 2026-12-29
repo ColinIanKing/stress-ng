@@ -63,15 +63,16 @@ static inline void resources_f_getfl(int fd)
     defined(HAVE_POLL)
 static void resources_poll(int fd)
 {
-	struct pollfd pfd;
+	if (LIKELY(fd >= 0)) {
+		struct pollfd pfd;
 
-	pfd.fd = fd;
-	pfd.events = POLLIN | POLLOUT;
-	pfd.revents = 0;
+		pfd.fd = fd;
+		pfd.events = POLLIN | POLLOUT;
+		pfd.revents = 0;
 
-	errno = 0;
-	VOID_RET(int, poll(&pfd, (nfds_t)1, 0));
-
+		errno = 0;
+		VOID_RET(int, poll(&pfd, (nfds_t)1, 0));
+	}
 }
 #else
 static inline void resources_poll(int fd)
