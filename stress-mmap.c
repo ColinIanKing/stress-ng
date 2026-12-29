@@ -616,7 +616,7 @@ redo_mmap_flags:
 			}
 
 			no_mem_retries++;
-			if ((no_mem_retries > 1) && ((errno == ENOMEM) || (errno = EAGAIN))) {
+			if ((no_mem_retries > 1) && ((errno == ENOMEM) || (errno == EAGAIN))) {
 				/*
 				 *  Most probably low on memory, give a bit a a delay to see
 				 *  if memory from other instances gets free'd up before
