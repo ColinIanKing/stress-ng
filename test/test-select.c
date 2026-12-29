@@ -23,7 +23,7 @@
 #include <sys/select.h>
 
 #if defined(__serenity__)
-#error Serenity OS does not currently support pselect
+#error Serenity OS does not currently support select
 #endif
 
 int main(void)

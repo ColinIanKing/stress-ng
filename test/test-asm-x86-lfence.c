@@ -27,5 +27,5 @@ int main(void)
 	return 0;
 }
 #else
-#error not an x86 so no mfence instruction
+#error not an x86 so no lfence instruction
 #endif

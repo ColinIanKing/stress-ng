@@ -30,43 +30,43 @@
 #include <sys/fanotify.h>
 
 #if !defined(FAN_MARK_ADD)
-#error missing fnotify FAN_MARK_ADD flag
+#error missing fanotify FAN_MARK_ADD flag
 #endif
 
 #if !defined(FAN_MARK_MOUNT)
-#error missing fnotify FAN_MARK_MOUNT flag
+#error missing fanotify FAN_MARK_MOUNT flag
 #endif
 
 #if !defined(FAN_ACCESS)
-#error missing fnotify FAN_ACCESS flag
+#error missing fanotify FAN_ACCESS flag
 #endif
 
 #if !defined(FAN_MODIFY)
-#error missing fnotify FAN_MODIFY flag
+#error missing fanotify FAN_MODIFY flag
 #endif
 
 #if !defined(FAN_OPEN)
-#error missing fnotify FAN_OPEN flag
+#error missing fanotify FAN_OPEN flag
 #endif
 
 #if !defined(FAN_CLOSE)
-#error missing fnotify FAN_CLOSE flag
+#error missing fanotify FAN_CLOSE flag
 #endif
 
 #if !defined(FAN_ONDIR)
-#error missing fnotify FAN_ONDIR flag
+#error missing fanotify FAN_ONDIR flag
 #endif
 
 #if !defined(FAN_EVENT_ON_CHILD)
-#error missing fnotify FAN_EVENT_ON_CHILD flag
+#error missing fanotify FAN_EVENT_ON_CHILD flag
 #endif
 
 #if !defined(FAN_EVENT_OK)
-#error missing fnotify FAN_EVENT_OK macro
+#error missing fanotify FAN_EVENT_OK macro
 #endif
 
 #if !defined(FAN_NOFD)
-#error missing fnotify FAN_NOFD macro
+#error missing fanotify FAN_NOFD macro
 #endif
 
 #define BUFFER_SIZE	(4096)

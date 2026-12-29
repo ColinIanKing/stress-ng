@@ -29,5 +29,5 @@ int main(void)
 	return (int)ret;
 }
 #else
-#error not Loong64 so no tlbsrc instruction
+#error not Loong64 so no tlbsrch instruction
 #endif

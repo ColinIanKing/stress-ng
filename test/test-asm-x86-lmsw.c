@@ -30,5 +30,5 @@ int main(int argc, char **argv)
 	return 0;
 }
 #else
-#error x86 lmsr instruction not supported
+#error x86 lmsw instruction not supported
 #endif

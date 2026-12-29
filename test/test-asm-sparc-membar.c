@@ -27,5 +27,5 @@ int main(void)
 	return 0;
 }
 #else
-#error not SPARC so no rdpr instruction
+#error not SPARC so no membar instruction
 #endif

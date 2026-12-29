@@ -25,6 +25,6 @@ int main(void)
 	return 0;
 }
 #else
-#error not an x86 so no tpause instruction
+#error not an x86 so no serialize instruction
 #endif
 
