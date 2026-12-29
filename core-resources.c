@@ -898,8 +898,9 @@ static void resources_sem_posix(
 		break;
 	case RESOURCE_CMD_ACCESS:
 		if (LIKELY((r->sem_ret == 0))) {
-			if (LIKELY(sem_post(&r->sem) == 0))
-				(void)sem_wait(&r->sem);
+			int sval;
+
+			(void)sem_getvalue(&r->sem, &sval);
 		}
 		break;
 	case RESOURCE_CMD_FREE:
