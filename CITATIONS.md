@@ -247,6 +247,7 @@
  * [On-Device Deep Reinforcement Learning for Decentralized Task Offloading: Performance trade-offs in the training process](https://arxiv.org/html/2601.03976v1#S4)
  * [Operating System Policies in the Wild](https://www.cis.upenn.edu/~sga001/papers/policy-atc26.pdf)
  * [Performance evaluation of two-phase direct-to-chip liquid cooling combined with air cooling for data centers](https://www.sciencedirect.com/science/article/pii/S2214157X26000122#b47)
+ * [PicoVMs: Deterministic, Branchable Agent Environments via Kernel–VMM Co-Design](https://arxiv.org/html/2612.16603v2)
  * [PTEMagnet: Fine-Grained Physical Memory Reservation for Faster Page Walks in Public Clouds](https://dl.acm.org/doi/epdf/10.1145/3445814.3446704)
  * [Restoring Fair Hrtick Re-arming After Same-Task Repicks in the Linux EEVDF Scheduler](https://arxiv.org/html/2611.19893v1)
  * [Root Cause Analysis in Distributed Database Transaction Failures ](https://www.researchgate.net/publication/416105294_Root_Cause_Analysis_in_Distributed_Database_Transaction_Failures)
