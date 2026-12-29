@@ -823,13 +823,14 @@ static void resources_inotify(
 		resources_poll(r->wd_inotify);
 		resources_f_getfl(r->fd_inotify);
 		resources_poll(r->fd_inotify);
+		if (r->fd_inotify != -1)
 			VOID_RET(int, fcntl(r->fd_inotify, F_GETFL, 0));
 		break;
 	case RESOURCE_CMD_FREE:
 		if (LIKELY(r->wd_inotify != -1))
 			(void)inotify_rm_watch(r->fd_inotify, r->wd_inotify);
 		if (LIKELY(r->fd_inotify != -1))
-			(void)close(r->fd_inotify);
+			(void)resources_close(r->fd_inotify);
 		r->wd_inotify = -1;
 		r->fd_inotify = -1;
 		break;
@@ -1014,7 +1015,8 @@ static void resources_mq_posix(
 		/* to do */
 		break;
 	case RESOURCE_CMD_FREE:
-		resources_close(r->mq);
+		if (r->mq != -1)
+			(void)mq_close(r->mq);
 		r->mq = -1;
 		(void)shim_memset(r->mq_name, 0, sizeof(r->mq_name));
 		break;
