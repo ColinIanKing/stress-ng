@@ -910,7 +910,7 @@ static void TARGET_CLONES stress_rand_data_brown(
 /*
  *  stress_rand_data_logmap()
  *	fills buffer with output from a logistic map of
- *	x = r * x * (x - 1.0) where r is the accumulation point
+ *	x = r * x * (1.0 - x) where r is the accumulation point
  *	based on A098587. Data is scaled in the range 0..255
  */
 static void TARGET_CLONES stress_rand_data_logmap(
