@@ -637,7 +637,6 @@ redo_mmap_flags:
 			if (errno == EINVAL) {
 				size_t i;
 
-
 #if defined(MAP_POPULATE)
 				/* Force MAP_POPULATE off, just in case */
 				if ((context->flags & mask) & MAP_POPULATE) {
@@ -664,11 +663,20 @@ redo_mmap_flags:
 					if (buf == MAP_FAILED)
 						continue;
 				}
+			} else if (errno == EAGAIN) {
+				/* EAGAIN can occur if too much memory has been locked */
+#if defined(MAP_LOCKED)
+				if (((rnd_flag & mask) & MAP_LOCKED) == MAP_LOCKED) {
+					mask &= ~MAP_LOCKED;
+					goto redo_mmap_flags;
+				}
+#endif
+				/* Just move on to next random flags */
+				continue;
 			}
 
 			no_mem_retries++;
-			if (hugetlb_not_set && (no_mem_retries > 1) &&
-			    ((errno == ENOMEM) || (errno == EAGAIN))) {
+			if (hugetlb_not_set && (no_mem_retries > 1) && (errno == ENOMEM)) {
 				/*
 				 *  Most probably low on memory, give a bit a a delay to see
 				 *  if memory from other instances gets free'd up before
