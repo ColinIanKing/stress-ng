@@ -573,7 +573,7 @@ static int stress_mmap_child(stress_args_t *args, void *ctxt)
 #if defined(HAVE_MPROTECT)
 		uint64_t *buf64;
 #endif
-		int mask = ~0;
+		CLOBBERED int mask = ~0;
 retry:
 		if (UNLIKELY(!stress_continue_flag()))
 			break;
