@@ -23,6 +23,14 @@
 #include "core-stressors.h"
 #include "core-shared-heap.h"
 
+
+typedef struct stress_max_align {
+	long long int lli;
+	long double ld;
+} stress_max_align_t;
+
+#define MAX_ALIGNMENT	(sizeof(stress_max_align_t))
+
 /* Used just to determine number of stressors via STRESS_MAX */
 enum {
         STRESSORS(STRESSOR_ENUM)
@@ -110,7 +118,7 @@ void *stress_shared_heap_malloc(const size_t size)
 		return NULL;
 	}
 	ptr = (void *)((uintptr_t)g_shared->shared_heap.heap + g_shared->shared_heap.offset);
-	g_shared->shared_heap.offset += (size + sizeof(void *) - 1) & ~(sizeof(void *) - 1);
+	g_shared->shared_heap.offset += (size + MAX_ALIGNMENT - 1) & ~(MAX_ALIGNMENT - 1);
 	(void)stress_lock_release(g_shared->shared_heap.lock);
 
 	return ptr;
