@@ -279,7 +279,7 @@ static inline void inject_random_bit_errors(uint8_t *buf, const size_t sz)
 #endif
 
 /*
- *  compute a % b where b is normally just larger than b, so we
+ *  compute a % b where a is normally just larger than b, so we
  *  need to do a - b once and occasionally just twice. Use repeated
  *  subtraction since this is faster than %
  */
@@ -3397,7 +3397,7 @@ do {						\
 
 /*
  *  stress_vm_checkerboard()
- *	fill adjacent bytes with alternative bit patterns
+ *	fill adjacent bytes with alternating bit patterns
  */
 static size_t TARGET_CLONES stress_vm_checkerboard(const stress_vm_info_t *info)
 {

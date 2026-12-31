@@ -30,7 +30,7 @@
 
 #define STRESS_SYNCLOAD_MS_DEFAULT	(125)	/* 125 milliseconds */
 #define STRESS_SYNCLOAD_MS_MIN		(1)	/* 1 millisecond */
-#define STRESS_SYNCLOAD_MS_MAX		(10000)	/* 10 second */
+#define STRESS_SYNCLOAD_MS_MAX		(10000)	/* 10 seconds */
 
 #if defined(__APPLE__)
 #define REGISTER_PREFIX "r"

@@ -23,7 +23,7 @@
 #include "core-signal.h"
 
 static const stress_help_t help[] = {
-	{ NULL,	"wait N",	"start N workers waiting on child being stop/resumed" },
+	{ NULL,	"wait N",	"start N workers waiting on child being stopped/resumed" },
 	{ NULL,	"wait-ops N",	"stop after N bogo wait operations" },
 	{ NULL,	NULL,		NULL }
 };

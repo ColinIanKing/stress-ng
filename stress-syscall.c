@@ -8660,7 +8660,7 @@ static void stress_syscall_rank_calls_by_geomean(const double scale)
 	size_t n;
 	double geomean;
 	double mant = 1.0;	/* geomean mantissa */
-	int64_t expon = 0;	/* goemean exponent */
+	int64_t expon = 0;	/* geomean exponent */
 
 	stress_syscall_reset_indices();
 

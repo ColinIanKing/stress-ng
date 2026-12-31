@@ -220,7 +220,7 @@ static int stress_sysinfo(stress_args_t *args)
 			int i;
 
 			struct statvfs statvfs_buf;
-			/* POSIX.1-2001 statfs variant */
+			/* POSIX.1-2001 statvfs variant */
 			for (i = 0; i < n_mounts; i++) {
 				int ret;
 
