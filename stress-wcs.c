@@ -66,7 +66,7 @@ typedef struct {
 } stress_wcs_method_info_t;
 
 /*
- *  stress_rndwstr_case()
+ *  stress_wrndstr_case()
  *	generate upper or lower case (and misc chars) randomized strings, note
  *	that upper must contain chars that are not in lower and vice versa. Also
  *	upper and lower must not contain '+'.

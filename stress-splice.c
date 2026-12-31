@@ -43,7 +43,7 @@ static const stress_opt_t opts[] = {
 #if defined(HAVE_SPLICE)
 
 /*
- *  stress_splice_pipe_size()
+ *  stress_splice_flag()
  *	set random splice flags
  */
 static unsigned int stress_splice_flag(void)

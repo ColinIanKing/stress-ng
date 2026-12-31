@@ -1214,7 +1214,7 @@ retry:
 				int one = 1;
 
 				/*
-				 * We try do to a TCP_QUICKACK, failing is OK as
+				 * We try to do a TCP_QUICKACK, failing is OK as
 				 * it's just a faster optimization option
 				 */
 				VOID_RET(int, setsockopt(fd, SOL_TCP, TCP_QUICKACK, &one, sizeof(one)));

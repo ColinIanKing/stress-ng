@@ -200,7 +200,7 @@ static int exercise_tee(
 	}
 
 	/*
-	 * Exercise tee on with 0 len argument creating absolutely
+	 * Exercise tee with 0 len argument creating absolutely
 	 * no difference other than increase in kernel test coverage
 	 */
 	ret = tee(fd_in, fd_out, 0, 0);

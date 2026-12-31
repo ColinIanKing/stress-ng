@@ -182,7 +182,7 @@ static int stress_vforkmany(stress_args_t *args)
 				static char buf[32];
 
 				stress_uint64_to_str(buf, sizeof(buf), (uint64_t)waste_size, 1, true);
-				pr_dbg("%s: could only mmap a region of size of %s\n", args->name, buf);
+				pr_dbg("%s: could only mmap a region of size %s\n", args->name, buf);
 			}
 			(void)stress_mincore_touch_pages_interruptible(waste, waste_size);
 		}
@@ -317,7 +317,7 @@ finish:
 	if (vforkmany_shared->counter) {
 		double rate = vforkmany_shared->duration / (double)vforkmany_shared->counter;
 
-		stress_metrics_set(args, "nanosecs to start vfork'd a process",
+		stress_metrics_set(args, "nanosecs to start a vfork'd process",
 			rate * 1000000000.0, STRESS_METRIC_HARMONIC_MEAN);
 	}
 	if ((vforkmany_shared->invoked > 0) && (vforkmany_shared->waited == 0)) {
