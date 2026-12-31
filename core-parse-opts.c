@@ -412,35 +412,56 @@ uint64_t stress_get_uint64_scale(
 	const stress_scale_t scales[],
 	const char *const msg)
 {
-	uint64_t val;
+	long double val;
 	size_t len = shim_strlen(str);
-	int ch;
+	char *endptr = "";
 	int i;
+	int ch;
 
 	stress_ensure_positive(str);
-	errno = 0;
-	if ((sscanf(str, "%" SCNu64, &val) != 1) || (errno != 0)) {
-		(void)fprintf(stderr, "invalid value %s\n", str);
-		goto err;
-	}
 
 	if (!len) {
 		(void)fprintf(stderr, "value %s is an invalid size\n", str);
 		goto err;
 	}
-	len--;
-	ch = str[len];
-
-	if (isdigit((unsigned char)ch))
-		return val;
-
-	ch = tolower(ch);
-	for (i = 0; scales[i].ch; i++) {
-		if (ch == scales[i].ch)
-			return val * scales[i].scale;
+	errno = 0;
+	val = strtold(str, &endptr);
+	if (errno == ERANGE) {
+		(void)fprintf(stderr, "invalid value %s, out of range\n", str);
+		goto err;
 	}
 
-	(void)fprintf(stderr, "illegal %s specifier %c\n", msg, str[len]);
+	if ((val < 0.0L) || (val > (long double)0xffffffffffffffffULL)) {
+		(void)fprintf(stderr, "invalid value %s, out of range\n", str);
+		goto err;
+	}
+
+	if (!endptr) {
+		(void)fprintf(stderr, "failed to parse value %s", str);
+		goto err;
+	}
+
+	if (*endptr == '\0')
+		return (uint64_t)val;
+
+	if (strlen(endptr) > 1) {
+		(void)fprintf(stderr, "illegal %s specifier %s\n", msg, endptr);
+		goto err;
+	}
+
+	ch = tolower(*endptr);
+	for (i = 0; scales[i].ch; i++) {
+		if (ch == scales[i].ch) {
+			val *= (long double)scales[i].scale;
+			if ((val < 0.0L) || (val > (long double)0xffffffffffffffffULL)) {
+				(void)fprintf(stderr, "invalid value %s, out of range\n", str);
+				goto err;
+			}
+			return (uint64_t)val;
+		}
+	}
+
+	(void)fprintf(stderr, "illegal %s specifier %s\n", msg, endptr);
 err:
 	longjmp(g_error_env, 1);
 	stress_no_return();
