@@ -508,14 +508,28 @@ retry:
 				expected_addr = (uint8_t *)ro_ptr;
 				stress_cpu_cache_data_flush((char *)shim_unvolatile_ptr(&expected_addr), (int)sizeof(*expected_addr));
 #endif
-				*ro_ptr = 0;
+				/*
+				 *  Older MIPS kernels may fail with SIGSEGVs
+				 *  caused by floating point acccess
+				 */
+				if (stress_mwc1())
+					*(float *)ro_ptr = 0.0;
+				else
+					*ro_ptr = 0;
 				goto retry;
 			case 8:
 				/* Read from PROT_NONE unreadable address */
 #if defined(SA_SIGINFO)
 				expected_addr = (uint8_t *)none_ptr;
 #endif
-				stress_put_uint8(*none_ptr);
+				/*
+				 *  Older MIPS kernels may fail with SIGSEGVs
+				 *  caused by floating point acccess
+				 */
+				if (stress_mwc1())
+					stress_put_float(*(float *)none_ptr);
+				else
+					stress_put_uint8(*none_ptr);
 				goto retry;
 			case 9:
 #if defined(HAVE_MADVISE) &&	\
