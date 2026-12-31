@@ -40,6 +40,18 @@
 #define MAX_MMAP_BYTES		(MAX_MEM_LIMIT)
 #define DEFAULT_MMAP_BYTES	(256 * STRESS_MB)
 
+#if !defined(MAP_HUGE_2MB) && defined(MAP_HUGE_SHIFT)
+#define MAP_HUGE_2MB	(21 << MAP_HUGE_SHIFT)
+#endif
+
+#if !defined(MAP_HUGE_1GB) && defined(MAP_HUGE_SHIFT)
+#define MAP_HUGE_1GB	(30 << MAP_HUGE_SHIFT)
+#endif
+
+#if !defined(MAP_HUGE_512MB) && defined(MAP_HUGE_SHIFT)
+#define MAP_HUGE_512MB	(29 << MAP_HUGE_SHIFT)
+#endif
+
 static const stress_help_t help[] = {
 	{ NULL,	"mmap N",	     "start N workers stressing mmap and munmap" },
 	{ NULL,	"mmap-async",	     "using asynchronous msyncs for file based mmap" },
@@ -168,6 +180,10 @@ static const int mmap_flags[] = {
     defined(MAP_HUGETLB)
 	MAP_HUGE_1GB | MAP_HUGETLB,
 #endif
+#if defined(MAP_HUGE_512MB) &&	\
+    defined(MAP_HUGETLB)
+	MAP_HUGE_512MB | MAP_HUGETLB,
+#endif
 #if defined(MAP_HUGETLB)
 	MAP_HUGETLB,
 #endif
@@ -262,6 +278,33 @@ static const int mmap_flags[] = {
 	MAP_LOW32,
 #endif
 	0,
+};
+
+static const int mmap_mask_flags[] = {
+#if defined(MAP_POPULATE)
+	MAP_POPULATE,
+#endif
+#if defined(MAP_UNINITIALIZED)
+	MAP_UNINITIALIZED,
+#endif
+#if defined(MAP_DENYWRITE)
+	MAP_DENYWRITE,
+#endif
+#if defined(MAP_HUGE_2MB) &&	\
+    defined(MAP_HUGETLB)
+	MAP_HUGE_2MB | MAP_HUGETLB,
+#endif
+#if defined(MAP_HUGE_1GB) &&	\
+    defined(MAP_HUGETLB)
+	MAP_HUGE_1GB | MAP_HUGETLB,
+#endif
+#if defined(MAP_HUGE_512MB) &&	\
+    defined(MAP_HUGETLB)
+	MAP_HUGE_512MB | MAP_HUGETLB,
+#endif
+#if defined(MAP_HUGETLB)
+	MAP_HUGETLB,
+#endif
 };
 
 static void MLOCKED_TEXT stress_mmap_sighandler(int signum)
@@ -561,6 +604,7 @@ retry:
 
 		rnd = stress_mwc32modn(SIZEOF_ARRAY(mmap_flags));
 		rnd_flag = mmap_flags[rnd];
+
 		/*
 		 *  ARM64, one can opt-int to getting VAs from 52 bit
 		 *  space by hinting with an address that is > 48 bits.
@@ -574,16 +618,26 @@ retry:
     defined(MAP_DENYWRITE)
 redo_mmap_flags:
 #endif
+		errno = 0;
 		buf = (uint8_t *)context->mmap(hint, sz,
 			PROT_READ | PROT_WRITE, (context->flags | rnd_flag) & mask, fd, 0);
 
 		if (buf == MAP_FAILED) {
+#if defined(MAP_HUGETLB)
+			const bool hugetlb_not_set = !(rnd_flag & MAP_HUGETLB);
+#else
+			const bool hugetlb_not_set = true;
+#endif
+
 			/*
 			 * EINVAL could indicate some MAP flags are not
 			 * supported or invalid, so try a fast retry without
 			 * these flags enabled
 			 */
 			if (errno == EINVAL) {
+				size_t i;
+
+
 #if defined(MAP_POPULATE)
 				/* Force MAP_POPULATE off, just in case */
 				if ((context->flags & mask) & MAP_POPULATE) {
@@ -591,20 +645,17 @@ redo_mmap_flags:
 					goto redo_mmap_flags;
 				}
 #endif
-#if defined(MAP_UNINITIALIZED)
-				/* Force MAP_UNINITIALIZED off, just in case */
-				if ((rnd_flag & mask) & MAP_UNINITIALIZED) {
-					mask &= ~MAP_UNINITIALIZED;
-					goto redo_mmap_flags;
+
+				/* Force one of mmap_mask_flags off, redo mmap */
+				for (i = 0; i < SIZEOF_ARRAY(mmap_mask_flags); i++) {
+					const int mask_flags = mmap_mask_flags[i];
+
+					if (((rnd_flag & mask) & mask_flags) == mask_flags) {
+						mask &= ~mask_flags;
+						goto redo_mmap_flags;
+					}
 				}
-#endif
-#if defined(MAP_DENYWRITE)
-				/* Force MAP_DENYWRITE off, just in case */
-				if ((rnd_flag & mask) & MAP_DENYWRITE) {
-					mask &= ~MAP_DENYWRITE;
-					goto redo_mmap_flags;
-				}
-#endif
+
 				/* Fast retry and drop rnd_flag */
 				if (rnd_flag) {
 					buf = (uint8_t *)context->mmap(hint, sz,
@@ -616,7 +667,8 @@ redo_mmap_flags:
 			}
 
 			no_mem_retries++;
-			if ((no_mem_retries > 1) && ((errno == ENOMEM) || (errno == EAGAIN))) {
+			if (hugetlb_not_set && (no_mem_retries > 1) &&
+			    ((errno == ENOMEM) || (errno == EAGAIN))) {
 				/*
 				 *  Most probably low on memory, give a bit a a delay to see
 				 *  if memory from other instances gets free'd up before
