@@ -20,6 +20,7 @@
 #include "core-arch.h"
 #include "core-bitops.h"
 #include "core-builtin.h"
+#include "core-pragma.h"
 
 #define DATA_ITEMS	(16)
 #define DATA_ITEMS8	(DATA_ITEMS << 3)
@@ -73,6 +74,7 @@ static uint64_t stress_crc_crc8_data8(register const uint64_t crc_data[DATA_ITEM
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint8_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_crc8_data8(crc, data[i], 0x9bU);
 	return (uint64_t)crc;
@@ -107,6 +109,7 @@ static uint64_t stress_crc_crc16_data8(register const uint64_t crc_data[DATA_ITE
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint16_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_crc16_data8(crc, data[i], 0xed2fU);
 	return (uint64_t)crc;
@@ -176,6 +179,7 @@ static uint64_t stress_crc_crc32_data8(register const uint64_t crc_data[DATA_ITE
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint32_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_crc32_data8(crc, data[i], 0x973afb51UL);
 	return (uint64_t)crc;
@@ -283,6 +287,7 @@ static uint64_t stress_crc_crc64_data8(register const uint64_t crc_data[DATA_ITE
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint64_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_crc64_data8(crc, data[i], 0xa17870f5d4f51b49ULL);
 	return crc;
@@ -431,6 +436,7 @@ static uint64_t stress_crc_rev_crc8_data8(register const uint64_t crc_data[DATA_
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint8_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_rev_crc8_data8(crc, data[i], 0x9bU);
 	return (uint64_t)crc;
@@ -465,6 +471,7 @@ static uint64_t stress_crc_rev_crc16_data8(register const uint64_t crc_data[DATA
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint16_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_rev_crc16_data8(crc, data[i], 0xed2fU);
 	return (uint64_t)crc;
@@ -534,6 +541,7 @@ static uint64_t stress_crc_rev_crc32_data8(register const uint64_t crc_data[DATA
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint32_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_rev_crc32_data8(crc, data[i], 0x973afb51UL);
 	return (uint64_t)crc;
@@ -641,6 +649,7 @@ static uint64_t stress_crc_rev_crc64_data8(register const uint64_t crc_data[DATA
 	register const uint8_t *data = (const uint8_t *)crc_data;
 	register uint64_t crc = 0;
 
+PRAGMA_UNROLL
 	for (i = 0; i < DATA_ITEMS8; i++)
 		crc = __builtin_rev_crc64_data8(crc, data[i], 0xa17870f5d4f51b49ULL);
 	return crc;
