@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2024-2026 Woodrow Shen
- * Copyright (C) 2026      Colin Ian King
+ * Copyright (C) 2024-2027 Woodrow Shen
+ * Copyright (C) 2026-2027 Colin Ian King
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License

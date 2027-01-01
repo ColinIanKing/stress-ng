@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2013-2021 Canonical, Ltd.
- * Copyright (C) 2022-2026 Colin Ian King.
+ * Copyright (C) 2022-2027 Colin Ian King.
  * Copyright (C) 2026      NVIDIA.
  *
  * This program is free software; you can redistribute it and/or

@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2023-2026 Luis Chamberlain <mcgrof@kernel.org>
- * Copyright (C) 2023-2026 Colin Ian King.
+ * Copyright (C) 2023-2027 Luis Chamberlain <mcgrof@kernel.org>
+ * Copyright (C) 2023-2027 Colin Ian King.
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License

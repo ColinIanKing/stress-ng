@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Gianmarco De Gregori <gianmarco@mandelbit.com>
+ * Copyright (C) 2025-2027 Gianmarco De Gregori <gianmarco@mandelbit.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License

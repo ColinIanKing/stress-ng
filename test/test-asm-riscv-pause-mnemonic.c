@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026      SpacemiT, Ltd.
+ * Copyright (C) 2026-2027 SpacemiT, Ltd.
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
