@@ -22,6 +22,7 @@
 #include "core-builtin.h"
 #include "core-killpid.h"
 #include "core-mmap.h"
+#include "core-sort.h"
 
 #define STRESS_ACCESS_PROCS	(2)
 
@@ -177,12 +178,17 @@ static pid_t stress_access_spawn(
 		return -1;
 	} else if (pid == 0) {
 		/* Concurrent stressor */
-		size_t j = 0;
+		size_t i;
+		size_t indices[SIZEOF_ARRAY(modes)];
 
 		s_pid->pid = getpid();
 		stress_proc_state_set(args->name, STRESS_STATE_SYNC_WAIT);
 		stress_sync_start_wait_s_pid(s_pid);
 		stress_proc_state_set(args->name, STRESS_STATE_RUN);
+
+		for (i = 0; i < SIZEOF_ARRAY(indices); i++)
+			indices[i] = i;
+		stress_shuffle_array_indices(indices, SIZEOF_ARRAY(modes));
 
 		stress_make_it_fail_set();
 
@@ -190,12 +196,13 @@ static pid_t stress_access_spawn(
 		(void)shim_nice(1);
 		(void)shim_nice(1);
 
+		i = 0;
 		do {
 			double t;
-			const size_t i = stress_mwc8modn((uint8_t)SIZEOF_ARRAY(modes));
+			const size_t idx = indices[i];
 			int ret;
 
-			ret = chmod(filename, modes[i].chmod_mode);
+			ret = chmod(filename, modes[idx].chmod_mode);
 			if (ret < 0) {
 				switch (errno) {
 				case EACCES:
@@ -214,30 +221,32 @@ static pid_t stress_access_spawn(
 			}
 
 			t = stress_time_now();
-			VOID_RET(int, access(filename, modes[i].access_mode));
+			VOID_RET(int, access(filename, modes[idx].access_mode));
 			metrics[1].duration += stress_time_now() - t;
 			metrics[1].count += 1.0;
 
 			t = stress_time_now();
-			VOID_RET(int, access(filename, modes[j].access_mode));
+			VOID_RET(int, access(filename, modes[i].access_mode));
 			metrics[1].duration += stress_time_now() - t;
 			metrics[1].count += 1.0;
 
 			if (g_opt_flags & OPT_FLAGS_AGGRESSIVE) {
 				t = stress_time_now();
 				VOID_RET(int, access(filename, modes[0].access_mode));
-				VOID_RET(int, access(filename, modes[j].access_mode));
+				VOID_RET(int, access(filename, modes[i].access_mode));
 				VOID_RET(int, access(filename, modes[0].access_mode));
-				VOID_RET(int, access(filename, modes[j].access_mode));
+				VOID_RET(int, access(filename, modes[i].access_mode));
 				metrics[1].duration += stress_time_now() - t;
 				metrics[1].count += 4.0;
 			} else {
 				(void)shim_sched_yield();
 			}
 
-			j++;
-			if (UNLIKELY(j >= SIZEOF_ARRAY(modes)))
-				j = 0;
+			i++;
+			if (UNLIKELY(i >= SIZEOF_ARRAY(modes))) {
+				i = 0;
+				stress_shuffle_array_indices(indices, SIZEOF_ARRAY(modes));
+			}
 		} while (stress_continue(args));
 		_exit(0);
 	} else {
@@ -277,8 +286,9 @@ static int stress_access(stress_args_t *args)
 	stress_pid_t *s_pids_head = NULL;
 	uint32_t rnd32 = stress_mwc32();
 	/* 3 metrics, index 0 for parent, 1 for child, 2 for total */
-	size_t i;
 	size_t metrics_size = sizeof(*metrics) * 3;
+	size_t i;
+	size_t indices[SIZEOF_ARRAY(modes)];
 	double rate;
 	bool report_chmod_error = true;
 	static const char * const ignore_chmod_fs[] = {
@@ -287,6 +297,9 @@ static int stress_access(stress_args_t *args)
 		"hfs",
 		"fuse"
 	};
+
+	for (i = 0; i < SIZEOF_ARRAY(indices); i++)
+		indices[i] = i;
 
 	s_pids = stress_sync_s_pids_mmap(STRESS_ACCESS_PROCS);
 	if (s_pids == MAP_FAILED) {
@@ -364,22 +377,25 @@ static int stress_access(stress_args_t *args)
 	stress_proc_state_set(args->name, STRESS_STATE_RUN);
 
 	do {
+		stress_shuffle_array_indices(indices, SIZEOF_ARRAY(modes));
+
 		for (i = 0; i < SIZEOF_ARRAY(modes); i++) {
+			const size_t idx = indices[i];
 			double t;
 #if defined(HAVE_FACCESSAT)
 			size_t j;
 #endif
 
-			ret = fchmod(fd1, modes[i].chmod_mode);
+			ret = fchmod(fd1, modes[idx].chmod_mode);
 			if (UNLIKELY(CHMOD_ERR(ret))) {
 				pr_fail("%s: fchmod %3.3o failed, errno=%d (%s)%s\n",
-					args->name, (unsigned int)modes[i].chmod_mode,
+					args->name, (unsigned int)modes[idx].chmod_mode,
 					errno, strerror(errno), fs_type);
 				rc = EXIT_FAILURE;
 				goto unmap;
 			}
 			t = stress_time_now();
-			ret = access(filename1, modes[i].access_mode);
+			ret = access(filename1, modes[idx].access_mode);
 			if (LIKELY(ret >= 0)) {
 				metrics[0].duration = stress_time_now() - t;
 				metrics[0].count += 1.0;
@@ -387,8 +403,8 @@ static int stress_access(stress_args_t *args)
 				if (report_chmod_error) {
 					pr_fail("%s: access %3.3o on chmod mode %3.3o failed, errno=%d (%s)%s\n",
 						args->name,
-						(unsigned int)modes[i].access_mode,
-						(unsigned int)modes[i].chmod_mode,
+						(unsigned int)modes[idx].access_mode,
+						(unsigned int)modes[idx].chmod_mode,
 						errno, strerror(errno), fs_type);
 					rc = EXIT_FAILURE;
 					goto unmap;
@@ -396,7 +412,7 @@ static int stress_access(stress_args_t *args)
 			}
 #if defined(HAVE_FACCESSAT)
 			t = stress_time_now();
-			ret = shim_faccessat(AT_FDCWD, filename1, modes[i].access_mode, 0);
+			ret = shim_faccessat(AT_FDCWD, filename1, modes[idx].access_mode, 0);
 			if (LIKELY(ret >= 0)) {
 				metrics[0].duration = stress_time_now() - t;
 				metrics[0].count += 1.0;
@@ -404,8 +420,8 @@ static int stress_access(stress_args_t *args)
 				if (report_chmod_error) {
 					pr_fail("%s: faccessat %3.3o on chmod mode %3.3o failed, errno=%d (%s)%s\n",
 						args->name,
-						(unsigned int)modes[i].access_mode,
-						(unsigned int)modes[i].chmod_mode,
+						(unsigned int)modes[idx].access_mode,
+						(unsigned int)modes[idx].chmod_mode,
 						errno, strerror(errno), fs_type);
 					rc = EXIT_FAILURE;
 					goto unmap;
@@ -417,20 +433,20 @@ static int stress_access(stress_args_t *args)
 			 *  first choice if it is possible.
 			 */
 			for (j = 0; j < SIZEOF_ARRAY(access_flags); j++) {
-				VOID_RET(int, shim_faccessat(AT_FDCWD, filename1, modes[i].access_mode, access_flags[j]));
+				VOID_RET(int, shim_faccessat(AT_FDCWD, filename1, modes[idx].access_mode, access_flags[j]));
 			}
 
 			/*
 			 *  Exercise bad dir_fd
 			 */
-			VOID_RET(int, shim_faccessat(bad_fd, filename1, modes[i].access_mode, 0));
+			VOID_RET(int, shim_faccessat(bad_fd, filename1, modes[idx].access_mode, 0));
 #else
 			UNEXPECTED
 #endif
 #if defined(HAVE_FACCESSAT2) &&	\
     defined(AT_SYMLINK_NOFOLLOW)
 			t = stress_time_now();
-			ret = faccessat2(AT_FDCWD, filename1, modes[i].access_mode,
+			ret = faccessat2(AT_FDCWD, filename1, modes[idx].access_mode,
 				AT_SYMLINK_NOFOLLOW);
 			if (LIKELY(ret >= 0)) {
 				metrics[0].duration = stress_time_now() - t;
@@ -439,8 +455,8 @@ static int stress_access(stress_args_t *args)
 				if (report_chmod_error) {
 					pr_fail("%s: faccessat2 %3.3o on chmod mode %3.3o failed, errno=%d (%s)%s\n",
 						args->name,
-						modes[i].access_mode,
-						(unsigned int)modes[i].chmod_mode,
+						modes[idx].access_mode,
+						(unsigned int)modes[idx].chmod_mode,
 						errno, strerror(errno), fs_type);
 					rc = EXIT_FAILURE;
 					goto unmap;
@@ -449,13 +465,13 @@ static int stress_access(stress_args_t *args)
 			/*
 			 *  Exercise bad dir_fd
 			 */
-			VOID_RET(int, faccessat2(bad_fd, filename1, modes[i].access_mode,
+			VOID_RET(int, faccessat2(bad_fd, filename1, modes[idx].access_mode,
 				AT_SYMLINK_NOFOLLOW));
 #else
 			/* UNEXPECTED */
 #endif
-			if (modes[i].access_mode != 0) {
-				const mode_t chmod_mode = modes[i].chmod_mode ^ all_mask;
+			if (modes[idx].access_mode != 0) {
+				const mode_t chmod_mode = modes[idx].chmod_mode ^ all_mask;
 				const bool s_ixusr = chmod_mode & S_IXUSR;
 				const bool dont_ignore = !(is_root && s_ixusr);
 
@@ -469,12 +485,12 @@ static int stress_access(stress_args_t *args)
 				}
 				t = stress_time_now();
 				errno = 0;
-				ret = access(filename1, modes[i].access_mode);
+				ret = access(filename1, modes[idx].access_mode);
 				if (UNLIKELY((ret == 0) && dont_ignore)) {
 					if (report_chmod_error) {
 						pr_fail("%s: access %3.3o on chmod mode %3.3o was ok (not expected), errno=%d (%s)%s\n",
 							args->name,
-							(unsigned int)modes[i].access_mode,
+							(unsigned int)modes[idx].access_mode,
 							(unsigned int)chmod_mode,
 							errno, strerror(errno), fs_type);
 						rc = EXIT_FAILURE;
@@ -487,13 +503,13 @@ static int stress_access(stress_args_t *args)
 #if defined(HAVE_FACCESSAT)
 				t = stress_time_now();
 				errno = 0;
-				ret = faccessat(AT_FDCWD, filename1, modes[i].access_mode,
+				ret = faccessat(AT_FDCWD, filename1, modes[idx].access_mode,
 					AT_SYMLINK_NOFOLLOW);
 				if (UNLIKELY((ret == 0) && dont_ignore)) {
 					if (report_chmod_error) {
 						pr_fail("%s: faccessat %3.3o on chmod mode %3.3o was ok (not expected), errno=%d (%s)%s\n",
 							args->name,
-							(unsigned int)modes[i].access_mode,
+							(unsigned int)modes[idx].access_mode,
 							(unsigned int)chmod_mode,
 							errno, strerror(errno), fs_type);
 						rc = EXIT_FAILURE;
