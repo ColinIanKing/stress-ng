@@ -613,11 +613,7 @@ retry:
 		 */
 		hint = stress_mwc1() ? NULL : (void *)~(uintptr_t)0;
 
-#if defined(MAP_POPULATE) ||		\
-    defined(MAP_UNINITIALIZED) ||	\
-    defined(MAP_DENYWRITE)
 redo_mmap_flags:
-#endif
 		errno = 0;
 		buf = (uint8_t *)context->mmap(hint, sz,
 			PROT_READ | PROT_WRITE, (context->flags | rnd_flag) & mask, fd, 0);
