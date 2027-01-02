@@ -22,6 +22,11 @@
 #include "core-capabilities.h"
 #include "core-mmap.h"
 #include "core-signal.h"
+#include "core-sort.h"
+
+#include <time.h>
+
+#define MEMHOTPLUG_TIMEOUT	(1)
 
 #if defined(__linux__)
 typedef struct {
@@ -130,16 +135,43 @@ static bool stress_memhotplug_removable(const char *name)
 	return true;
 }
 
-static void stress_memhotplug_set_timer(const unsigned int secs)
+/*
+ *  stress_memhotplug_timer_start()
+ *	start timer tick every secs seconds
+ */
+static int stress_memhotplug_timer_start(timer_t *timer_id, const unsigned int secs)
 {
-	struct itimerval timer;
+	struct sigevent sev;
+	struct itimerspec its;
 
-	(void)shim_memset(&timer, 0, sizeof(timer));
-	timer.it_value.tv_sec = secs;
-	timer.it_value.tv_usec = 0;
-	timer.it_interval.tv_sec = secs;
-	timer.it_interval.tv_usec = 0;
-	(void)setitimer(ITIMER_PROF, &timer, NULL);
+	*timer_id = (timer_t)-1;
+
+	(void)shim_memset(&sev, 0, sizeof(sev));
+	sev.sigev_notify = SIGEV_SIGNAL;
+	sev.sigev_signo = SIGRTMIN;
+	if (timer_create(CLOCK_REALTIME, &sev, timer_id) < 0)
+		return -1;
+
+	(void)shim_memset(&its, 0, sizeof(its));
+	its.it_value.tv_sec = secs;
+	its.it_value.tv_nsec = 0;
+	its.it_interval.tv_sec = secs;
+	its.it_interval.tv_nsec = 0;
+	if (timer_settime(*timer_id, 0, &its, NULL) < 0) {
+		(void)timer_delete(*timer_id);
+		return -1;
+	}
+
+	return 0;
+}
+
+/*
+ *  stress_memhotplug_timer_stop()
+ *	stop the timer, must have a valid timer_id
+ */
+static void stress_memhotplug_timer_stop(timer_t timer_id)
+{
+	(void)timer_delete(timer_id);
 }
 
 /*
@@ -167,6 +199,7 @@ static void stress_memhotplug_mem_toggle(
 	int fd;
 	ssize_t n;
 	double t;
+	timer_t timer_id;
 
 	/*
 	 *  Skip any hotplug memory regions that previously
@@ -187,7 +220,10 @@ static void stress_memhotplug_mem_toggle(
 	if (memhotplug_mmap)
 		stress_memhotplug_mmap(mmap_ptr, mmap_size);
 
-	stress_memhotplug_set_timer(5);
+	if (stress_memhotplug_timer_start(&timer_id, MEMHOTPLUG_TIMEOUT) < 0) {
+		(void)close(fd);
+		return;
+	}
 	t = stress_time_now();
 	errno = 0;
 	n = write(fd, "offline", 7);
@@ -202,7 +238,7 @@ static void stress_memhotplug_mem_toggle(
 	if (memhotplug_mmap)
 		stress_memhotplug_munmap(mmap_ptr, mmap_size);
 
-	stress_memhotplug_set_timer(5);
+	stress_memhotplug_timer_stop(timer_id);
 	t = stress_time_now();
 	errno = 0;
 	n = write(fd, "online", 6);
@@ -210,7 +246,7 @@ static void stress_memhotplug_mem_toggle(
 		metrics->online_duration += stress_time_now() - t;
 		metrics->online_count += 1.0;
 	}
-	stress_memhotplug_set_timer(0);
+	stress_memhotplug_timer_stop(timer_id);
 	(void)close(fd);
 }
 
@@ -219,6 +255,7 @@ static void stress_memhotplug_mem_online(stress_mem_info_t *mem_info)
 	char path[PATH_MAX];
 	int fd;
 	ssize_t n;
+	timer_t timer_id;
 
 	(void)snprintf(path, sizeof(path), "%s/%s/state",
 		sys_memory_path, mem_info->name);
@@ -226,14 +263,17 @@ static void stress_memhotplug_mem_online(stress_mem_info_t *mem_info)
 	if (fd < 0)
 		return;
 
-	stress_memhotplug_set_timer(5);
+	if (stress_memhotplug_timer_start(&timer_id, MEMHOTPLUG_TIMEOUT) < 0) {
+		(void)close(fd);
+		return;
+	}
 	errno = 0;
 	n = write(fd, "online", 6);
 	if (n < 0) {
 		if (errno == EINTR)
 			mem_info->timeout = true;
 	}
-	stress_memhotplug_set_timer(0);
+	stress_memhotplug_timer_stop(timer_id);
 	(void)close(fd);
 }
 
@@ -243,6 +283,8 @@ static void MLOCKED_TEXT stress_segv_handler(int signum)
 
 	stress_signal_siglongjmp_flag(signum, jmp_env, 1, &do_jmp);
 }
+
+static inline ALWAYS_INLINE STRESS_SHUFFLE(stress_memhotplug_shuffle, stress_mem_info_t)
 
 /*
  *  stress_memhotplug()
@@ -263,7 +305,7 @@ static int stress_memhotplug(stress_args_t *args)
 	void *mmap_ptr = MAP_FAILED;
 	size_t mmap_size = 0;
 
-	if (stress_signal_handler(args->name, SIGPROF, stress_signal_ignore_handler, NULL))
+	if (stress_signal_handler(args->name, SIGRTMIN, stress_signal_ignore_handler, NULL))
 		return EXIT_NO_RESOURCE;
 	if (stress_signal_handler(args->name, SIGSEGV, stress_segv_handler, &old_action) < 0)
 		return EXIT_NO_RESOURCE;
@@ -330,6 +372,8 @@ static int stress_memhotplug(stress_args_t *args)
 
 	do {
 		bool ok = false;
+
+		stress_memhotplug_shuffle(mem_info, max);
 
 		for (i = 0; LIKELY(stress_continue(args) && (i < max)); i++) {
 			stress_memhotplug_mem_toggle(&mmap_ptr, &mmap_size,
