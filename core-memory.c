@@ -72,6 +72,21 @@ size_t stress_memory_page_size_get(void)
 	if (LIKELY(page_size > 0))
 		return page_size;
 
+#if defined(__APPLE__) &&		\
+    defined(HAVE_MACH_MACH_H) &&	\
+    defined(HAVE_MACH_VM_STATISTICS_H) && \
+    defined(HAVE_SYS_SYSCTL_H)
+	{
+		uint32_t page_size_u32 = 0;
+		size_t len = sizeof(page_size_u32);
+
+		if (sysctlbyname("hw.pagesize", &page_size_u32, &len, NULL, 0) == 0) {
+			page_size = (size_t)page_size_u32;
+			return page_size;
+		}
+	}
+#endif
+
 #if defined(_SC_PAGESIZE)
 	{
 		/* Use modern sysconf */
@@ -254,7 +269,7 @@ int stress_memory_info_get(stress_memory_info_t *info)
 		mach_port_t host = mach_host_self();
 		natural_t count = HOST_VM_INFO64_COUNT;
 		uint64_t totalmem = 0;
-		uint32_t page_size = 0;
+		const uint32_t page_size = (uint32_t)stress_memory_page_size_get();
 		size_t len;
 		int ret;
 
@@ -263,12 +278,6 @@ int stress_memory_info_get(stress_memory_info_t *info)
 		if (sysctlbyname("hw.memsize", &totalmem, &len, NULL, 0) < 0)
 			totalmem = 0;
 
-		/* Page size, do not assume 4K on arm64 */
-		len = sizeof(page_size);
-		if (sysctlbyname("hw.pagesize", &page_size, &len, NULL, 0) < 0)
-			page_size = 0;
-		if (page_size == 0)
-			page_size = (uint32_t)stress_memory_page_size_get();
 
 		/* zero vm_stat, keep cppcheck silent */
 		(void)shim_memset(&vm_stat, 0, sizeof(vm_stat));
