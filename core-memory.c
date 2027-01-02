@@ -34,6 +34,11 @@
 #include <mach/vm_statistics.h>
 #endif
 
+#if defined(__APPLE__) &&	\
+    defined(HAVE_SYS_SYSCTL_H)
+#include <sys/sysctl.h>
+#endif
+
 #if defined(__FreeBSD__) &&	\
     defined(HAVE_SYS_PARAM_H)
 #include <sys/param.h>
@@ -241,30 +246,51 @@ int stress_memory_info_get(stress_memory_info_t *info)
 #endif
 #if defined(__APPLE__) &&		\
     defined(HAVE_MACH_MACH_H) &&	\
-    defined(HAVE_MACH_VM_STATISTICS_H)
+    defined(HAVE_MACH_VM_STATISTICS_H) && \
+    defined(HAVE_SYS_SYSCTL_H)
 	{
 		vm_statistics64_data_t vm_stat;
+		struct xsw_usage xsu;
 		mach_port_t host = mach_host_self();
 		natural_t count = HOST_VM_INFO64_COUNT;
-		size_t page_size = stress_memory_page_size_get();
+		uint64_t totalmem = 0;
+		uint32_t page_size = 0;
+		size_t len;
 		int ret;
+
+		/* Total physical memory */
+		len = sizeof(totalmem);
+		if (sysctlbyname("hw.memsize", &totalmem, &len, NULL, 0) < 0)
+			totalmem = 0;
+
+		/* Page size, do not assume 4K on arm64 */
+		len = sizeof(page_size);
+		if (sysctlbyname("hw.pagesize", &page_size, &len, NULL, 0) < 0)
+			page_size = 0;
+		if (page_size == 0)
+			page_size = (uint32_t)stress_memory_page_size_get();
 
 		/* zero vm_stat, keep cppcheck silent */
 		(void)shim_memset(&vm_stat, 0, sizeof(vm_stat));
 		ret = host_statistics64(host, HOST_VM_INFO64, (host_info64_t)&vm_stat, &count);
 		if (ret >= 0) {
-			info->totalmem = page_size * (vm_stat.active_count +
-						 vm_stat.inactive_count +
-						 vm_stat.wire_count +
-						 vm_stat.zero_fill_count);
-			info->freemem = page_size * vm_stat.free_count;
+			info->totalmem = (size_t)totalmem;
+			info->freemem = (size_t)page_size *
+				((size_t)vm_stat.free_count + (size_t)vm_stat.speculative_count);
 			info->sharedmem = 0;
 			info->buffermem = 0;
-			info->availablemem = 0;
-			info->availablemem = page_size * (vm_stat.free_count + vm_stat.inactive_count);
+			info->availablemem = (size_t)page_size *
+				((size_t)vm_stat.free_count + (size_t)vm_stat.inactive_count);
 			info->totalswap = 0;
 			info->freeswap = 0;
 			info->shmall = 0;
+
+			(void)shim_memset(&xsu, 0, sizeof(xsu));
+			len = sizeof(xsu);
+			if (sysctlbyname("vm.swapusage", &xsu, &len, NULL, 0) == 0) {
+				info->totalswap = (size_t)xsu.xsu_total;
+				info->freeswap = (size_t)xsu.xsu_avail;
+			}
 			return 0;
 		}
 
