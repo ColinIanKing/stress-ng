@@ -21,6 +21,7 @@
 #include "core-builtin.h"
 #include "core-mmap.h"
 #include "core-out-of-memory.h"
+#include "core-sort.h"
 #include "io-uring.h"
 
 #if defined(HAVE_LINUX_IO_URING_H)
@@ -970,6 +971,7 @@ static int stress_io_uring_child(stress_args_t *args, void *context)
 	stress_io_uring_file_t io_uring_file;
 	size_t i;
 	size_t j;
+	size_t indices[SIZEOF_ARRAY(stress_io_uring_setups)];
 	const size_t blocks = 4;
 	const size_t block_size = 512;
 	off_t file_size = (off_t)blocks * block_size;
@@ -981,6 +983,9 @@ static int stress_io_uring_child(stress_args_t *args, void *context)
 	int flags;
 
 	(void)context;
+
+	for (i = 0; i < SIZEOF_ARRAY(stress_io_uring_setups); i++)
+		indices[i] = i;
 
 	/* Minor tweaking based on empirical testing */
 	if (cpus > 128)
@@ -1078,6 +1083,9 @@ static int stress_io_uring_child(stress_args_t *args, void *context)
 	rc = EXIT_SUCCESS;
 	i = 0;
 	do {
+		if (io_uring_rand)
+			stress_shuffle_array_indices(indices, SIZEOF_ARRAY(stress_io_uring_setups));
+
 		if ((io_uring_file.fd = open(filename, flags, S_IRUSR | S_IWUSR)) < 0) {
 			rc = stress_exit_status(errno);
 			pr_fail("%s: open '%s' failed, errno=%d (%s)\n",
@@ -1091,7 +1099,7 @@ static int stress_io_uring_child(stress_args_t *args, void *context)
 		io_uring_file.fd_at = -1;
 #endif
 		for (j = 0; j < SIZEOF_ARRAY(stress_io_uring_setups); j++) {
-			size_t idx = io_uring_rand ? (size_t)stress_mwc8modn((uint8_t)SIZEOF_ARRAY(stress_io_uring_setups)) : j;
+			const size_t idx = indices[j];
 
 			if (UNLIKELY(!stress_continue(args)))
 				break;
