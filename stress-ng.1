@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, may be w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH STRESS-NG 1 "1 January 2027"
+.TH STRESS-NG 1 "2 January 2027"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -3223,7 +3223,7 @@ stop epoll workers after N bogo operations.
 .B \-\-epoll\-port P
 start at socket port P. For N epoll worker processes, ports P to (P \(mu 4) \(mi 1
 are used for ipv4, ipv6 domains and ports P to P \(mi 1 are used for the unix
-domain. Ports wrapped to keep in range of 1024 to 65535. The default port is port 49408.
+domain. Ports wrapped to keep in range of 1024 to 65535. The default port is port 50176.
 .TP
 .B \-\-epoll\-sockets N
 specify the maximum number of concurrently open sockets allowed in the server.
@@ -8540,9 +8540,9 @@ CAP_NET_RAW to run.
 .B \-\-rawpkt\-ops N
 stop rawpkt workers after N packets from the sender process are received.
 .TP
-.B \-\-rawpkt\-port N
+.B \-\-rawpkt\-port P
 start at port P. For N rawpkt worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 49920.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 52224.
 .TP
 .B \-\-rawpkt\-rxring N
 setup raw packets with RX ring with N number of blocks, this selects TPACKET_V. N must
@@ -8563,9 +8563,9 @@ up or does not support the domain then the loopback (lo) interface is used as th
 .B \-\-rawudp\-ops N
 stop rawudp workers after N packets are received.
 .TP
-.B \-\-rawudp\-port N
+.B \-\-rawudp\-port P
 start at port P. For N rawudp worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 50176.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 53248.
 .RE
 .TP
 .B Random number generator stressor
@@ -8993,7 +8993,7 @@ stop sctp workers after N bogo operations.
 .TP
 .B \-\-sctp\-port P
 start at sctp port P. For N sctp worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 50176.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 54272.
 .TP
 .B \-\-sctp\-sched [ fc | fcfs | prio | rr | wfq ]
 specify SCTP scheduler, one of fc (fair capacity), fcfs (first come first
@@ -9634,7 +9634,7 @@ Linux systems that support this system call.
 .TP
 .B \-\-sock\-port P
 start at socket port P. For N socket worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 50944.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 56320.
 .TP
 .B \-\-sock\-protocol P
 Use the specified protocol P, default is tcp. Options are tcp and mptcp (if
@@ -9661,7 +9661,7 @@ stop after N iterations of the socket abusing stressor loop.
 .TP
 .B \-\-sockabuse\-port P
 start at socket port P. For N sockabuse worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 51200.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 57344.
 .RE
 .TP
 .B Socket diagnostic stressor (Linux)
@@ -9692,7 +9692,7 @@ stop sockfd stress workers after N bogo operations.
 .TP
 .B \-\-sockfd\-port P
 start at socket port P. For N sockfd worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 51456.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 58368.
 .TP
 .B \-\-sockfd\-reuse
 reuse the file descriptor by passing it back from the receiver to the
@@ -9719,7 +9719,7 @@ stop after N connections.
 .TP
 .B \-\-sockmany\-port P
 start at socket port P. For N sockmany worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 51712.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 59392.
 .RE
 .TP
 .B Socket I/O stressor
@@ -10721,7 +10721,7 @@ stop after N iterations of creating/sending/receiving/destroying a tunnel.
 .TP
 .B \-\-tun\-port P
 start at port P. For N tun worker processes, ports P to P \(pl (N \(pl 16) \(mi 1 are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 51968.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 60416.
 .TP
 .B \-\-tun\-tap
 use network tap device using level 2 frames (bridging) rather than a tun device
@@ -10761,7 +10761,7 @@ stop udp stress workers after N bogo operations.
 .TP
 .B \-\-udp\-port P
 start at port P. For N udp worker processes, ports P to P \(pl (N \(mi 1) are
-used (wrapped to keep in range of 1024 to 65535). The default port is port 52224.
+used (wrapped to keep in range of 1024 to 65535). The default port is port 61440.
 .RE
 .TP
 .B UDP flooding stressor
