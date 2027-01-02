@@ -22,6 +22,7 @@
 #include "core-capabilities.h"
 #include "core-killpid.h"
 #include "core-net.h"
+#include "core-sort.h"
 
 #if defined(HAVE_SYS_EPOLL_H)
 #include <sys/epoll.h>
@@ -40,7 +41,7 @@ static const stress_help_t help[] = {
 #if defined(HAVE_KCMP)
 
 /* Urgh, should be from linux/kcmp.h */
-enum {
+typedef enum {
 	SHIM_KCMP_FILE,
 	SHIM_KCMP_VM,
 	SHIM_KCMP_FILES,
@@ -51,7 +52,7 @@ enum {
 	SHIM_KCMP_EPOLL_TFD,
 
 	SHIM_KCMP_TYPES,
-};
+} shim_kcmp_t;
 
 #if defined(HAVE_SYS_EPOLL_H) &&	\
     NEED_GLIBC(2,3,2)
@@ -116,6 +117,8 @@ do {									\
 		goto reap;						\
 } while (0)
 
+STRESS_SHUFFLE(stress_kcmp_shuffle, shim_kcmp_t)
+
 /*
  *  stress_kcmp
  *	stress sys_kcmp
@@ -143,6 +146,16 @@ static int stress_kcmp(stress_args_t *args)
 	int port = 23000;
 	int reserved_port;
 #endif
+	shim_kcmp_t kcmps[] = {
+		SHIM_KCMP_FILE,
+		SHIM_KCMP_VM,
+		SHIM_KCMP_FILES,
+		SHIM_KCMP_FS,
+		SHIM_KCMP_SIGHAND,
+		SHIM_KCMP_IO,
+		SHIM_KCMP_SYSVSEM,
+		SHIM_KCMP_EPOLL_TFD,
+	};
 
 	static const char *capfail =
 		"need CAP_SYS_PTRACE capability to run kcmp stressor, "
@@ -262,49 +275,70 @@ again:
 		}
 
 		do {
-			KCMP(pid1, pid2, SHIM_KCMP_FILE, fd1, fd2);
-			KCMP(pid1, pid1, SHIM_KCMP_FILE, fd1, fd1);
-			KCMP(pid2, pid2, SHIM_KCMP_FILE, fd1, fd1);
-			KCMP(pid2, pid2, SHIM_KCMP_FILE, fd2, fd2);
+			size_t i;
 
-			KCMP(pid1, pid2, SHIM_KCMP_FILES, 0, 0);
-			KCMP(pid1, pid1, SHIM_KCMP_FILES, 0, 0);
-			KCMP(pid2, pid2, SHIM_KCMP_FILES, 0, 0);
+			/* randomly shuffle order of kcmp types to exercise */
+			stress_kcmp_shuffle(kcmps, SIZEOF_ARRAY(kcmps));
 
-			KCMP(pid1, pid2, SHIM_KCMP_FS, 0, 0);
-			KCMP(pid1, pid1, SHIM_KCMP_FS, 0, 0);
-			KCMP(pid2, pid2, SHIM_KCMP_FS, 0, 0);
+			for (i = 0; i < SIZEOF_ARRAY(kcmps); i++) {
+				shim_kcmp_t kcmp_type = kcmps[i];
 
-			KCMP(pid1, pid2, SHIM_KCMP_IO, 0, 0);
-			KCMP(pid1, pid1, SHIM_KCMP_IO, 0, 0);
-			KCMP(pid2, pid2, SHIM_KCMP_IO, 0, 0);
-
-			KCMP(pid1, pid2, SHIM_KCMP_SIGHAND, 0, 0);
-			KCMP(pid1, pid1, SHIM_KCMP_SIGHAND, 0, 0);
-			KCMP(pid2, pid2, SHIM_KCMP_SIGHAND, 0, 0);
-
-			KCMP(pid1, pid2, SHIM_KCMP_SYSVSEM, 0, 0);
-			KCMP(pid1, pid1, SHIM_KCMP_SYSVSEM, 0, 0);
-			KCMP(pid2, pid2, SHIM_KCMP_SYSVSEM, 0, 0);
-
-			KCMP(pid1, pid2, SHIM_KCMP_VM, 0, 0);
-			KCMP(pid1, pid1, SHIM_KCMP_VM, 0, 0);
-			KCMP(pid2, pid2, SHIM_KCMP_VM, 0, 0);
-
+				switch (kcmp_type) {
+				case SHIM_KCMP_FILE:
+					KCMP(pid1, pid2, SHIM_KCMP_FILE, fd1, fd2);
+					KCMP(pid1, pid1, SHIM_KCMP_FILE, fd1, fd1);
+					KCMP(pid2, pid2, SHIM_KCMP_FILE, fd1, fd1);
+					KCMP(pid2, pid2, SHIM_KCMP_FILE, fd2, fd2);
+					break;
+				case SHIM_KCMP_FILES:
+					KCMP(pid1, pid2, SHIM_KCMP_FILES, 0, 0);
+					KCMP(pid1, pid1, SHIM_KCMP_FILES, 0, 0);
+					KCMP(pid2, pid2, SHIM_KCMP_FILES, 0, 0);
+					break;
+				case SHIM_KCMP_FS:
+					KCMP(pid1, pid2, SHIM_KCMP_FS, 0, 0);
+					KCMP(pid1, pid1, SHIM_KCMP_FS, 0, 0);
+					KCMP(pid2, pid2, SHIM_KCMP_FS, 0, 0);
+					break;
+				case SHIM_KCMP_IO:
+					KCMP(pid1, pid2, SHIM_KCMP_IO, 0, 0);
+					KCMP(pid1, pid1, SHIM_KCMP_IO, 0, 0);
+					KCMP(pid2, pid2, SHIM_KCMP_IO, 0, 0);
+					break;
+				case SHIM_KCMP_SIGHAND:
+					KCMP(pid1, pid2, SHIM_KCMP_SIGHAND, 0, 0);
+					KCMP(pid1, pid1, SHIM_KCMP_SIGHAND, 0, 0);
+					KCMP(pid2, pid2, SHIM_KCMP_SIGHAND, 0, 0);
+					break;
+				case SHIM_KCMP_SYSVSEM:
+					KCMP(pid1, pid2, SHIM_KCMP_SYSVSEM, 0, 0);
+					KCMP(pid1, pid1, SHIM_KCMP_SYSVSEM, 0, 0);
+					KCMP(pid2, pid2, SHIM_KCMP_SYSVSEM, 0, 0);
+					break;
+				case SHIM_KCMP_VM:
+					KCMP(pid1, pid2, SHIM_KCMP_VM, 0, 0);
+					KCMP(pid1, pid1, SHIM_KCMP_VM, 0, 0);
+					KCMP(pid2, pid2, SHIM_KCMP_VM, 0, 0);
+					break;
+				case SHIM_KCMP_EPOLL_TFD:
 #if defined(HAVE_SYS_EPOLL_H) &&	\
     NEED_GLIBC(2,3,2)
-			if (LIKELY((sfd != -1) && (efd != -1))) {
-				struct shim_kcmp_epoll_slot slot;
+					if (LIKELY((sfd != -1) && (efd != -1))) {
+						struct shim_kcmp_epoll_slot slot;
 
-				slot.efd = (uint32_t)efd;
-				slot.tfd = (uint32_t)sfd;
-				slot.toff = (uint32_t)0;
-				KCMP(pid1, pid2, SHIM_KCMP_EPOLL_TFD, efd, (unsigned long int)&slot);
-				KCMP(pid2, pid1, SHIM_KCMP_EPOLL_TFD, efd, (unsigned long int)&slot);
-				KCMP(pid2, pid2, SHIM_KCMP_EPOLL_TFD, efd, (unsigned long int)&slot);
-			}
+						slot.efd = (uint32_t)efd;
+						slot.tfd = (uint32_t)sfd;
+						slot.toff = (uint32_t)0;
+						KCMP(pid1, pid2, SHIM_KCMP_EPOLL_TFD, efd, (unsigned long int)&slot);
+						KCMP(pid2, pid1, SHIM_KCMP_EPOLL_TFD, efd, (unsigned long int)&slot);
+						KCMP(pid2, pid2, SHIM_KCMP_EPOLL_TFD, efd, (unsigned long int)&slot);
+					}
 #endif
-
+					break;
+				default:
+					break;
+				}
+			}
 			/* Same simple checks */
 			if (verify) {
 				KCMP_VERIFY(pid1, pid1, SHIM_KCMP_FILE, fd1, fd1, 0);
