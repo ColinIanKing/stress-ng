@@ -83,6 +83,10 @@ static const stress_opt_t opts[] = {
 #if defined(HAVE_LIB_JPEG) &&	\
     defined(HAVE_LIBJPEG_H)
 
+/*
+ *  stress_plasma()
+ *	generate a plasma value
+ */
 static inline ALWAYS_INLINE double OPTIMIZE3 stress_plasma(
 	const double x,
 	const double y,
@@ -106,6 +110,12 @@ static inline ALWAYS_INLINE double OPTIMIZE3 stress_plasma(
 	return value;
 }
 
+/*
+ *  stress_rgb_plasma()
+ *	generate red/green/blue planes of plasma,
+ *	this has gradients (easy to compress) with hard
+ *	edges (hard to compress)
+ */
 static void OPTIMIZE3 stress_rgb_plasma(
 	uint8_t		*rgb,
 	const int32_t	x_max,
@@ -133,6 +143,11 @@ static void OPTIMIZE3 stress_rgb_plasma(
 	}
 }
 
+/*
+ *  stress_rgb_noise()
+ *	genertae red/green/blue white noise
+ *	(should be hard to compress)
+ */
 static void OPTIMIZE3 stress_rgb_noise(
 	uint8_t		*rgb,
 	const int32_t	x_max,
@@ -155,6 +170,11 @@ static void OPTIMIZE3 stress_rgb_noise(
 	}
 }
 
+/*
+ *  stress_rgb_noise()
+ *	genertae red/green/blue brown noise
+ *	(should be hard to compress)
+ */
 static void OPTIMIZE3 stress_rgb_brown(
 	uint8_t		*rgb,
 	const int32_t	x_max,
@@ -181,6 +201,11 @@ static void OPTIMIZE3 stress_rgb_brown(
 	}
 }
 
+/*
+ *  stress_rgb_gradient()
+ *	genertae red/green/blue planar gradients
+ *	(should be simple to compress)
+ */
 static void OPTIMIZE3 stress_rgb_gradient(
 	uint8_t		*rgb,
 	const int32_t	x_max,
@@ -203,6 +228,11 @@ static void OPTIMIZE3 stress_rgb_gradient(
 	}
 }
 
+/*
+ *  stress_rgb_xstripes()
+ *	generate planar stripes
+ *	(should be simple to compress)
+ */
 static void OPTIMIZE3 stress_rgb_xstripes(
 	uint8_t		*rgb,
 	const int32_t	x_max,
@@ -225,6 +255,11 @@ static void OPTIMIZE3 stress_rgb_xstripes(
 	}
 }
 
+/*
+ *  stress_rgb_xstripes()
+ *	generate planar field
+ *	(should be very simple to compress)
+ */
 static void OPTIMIZE3 stress_rgb_flat(
 	uint8_t		*rgb,
 	const int32_t	x_max,
